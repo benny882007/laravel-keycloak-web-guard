@@ -235,5 +235,39 @@ test('rejects ID tokens whose signature has not been verified', function (): voi
     }, 'An ID token with an unverified signature must not be trusted');
 });
 
+
+test('rejects an ID token when userinfo subject does not match', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'sub' => 'expected-subject',
+        ]),
+    ]);
+
+    assertSameValue(false, $token->validateSub('different-subject'));
+});
+
+test('rejects an ID token with no subject', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertSameValue(false, $token->validateSub(''));
+});
+
+test('treats a token without exp as expired', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => jwt(['sub' => 'user-1']),
+    ]);
+
+    assertSameValue(true, $token->hasExpired());
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
