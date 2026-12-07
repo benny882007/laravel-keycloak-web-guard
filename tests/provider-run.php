@@ -1,5 +1,11 @@
 <?php
 
+namespace Illuminate\Auth {
+    class AuthenticationException extends \\Exception
+    {
+    }
+}
+
 namespace Illuminate\Support {
     class ServiceProvider
     {
@@ -81,6 +87,7 @@ namespace {
     require __DIR__ . '/../src/Auth/KeycloakWebUserProvider.php';
     require __DIR__ . '/../src/KeycloakWebGuardServiceProvider.php';
     require __DIR__ . '/../src/Facades/KeycloakWeb.php';
+    require __DIR__ . '/../src/Exceptions/KeycloakCanException.php';
 
     class TestProviderModel
     {
@@ -380,6 +387,13 @@ namespace {
         $method->setAccessible(true);
 
         providerAssertSame('keycloak-web', $method->invoke(null));
+    });
+
+    providerTest('KeycloakCanException remains catchable as an authentication exception', function () {
+        $exception = new \\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCanException('Access denied');
+
+        providerAssertSame(true, $exception instanceof \\Illuminate\\Auth\\AuthenticationException);
+        providerAssertSame('Access denied', $exception->getMessage());
     });
 
     echo "\nProvider result: {$passed} passed, {$failed} failed\n";
