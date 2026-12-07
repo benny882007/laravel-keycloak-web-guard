@@ -245,7 +245,7 @@ namespace {
         };
 
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
-        \\Illuminate\\Support\\Facades\\Auth::$defaultUser = $guardUser;
+        \Illuminate\Support\Facades\Auth::$defaultUser = $guardUser;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'guard-user'];
 
