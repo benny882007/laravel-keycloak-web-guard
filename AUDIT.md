@@ -147,10 +147,11 @@ non-string `sub` values; these assertions have not yet been executed.
 `KeycloakService::buildUrl()` uses `parse_url()` and checks for a parsed
 host. For an input such as `identity.example/authorize`, PHP parses the
 value as a path because it has no scheme; the method therefore takes its
-relative-URL branch and returns a URL without adding `https://`. The
-service regression suite includes this as an expected-failure case. A fix
-should distinguish a host-like authority from a genuinely relative endpoint
-without breaking relative URL handling.
+relative-URL branch and returns a URL without adding `https://`. This remains
+a static finding; the current Service runner no longer claims to test this
+ambiguous input and instead verifies preservation of explicit ports on valid
+absolute URLs. A future regression should define scheme-less authority versus
+relative-path semantics before asserting the desired behavior.
 
 
 ### Medium: empty role requirements can authorize access
