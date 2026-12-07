@@ -67,6 +67,7 @@ serviceTest('rejects a callback state that differs from the session state', func
 });
 
 serviceTest('rejects validation when no state was saved', function (): void {
+    session()->forget(KeycloakService::KEYCLOAK_SESSION_STATE);
     $service = newKeycloakService();
 
     serviceAssertSame(false, $service->validateState('some-state'));
