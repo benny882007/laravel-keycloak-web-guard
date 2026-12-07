@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **61 test cases**. They exercise package classes using
+they currently define **64 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -134,17 +134,6 @@ The HTTP runner uses a queue-backed fake Guzzle client and small response/body
 objects. It checks request method, endpoint sequencing and selected form
 fields. It does not open sockets or contact a Keycloak server.
 
-### 5. Guard role checks — `tests/guard-run.php`
-
-| Test | What it verifies |
-|---|---|
-| Empty role requirement for a guest | A guest is not implicitly authorized when the required role list is empty. |
-| Named role requirement for a guest | A guest without a token is not granted a named role. |
-
-This runner loads the real guard class and uses small auth/request/facade
-doubles. It covers guest role decisions only; authenticated role extraction,
-multiple guards and event payload behavior remain untested.
-
 ### 6. Role middleware — `tests/middleware-run.php`
 
 | Test | What it verifies |
@@ -162,10 +151,12 @@ exception. It verifies the any/all decision contract, not Laravel's route
 pipeline, guard selection or exception rendering.
 
 The current guard returns `false` from `roles()` for a guest, then passes that
-boolean into `array_diff()` in `hasRole()`. Since `array_diff()` requires array
-arguments, both guest cases expose a type error rather than a predictable
-`false` authorization result. The tests preserve the expected safe-denial
-contract; they do not alter production code.
+boolean into `array_diff()` in `hasRole()`. This is not a valid array argument
+and can produce a type error on modern PHP; on older runtimes its coercion can
+also make the surrounding `empty()` check unsafe. Separately, an empty role
+list for an authenticated user makes `array_diff([], ...)` empty, so
+`hasRole([])` returns true. The tests record safe-denial expectations; they do
+not alter production code.
 
 The malformed token-JSON and UserInfo-JSON cases are expected to expose the
 current implementation's unchecked `json_decode()` result. The mismatched
