@@ -93,7 +93,23 @@ provider-error, successful callback, failed-authentication and missing-code
 cases deliberately assert one-time state consumption and therefore expose
 missing cleanup paths in the current implementation.
 
-### 4. HTTP token and UserInfo flows — `tests/http-run.php`
+### 4. Guard and role checks — `tests/guard-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Guest with empty role requirement | A guest must not satisfy an empty role requirement. |
+| Guest with named role | A guest cannot satisfy a named role requirement. |
+| All requested roles | Every requested role must be present across resource and realm roles. |
+| Empty requirement for authenticated user | An empty role list must not authorize access even when the user is authenticated. |
+| Combined role extraction | Resource roles and realm roles are returned together. |
+
+The guard runner uses the real guard class with minimal provider, request,
+facade and event doubles. It does not yet test the complete authentication
+flow, event payloads, or Laravel middleware dispatch. The empty-role case is
+an expected regression assertion: the current `hasRole()` implementation
+returns true for an empty requested list because `array_diff([], ...)` is empty.
+
+### 5. HTTP token and UserInfo flows — `tests/http-run.php`
 
 | Test | What it verifies |
 |---|---|
