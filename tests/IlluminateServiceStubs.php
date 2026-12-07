@@ -27,6 +27,25 @@ namespace Illuminate\Support {
 }
 
 namespace Illuminate\Support\Facades {
+    class Log
+    {
+        public static function error($message)
+        {
+        }
+    }
+
+    class Cache
+    {
+        public static function get($key, $default = null)
+        {
+            return $default;
+        }
+
+        public static function put($key, $value)
+        {
+        }
+    }
+
     class Config
     {
         public static function get($key, $default = null)
