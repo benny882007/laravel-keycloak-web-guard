@@ -203,3 +203,12 @@ Static inspection of `KeycloakUser` shows that profile email is stored in `$attr
 ### Guard repeated-check behavior
 
 A new regression case verifies that a second `check()` after successful lazy authentication reuses the already assigned user and does not call the provider again. This protects the intended per-request lazy-authentication behavior against accidental repeated provider work.
+
+
+### Critical: OAuth error callbacks bypass state validation
+
+The controller currently checks the provider `error` parameter before validating the callback `state`. An attacker can therefore cause an untrusted error response to be surfaced without proving possession of the saved state. A new regression case requires state validation before trusting the provider error fields. This is a security-sensitive ordering defect; the test has not been executed in a PHP runtime.
+
+### High: callback state is not consumed on all terminal paths
+
+The callback controller calls `forgetState()` for missing or mismatched state, but not after a provider error, successful authentication, failed token validation or missing authorization code. The new replay case models a one-time state value and requires a second callback using the same state to be rejected. The current successful path does not consume it and is expected to fail this assertion. The fake now resets state availability and validation-call counters before every test.
