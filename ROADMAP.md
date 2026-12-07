@@ -76,9 +76,11 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 
 ## Phase 6 — Framework compatibility and integration (high before release)
 
-- [ ] Establish supported PHP/Laravel versions from metadata, source APIs and history.
-- [ ] Add a minimal Laravel integration matrix for supported major versions.
-- [ ] Verify provider registration, guard extension, facade binding, config publishing and events.
+- [x] Inventory README-advertised Laravel versions and missing Composer platform/framework constraints; record source syntax floor.
+- [ ] Establish supported PHP/Laravel versions from actual dependency resolution, source APIs and runtime evidence.
+- [ ] Add a minimal Laravel integration matrix for each confirmed supported major version (README currently advertises 5.8 and 7–11; Composer does not enforce this matrix).
+- [ ] Boot a real Laravel app and verify provider auto-discovery, Auth provider/driver registration, facade binding, config publishing, route registration, middleware aliases and events.
+- [ ] Verify a non-default guard reports its own name and authenticated user in Authenticated events; provider currently discards the Auth::extend callback's $name.
 - [ ] Cover Guzzle 6/7 behavior where both are supported.
 - [ ] Add CI only after local execution is reproducible and requirements explicit.
 
