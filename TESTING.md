@@ -322,3 +322,25 @@ support.
 A test that uses doubles must never be described as proof of real Laravel
 integration. Conversely, do not introduce a full Laravel boot for tests that
 can be expressed more reliably as plain PHP unit tests.
+
+### Laravel contract and Guzzle source comparison
+
+A source comparison was made against Laravel framework branches 5.8, 7.x, 8.x, 9.x, 10.x and 11.x, and Guzzle 6.5.8 / 7.0.0 / 7.1.0 / 7.9.2. This is source-level inspection, not Composer resolution or runtime compatibility proof.
+
+| Contract | Version change | Package implementation | Assessment |
+|---|---|---|---|
+| `Illuminate\Contracts\Auth\Guard` | `hasUser()` is absent in Laravel 5.8–8 and present from 9–11. Laravel 11 documents `setUser()` as returning `$this`; earlier contracts document `void`. | Guard implements `hasUser()` and accepts nullable `Authenticatable` in `setUser()`. Its `setUser()` method returns nothing. | Method coverage is sufficient across the listed versions. Nullable parameter is broader than the contract's non-null parameter and is PHP-compatible. On Laravel 11, the documented fluent return behavior is not implemented; no native return type makes this a behavioral, not interface-loading, mismatch. |
+| `Authenticatable` | Laravel 11 adds `getAuthPasswordName()`. | `KeycloakUser` declares it, but throws `BadMethodCallException`, as do password and remember-token methods. | The interface method exists, but its required string result is not provided. This is only safe if framework password/remember-token paths never call it; verify with a real Laravel 11 app. |
+| `UserProvider` | Laravel 11 adds `rehashPasswordIfRequired(Authenticatable $user, array $credentials, bool $force = false)`. | Provider declares the method but throws `BadMethodCallException`. | Signature shape is present, but the operation is not implemented. Verify whether any supported package integration path invokes it; do not treat method presence alone as behavioral compatibility. |
+
+Laravel 11 adds `SensitiveParameter` attributes to selected UserProvider parameters. These attributes do not change the method parameter types or require the implementing methods to repeat the attributes. The inspected package methods retain compatible parameter shapes.
+
+### Guzzle call-surface comparison
+
+Guzzle 6.5.8's `ClientInterface::request()` has no native parameter/return declarations; Guzzle 7 adds a native `string $method` parameter and `ResponseInterface` return type. The package calls `request()` with literal `GET` / `POST` strings and consumes response methods `getStatusCode()` and `getBody()`; it does not implement `ClientInterface` and does not call the Guzzle 7-only typed API surface. The inspected call sites therefore appear source-compatible with both majors.
+
+The package catches `GuzzleException` and conditionally checks exception methods such as `getResponse()` / `getRequest()` with `method_exists()`. The test fake does not implement the real Guzzle interface, so none of this is a runtime compatibility result. A small optional integration test against the actual selected Guzzle 6 and 7 packages remains required.
+
+### Framework API source comparison
+
+The inspected Laravel 5.8 and 11 sources both expose `AuthManager::extend()` / `provider()`, `Router::middlewareGroup()` / `aliasMiddleware()`, `Gate::define()`, and `ServiceProvider::mergeConfigFrom()` / `publishes()`. The package uses these APIs in their shared forms. This reduces concern about those particular method names/signatures, but does not prove provider lifecycle, facade resolution, route boot or middleware execution in a real application.
