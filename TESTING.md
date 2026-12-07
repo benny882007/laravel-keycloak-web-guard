@@ -49,14 +49,14 @@ percentage. Branch coverage is not measured. The report is diagnostic and
 does not change regression assertions or production source.
 
 The first complete instrumented matrix is run
-[47917036415](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47917036415).
+[47917337946](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47917337946).
 It produced these observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
-| 7.4 | 322 / 390 | 82.56% | 12 / 13 |
-| 8.2 | 327 / 398 | 82.16% | 12 / 13 |
-| 8.4 | 327 / 398 | 82.16% | 12 / 13 |
+| 7.4 | 323 / 392 | 82.40% | 13 / 13 |
+| 8.2 | 328 / 400 | 82.00% | 13 / 13 |
+| 8.4 | 328 / 400 | 82.00% | 13 / 13 |
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -71,6 +71,7 @@ The PHP 8.2/8.4 per-file report:
 | `Auth/KeycloakWebUserProvider.php` | 6 / 11 | 54.55% |
 | `Controllers/AuthController.php` | 16 / 25 | 64.00% |
 | `Exceptions/KeycloakCallbackException.php` | 4 / 4 | 100.00% |
+| `Exceptions/KeycloakCanException.php` | 1 / 2 | 50.00% |
 | `Facades/KeycloakWeb.php` | 2 / 2 | 100.00% |
 | `KeycloakWebGuardServiceProvider.php` | 35 / 40 | 87.50% |
 | `Middleware/KeycloakAuthenticated.php` | 1 / 2 | 50.00% |
@@ -79,17 +80,18 @@ The PHP 8.2/8.4 per-file report:
 | `Models/KeycloakUser.php` | 9 / 17 | 52.94% |
 | `Services/KeycloakService.php` | 153 / 186 | 82.26% |
 
-The only file not loaded by any runner is
-`src/Exceptions/KeycloakCanException.php`. The facade is now covered by a
-provider-runner contract test that checks its registered service accessor.
-The exception file contains a method named
-`sss__construct()`, not PHP's `__construct()`; this is recorded as a
-production finding and must not be silently corrected in this test-only
-branch. The facade needs a dedicated facade-contract test. No production file
-was changed to improve these numbers.
+All 13 production PHP files are now loaded by at least one runner.
+The facade has a contract test for its registered service accessor. The
+`KeycloakCanException` test checks its Laravel authentication-exception type
+and inherited message behavior. Its only 50%-covered executable-line count is
+expected: the source declares `sss__construct()`, not PHP's
+`__construct()`, and the misspelled no-op method is deliberately not called
+or treated as a valid constructor. This remains a production finding; the
+test-only branch does not correct it.
 
-The regression outcome in the same run is **72 passed / 45 failed** on
-each PHP version; the added facade case passes on all three PHP versions. Lint and coverage-report generation both succeeded; the
+The regression outcome in the same run is **73 passed / 45 failed** on
+each PHP version; the added facade and exception-type cases pass on all three
+PHP versions. Lint and coverage-report generation both succeeded; the
 workflow is red because the existing strict regression assertions still
 expose implementation gaps, not because coverage collection failed.
 
