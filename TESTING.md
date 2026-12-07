@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **73 test cases**. They exercise package classes using
+they currently define **77 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (25 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
 5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -137,6 +137,10 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 | Mismatched UserInfo subject | The profile must be rejected when the two subject identifiers differ. |
 | Non-200 UserInfo response | An unsuccessful UserInfo response returns an empty profile. |
 | Malformed UserInfo JSON | Invalid JSON must return an empty profile, not `null` or a scalar. |
+| Scalar UserInfo JSON | A JSON scalar must be rejected rather than returned as a profile. |
+| Missing UserInfo subject | A profile without `sub` must be rejected. |
+| Empty UserInfo subject | An empty `sub` must be rejected. |
+| Non-string UserInfo subject | A non-string `sub` must be rejected. |
 | UserInfo transport exception | A Guzzle exception returns an empty profile. |
 
 The HTTP runner uses a queue-backed fake Guzzle client and small response/body
@@ -169,10 +173,10 @@ not alter production code.
 
 The malformed token-JSON, refresh-JSON and UserInfo-JSON cases are expected to
 expose unchecked `json_decode()` results. Refresh responses also need an
-associative-object shape and a non-empty replacement `access_token`. The
-mismatched UserInfo subject case is expected to expose that the return value
-of `validateSub()` is ignored. Similar shape validation is required for
-discovery documents.
+associative-object shape and a non-empty replacement `access_token`. UserInfo
+must be an associative object with a non-empty string `sub`; the mismatched
+subject case also exposes that the return value of `validateSub()` is ignored.
+Similar shape validation is required for discovery documents.
 
 ## Known gaps
 
@@ -180,7 +184,7 @@ The following areas are not covered yet:
 
 - Cryptographic JWT signature verification, trusted JWKS retrieval, key
   rotation and algorithm allow-list enforcement.
-- UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
+- UserInfo response shape and `sub` validation now have regression cases for scalar JSON, missing, empty and non-string subjects; broader claim validation remains open.
 - Discovery JSON, status and required token-endpoint checks have regression cases; cache miss storage and cache hit reuse are also covered.
 - Refresh-token success persistence, failed-refresh cleanup, malformed/scalar/incomplete responses and transport failures have regression cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
