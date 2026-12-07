@@ -75,3 +75,13 @@ Token and userinfo methods decode response bodies directly with
 methods as `null` or a scalar despite their array-oriented contracts. The
 userinfo path should require an object/associative array and a non-empty
 string `sub` before using it as a profile.
+
+### Medium: scheme-less absolute URLs are treated as relative paths
+
+`KeycloakService::buildUrl()` uses `parse_url()` and checks for a parsed
+host. For an input such as `identity.example/authorize`, PHP parses the
+value as a path because it has no scheme; the method therefore takes its
+relative-URL branch and returns a URL without adding `https://`. The
+service regression suite includes this as an expected-failure case. A fix
+should distinguish a host-like authority from a genuinely relative endpoint
+without breaking relative URL handling.
