@@ -4,8 +4,9 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest baseline: test commit `a8a0c663d4db834b21f34adf7d82fa70a68db545`, Actions run
-[47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723).
+Latest verified test baseline: commit `a8a0c663d4db834b21f34adf7d82fa70a68db545`, Actions run
+[47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723). The current documentation-only head is `80c6f4c980d39584725cbadcaf2ccede5d621452`, verified by matrix run
+[47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437); it reproduces the same results.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
 seven runners report 93 passed / 46 failed. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
@@ -63,7 +64,7 @@ state on every callback path.
 
 | Finding | Assessment |
 |---|---|
-| Guest role checks pass boolean `false` into `array_diff()` and throw | Confirmed guest-path robustness gap; the tests require denial, not an exception. |
+| Guest role checks pass boolean `false` into `array_diff()` | Confirmed fail-closed gap with PHP-version-dependent behavior: PHP 7.4's loose scalar comparison can make a guest appear to have a requested role (and an empty requirement passes vacuously); PHP 8.2/8.4 throw `TypeError`. The strict guest-denial assertions are retained. |
 | Roles parsed from an unsigned access token authorize access | Critical trust-boundary gap; keep strict. |
 | Authenticated event carries the default facade user rather than this guard's user | Confirmed multi-guard event payload mismatch. |
 | Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
