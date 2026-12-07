@@ -1,8 +1,8 @@
 # Tests
 
 The repository includes a dependency-free regression runner. It currently
-covers token parsing, selected ID-token claims, the Keycloak user model and
-construction through the user provider. It does not require a live Keycloak
+contains 21 focused checks covering token parsing, selected ID-token claims,
+the Keycloak user model and construction through the user provider. It does not require a live Keycloak
 server or a Laravel application.
 
 Run it after installing package dependencies:
@@ -19,7 +19,8 @@ this legacy package without changing its runtime dependency set.
 
 - Access, refresh and ID token accessors.
 - JWT claim parsing and access-token expiration, including a missing `exp`.
-- ID-token expiration, issuer and audience checks.
+- ID-token expiration, issuer, audience and authorized-party (`azp`) checks,
+  including multi-audience cases.
 - Malformed compact tokens, missing payload segments and invalid JSON.
 - ID-token subject matching and mismatch.
 - KeycloakUser attribute filtering and authentication identifier.
