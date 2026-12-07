@@ -20,7 +20,7 @@ Exit: inventory reconciled with executable counts; runtime status distinguished 
 - [x] Add provider-miss and stale-identity regression cases.
 - [ ] Review all runners for fixture leakage, global function collisions, brittle assertions and duplicated helpers.
 - [ ] Standardize output and exit behavior without adding a test-framework dependency.
-- [ ] Add PHP syntax/lint checks for all test files.
+- [x] Add PHP syntax/lint checks for all test files and run them before the test suite.
 - [ ] Verify root-directory and Composer invocation.
 
 Exit: isolated, deterministic tests and one reliable suite command.
