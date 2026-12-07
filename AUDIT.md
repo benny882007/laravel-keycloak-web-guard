@@ -185,3 +185,8 @@ Two new Guard regression cases first authenticate a user, then simulate missing 
 ### Test harness isolation improvement
 
 The Guard runner now resets the profile fixture, default Auth facade driver/user and event log before each case, in addition to the stored token. This prevents cross-case fixture leakage. The runner still uses doubles and does not replace Laravel integration tests.
+
+
+### Medium: malformed role claim shapes can raise runtime errors
+
+The Guard runner now checks that a token with no role claims yields an empty role list and that a scalar role value is denied safely. The current roles() implementation passes decoded claim values directly to array_merge(); a scalar roles value can therefore raise a TypeError rather than produce a clean authorization denial. These are isolated regression assertions and have not yet been executed in a PHP runtime.
