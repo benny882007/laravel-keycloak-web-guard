@@ -1,29 +1,55 @@
 <?php
 
 namespace Illuminate\Contracts\Auth {
-    interface Guard {}
+    interface Guard
+    {
+    }
 }
 
 namespace Illuminate\Auth\Events {
-    class Authenticated { public function __construct($guard, $user) {} }
+    class Authenticated
+    {
+        public function __construct($guard, $user)
+        {
+        }
+    }
 }
 
 namespace Illuminate\Http {
-    class Request {}
+    class Request
+    {
+    }
 }
 
 namespace Illuminate\Support\Facades {
-    class Auth {
-        public static function getDefaultDriver() { return 'web'; }
-        public static function user() { return null; }
+    class Auth
+    {
+        public static function getDefaultDriver()
+        {
+            return 'web';
+        }
+
+        public static function user()
+        {
+            return null;
+        }
     }
 }
 
 namespace Vizir\KeycloakWebGuard\Facades {
-    class KeycloakWeb {
+    class KeycloakWeb
+    {
         public static $storedToken = null;
-        public static function retrieveToken() { return self::$storedToken; }
-        public static function forgetToken() {}
+
+        public static function retrieveToken()
+        {
+            return self::$storedToken;
+        }
+
+        public static function forgetToken()
+        {
+            self::$storedToken = null;
+        }
     }
 }
 
@@ -33,47 +59,67 @@ namespace {
     require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
     require __DIR__ . '/../src/Auth/Guard/KeycloakWebGuard.php';
 
-    function event($event) {}
-    function Auth() { return new \Illuminate\Support\Facades\Auth(); }
-
-    $passed = 0;
-    $failed = 0;
-
-    function guardTest(string $name, callable $callback): void {
-        global $passed, $failed;
-        try { $callback(); $passed++; echo "PASS: {$name}\n"; }
-        catch (\Throwable $exception) { $failed++; echo "FAIL: {$name} — {$exception->getMessage()}\n"; }
+    function event($event)
+    {
     }
 
-    function guardAssertSame($expected, $actual): void {
-        if ($expected !== $actual) {
-            throw new \RuntimeException('Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-        }
+    function Auth()
+    {
+        return new \Illuminate\Support\Facades\Auth();
     }
 
-    function newGuard($provider) {
+    function roleToken(array $claims): array
+    {
+        $encode = function (array $value): string {
+            return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
+        };
+
+        return [
+            'access_token' => $encode(['alg' => 'none']) . '.' . $encode($claims) . '.signature',
+        ];
+    }
+
+    function newGuard(\Illuminate\Contracts\Auth\UserProvider $provider)
+    {
         return new \Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard(
             $provider,
             new \Illuminate\Http\Request()
         );
     }
 
-    function roleToken(array $claims): array {
-        $encode = function (array $value): string {
-            return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
-        };
-        return ['access_token' => $encode(['alg' => 'none']) . '.' . $encode($claims) . '.signature'];
+    $passed = 0;
+    $failed = 0;
+
+    function guardTest(string $name, callable $callback): void
+    {
+        global $passed, $failed;
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = null;
+
+        try {
+            $callback();
+            $passed++;
+            echo "PASS: {$name}\n";
+        } catch (\Throwable $exception) {
+            $failed++;
+            echo "FAIL: {$name} — {$exception->getMessage()}\n";
+        }
+    }
+
+    function guardAssertSame($expected, $actual, string $message = ''): void
+    {
+        if ($expected !== $actual) {
+            throw new \RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+        }
     }
 
     $provider = new class implements \Illuminate\Contracts\Auth\UserProvider {};
 
     guardTest('does not grant an empty role requirement to a guest', function () use ($provider): void {
-        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = null;
         guardAssertSame(false, newGuard($provider)->hasRole([]));
     });
 
     guardTest('does not grant a named role to a guest', function () use ($provider): void {
-        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = null;
         guardAssertSame(false, newGuard($provider)->hasRole(['administrator']));
     });
 
@@ -84,6 +130,7 @@ namespace {
             'resource_access' => ['web-client' => ['roles' => ['administrator', 'editor']]],
             'realm_access' => ['roles' => ['reader']],
         ]);
+
         guardAssertSame(true, $guard->hasRole(['administrator', 'reader']));
         guardAssertSame(false, $guard->hasRole(['administrator', 'missing']));
     });
@@ -94,6 +141,7 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
             'resource_access' => ['web-client' => ['roles' => ['administrator']]],
         ]);
+
         guardAssertSame(false, $guard->hasRole([]));
     });
 
@@ -104,6 +152,7 @@ namespace {
             'resource_access' => ['web-client' => ['roles' => ['administrator']]],
             'realm_access' => ['roles' => ['reader']],
         ]);
+
         guardAssertSame(['administrator', 'reader'], $guard->roles());
     });
 
