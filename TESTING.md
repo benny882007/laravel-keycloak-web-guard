@@ -377,13 +377,14 @@ The inspected Laravel 5.8 and 11 sources both expose `AuthManager::extend()` / `
 ## GitHub Actions CI
 
 The `test/unit-baseline` branch now includes `.github/workflows/php-tests.yml`.
-It runs the existing `composer test` script (including PHP syntax checks) on
-PHP 7.4, 8.2 and 8.4 using Ubuntu 22.04. The workflow is triggered by pushes
+It runs `composer lint` and then each of the seven PHP regression runners
+independently on PHP 7.4, 8.2 and 8.4 using Ubuntu 22.04. It continues through
+all runners after a failure so one defect does not hide later results. The workflow is triggered by pushes
 to `test/unit-baseline` or `master`, Pull Requests targeting `master`, and
 manual `workflow_dispatch` requests. Manual dispatch becomes available from
 the Actions UI after the workflow is present on the repository's default
 branch. Each matrix job uploads its console log as a 14-day artifact,
-including when the test command fails. The workflow has read-only repository
+including when a runner fails. The workflow has read-only repository
 permissions and does not install Laravel, PHPUnit or contact Keycloak.
 
 The workflow definition is active in GitHub. The initial run
