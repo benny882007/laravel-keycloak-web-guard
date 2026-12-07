@@ -49,6 +49,13 @@ namespace Vizir\KeycloakWebGuard\Facades {
     {
         public static $storedToken = null;
         public static $profile = [];
+        public static $savedToken = null;
+
+        public static function saveToken($credentials)
+        {
+            self::$savedToken = $credentials;
+            self::$storedToken = $credentials;
+        }
 
         public static function getUserProfile($credentials)
         {
@@ -116,6 +123,7 @@ namespace {
 
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = null;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken = null;
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
         \Illuminate\Support\Facades\Auth::$defaultUser = null;
         $dispatchedEvents = [];
@@ -220,6 +228,43 @@ namespace {
 
     guardTest('viaRemember is always false', function () use ($provider): void {
         guardAssertSame(false, newGuard($provider)->viaRemember());
+    });
+
+    guardTest('id returns null for a guest', function () use ($provider): void {
+        guardAssertSame(null, newGuard($provider)->id());
+    });
+
+    guardTest('roles denies when credentials or access token are missing', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = null;
+        guardAssertSame(false, $guard->roles());
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['refresh_token' => 'refresh-only'];
+        guardAssertSame(false, $guard->roles());
+    });
+
+    guardTest('validate stores complete credentials and authenticates the resolved user', function (): void {
+        $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
+        $providerWithUser = new class($user) implements \Illuminate\Contracts\Auth\UserProvider {
+            private $user;
+            public function __construct($user) { $this->user = $user; }
+            public function retrieveByCredentials($credentials) { return $this->user; }
+        };
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'validated-user'];
+        $guard = newGuard($providerWithUser);
+        guardAssertSame(true, $guard->validate([
+            'access_token' => 'access-token',
+            'id_token' => 'identity-token',
+        ]));
+        guardAssertSame([
+            'access_token' => 'access-token',
+            'id_token' => 'identity-token',
+            'refresh_token' => '',
+        ], \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken);
+        guardAssertSame(true, $guard->hasUser());
     });
 
     guardTest('validate rejects incomplete credentials without authenticating', function () use ($provider): void {
