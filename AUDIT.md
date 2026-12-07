@@ -5,6 +5,24 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 ## Confirmed from source inspection
 
+### High: JWT parser accepts malformed payload shapes and extra segments
+
+`KeycloakAccessToken::parseToken()` decodes the payload without requiring an
+associative JSON object and reads only segment 1 without requiring exactly
+three compact-JWT segments. A scalar JSON payload can escape as a scalar
+claims value, while extra segments are silently ignored. New expected-failure
+regressions cover both cases. This branch records the defect but does not
+change production parsing code.
+
+### High: ID-token not-before claim is not validated
+
+`KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
+but does not reject a token whose `nbf` (not-before) claim is in the future.
+A token presented before its validity window can therefore pass the current
+claim-validation method when its other checked claims match. The regression
+runner includes an expected-failure case for a future `nbf`; no production
+code was changed on this branch.
+
 ### High: ID-token not-before claim is not validated
 
 `KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
