@@ -161,3 +161,14 @@ The test is an expected-failure regression assertion and has not been run in a
 PHP runtime. The event's guard-name argument is still derived from
 `Auth::getDefaultDriver()`; validating the registered name of a non-default
 Keycloak guard requires a Laravel AuthManager integration test.
+
+
+### Guard state and identity regression coverage
+
+The guard runner now also checks the local `hasUser()` state transitions,
+`check()`/`guest()` behavior without stored credentials, `id()` for an
+assigned authenticated user, and cleanup when profile lookup returns an empty
+result. These tests exercise the guard class with doubles; they do not prove
+Laravel session persistence, provider integration or multi-guard manager
+registration. The failed-profile case expects stored credentials to be
+forgotten and no user to remain assigned.
