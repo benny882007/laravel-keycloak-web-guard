@@ -59,7 +59,7 @@ the implementation.
 - Test refresh-token failure, malformed JSON, non-200 responses and network
   exceptions.
 - Callback regression assertions now cover state consumption on provider errors, successful and unsuccessful authentication, and missing code; run them and add Laravel-level replay/CSRF coverage.
-- Guard-level guest role checks now assert safe denial for empty and named role lists; authenticated role extraction, middleware any/all behavior and non-default guard event payloads still need tests.
+- Guard-level guest role checks now assert safe denial for empty and named role lists. Middleware regression cases cover all-role/any-role decisions and guest denial; authenticated role extraction, route-pipeline integration and non-default guard event payloads still need tests.
 - Test event payloads when a non-default guard is active.
 
 ## Scope
