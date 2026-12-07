@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **126 test cases**. They exercise package classes using
+they currently define **130 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,11 +20,11 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (29 cases).
+1. `tests/run.php` — token, model and provider tests (30 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (20 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation (23 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (11 cases).
 
@@ -123,7 +123,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | ID-token claims | 5 | Matching issuer/audience, wrong issuer, expired token, future `nbf`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
-| User model | 2 | Email authentication identifier and filtering of non-fillable profile fields. |
+| User model | 3 | Email authentication identifier, filtering of non-fillable profile fields, and the declared email identifier when the profile omits email. |
 | User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
 | JWT signature | 1 | An ID token with an unverified signature must be rejected. |
 | Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
