@@ -218,6 +218,32 @@ namespace {
         guardAssertSame(731, $guard->id());
     });
 
+    guardTest('viaRemember is always false', function () use ($provider): void {
+        guardAssertSame(false, newGuard($provider)->viaRemember());
+    });
+
+    guardTest('validate rejects incomplete credentials without authenticating', function () use ($provider): void {
+        $guard = newGuard($provider);
+
+        guardAssertSame(false, $guard->validate(['access_token' => 'access-only']));
+        guardAssertSame(false, $guard->validate(['id_token' => 'identity-only']));
+        guardAssertSame(false, $guard->hasUser());
+        guardAssertSame(null, \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken);
+    });
+
+    guardTest('roles selects the explicitly requested resource client', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => [
+                'web-client' => ['roles' => ['default-role']],
+                'reports-client' => ['roles' => ['report-reader']],
+            ],
+        ]);
+
+        guardAssertSame(['report-reader'], $guard->roles('reports-client'));
+    });
+
     guardTest('failed profile lookup clears stored credentials and denies authentication', function () use ($provider): void {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
