@@ -79,7 +79,7 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 - [x] Inventory README-advertised Laravel versions and missing Composer platform/framework constraints; record source syntax floor.
 - [ ] Establish supported PHP/Laravel versions from actual dependency resolution, source APIs and runtime evidence.
 - [ ] Add a minimal Laravel integration matrix for each confirmed supported major version (README currently advertises 5.8 and 7–11; Composer does not enforce this matrix).
-- [x] Add isolated service-provider regression coverage for Auth extension/provider registration, service binding, config publishing/merging, routes, middleware group/aliases and Gate registration.
+- [x] Add isolated service-provider regression coverage for Auth extension/provider registration, user-provider factory/model construction, Gate callback decisions, service binding, config publishing/merging, routes and middleware group/aliases.
 - [ ] Keep the default unit/regression suite framework-independent; do not add Laravel to production requirements.
 - [ ] Add a separate, optional Laravel integration layer only for framework-owned behavior: auto-discovery, ServiceProvider lifecycle, AuthManager/named guards, facade/container resolution, real routes/middleware/session pipeline and events.
 - [ ] Choose Laravel/Testbench versions only after the supported PHP/Laravel matrix is evidenced; if necessary, use version-specific integration jobs.
@@ -102,4 +102,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 110 defined cases across seven runners, including seven isolated service-provider wiring cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 112 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
