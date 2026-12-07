@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **113 test cases**. They exercise package classes using
+they currently define **115 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -17,7 +17,7 @@ composer test
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (22 cases).
+1. `tests/run.php` — token, model and provider tests (24 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
@@ -40,7 +40,7 @@ case is a recorded defect, not a reason to weaken the assertion.
 | Access-token claims | 1 | Compact-token payload claims and nested role claims are parsed. |
 | Access-token expiry | 3 | Unexpired, expired and missing-`exp` tokens. |
 | ID-token claims | 5 | Matching issuer/audience, wrong issuer, expired token, future `nbf`, empty payload. |
-| Malformed JWT input | 3 | Non-compact input, missing payload segment and invalid JSON; warning-free behavior is required. |
+| Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 2 | Email authentication identifier and filtering of non-fillable profile fields. |
 | User provider | 1 | Configured model is instantiated from credentials. |
