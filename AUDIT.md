@@ -253,3 +253,8 @@ The service provider's `Auth::extend('keycloak-web', ...)` callback receives Lar
 ### Medium: advertised framework support is not enforced by Composer
 
 README advertises Laravel 5.8 and 7–11, but composer.json declares no PHP or Illuminate/Laravel requirements. Composer therefore cannot reject unsupported PHP/framework combinations or define an enforceable compatibility matrix. The source contains nullable parameter syntax requiring PHP 7.1 or newer. This is a minimum syntax floor, not proof that all runtime dependencies support every PHP 7.1+ version. Establish the exact PHP/Laravel matrix from supported dependency versions and CI/runtime evidence before adding constraints; do not infer a supported minimum solely from syntax.
+
+
+### Provider wiring has isolated coverage; Laravel boot remains unverified
+
+A new provider runner exercises the real `KeycloakWebGuardServiceProvider` against small test doubles. It checks guard-extension registration, the service binding, session/auth middleware group order, role middleware aliases, configured/disabled routes, Auth user-provider and Gate registration, and config publishing/merging. This narrows the gap between static inspection and provider behavior, but it is not a real Laravel application boot and does not verify package auto-discovery, AuthManager guard construction, facade resolution through Laravel's container, or compatibility across Laravel majors.
