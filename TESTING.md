@@ -492,7 +492,7 @@ reported 15 passing and 9 failing cases. The remaining six runners were
 skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
 after failures. The latest full matrix run for the expanded KeycloakUser and
-KeycloakWebGuard tests is [47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306),
+KeycloakWebGuard tests is [47922442064](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922442064),
 on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 89 passed /
 45 failed. Added model coverage verifies email identifier behavior, filtering,
 missing-email behavior and role-check delegation. The three guard tests for
