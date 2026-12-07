@@ -20,7 +20,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (31 cases).
+1. `tests/run.php` — token, model and provider tests (35 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723) reports **93 passed / 46 failed** on each PHP version. The isolated KeycloakUser tests now separately exercise the public email accessor, `getKey()`, and `getAuthIdentifier()`; the latter two remain failing regression expectations. Guard coverage additions and strict role-coercion checks run on all three runtimes. Lint and
+The latest full matrix run [47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437) reports **93 passed / 46 failed** on each PHP version. The isolated KeycloakUser tests now separately exercise the public email accessor, `getKey()`, and `getAuthIdentifier()`; the latter two remain failing regression expectations. Guard coverage additions and strict role-coercion checks run on all three runtimes. Lint and
 coverage-report generation also succeed; the workflow remains red because
 strict regression assertions continue to expose known implementation gaps. Lint and coverage-report generation both succeeded; the
 workflow is red because the existing strict regression assertions still
@@ -122,7 +122,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | ID-token claims | 5 | Matching issuer/audience, wrong issuer, expired token, future `nbf`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
-| User model | 4 | Email identifier behavior, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
+| User model | 8 | Allowlisted name/email accessors, `getKey()`, `getAuthIdentifier()`, identifier field name, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
 | User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
 | JWT signature | 1 | An ID token with an unverified signature must be rejected. |
 | Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
