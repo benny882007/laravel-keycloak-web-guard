@@ -68,9 +68,7 @@ jobs:
             echo "" >> "$log"
             echo "=== $test_file ===" >> "$log"
             snapshot="$coverage_dir/$(basename "$test_file" .php).ser"
-            COVERAGE_OUTPUT="$snapshot" php \\
-              -d auto_prepend_file=tests/coverage-bootstrap.php \\
-              "$test_file" >> "$log" 2>&1
+            COVERAGE_OUTPUT="$snapshot" php -d auto_prepend_file=tests/coverage-bootstrap.php "$test_file" >> "$log" 2>&1
             test_status=$?
             echo "RUNNER_EXIT ($test_file): $test_status" >> "$log"
             if [ "$test_status" -ne 0 ]; then
