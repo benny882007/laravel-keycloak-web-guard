@@ -34,6 +34,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [ ] Verify malformed nested objects, mixed numeric/string role arrays and empty resource names.
 - [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
 - [ ] Verify and fix model/provider/Guard identifier consistency (static audit found `KeycloakUser` returns an uninitialized email property).
+- [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -102,7 +103,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 112 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 113 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
 
 ### Contract compatibility follow-up
 
