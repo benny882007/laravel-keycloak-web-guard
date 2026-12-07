@@ -1,0 +1,98 @@
+# Regression failure triage
+
+This file records the strict regression failures observed on
+`test/unit-baseline`. It is test documentation only; production source is
+intentionally unchanged.
+
+Baseline: commit `5259626dd5703c84497038a03a003a2bd33b4a61`, Actions run
+[47910679032](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910679032).
+PHP 7.4, 8.2 and 8.4 produce the same results: lint succeeds and the seven
+runners report 71 passed / 45 failed.
+
+## Classification
+
+### JWT and KeycloakUser — 9 failures
+
+| Finding | Assessment |
+|---|---|
+| ID-token `nbf` is ignored | Confirmed validation gap; keep strict. |
+| Compact JWT with missing segments emits an undefined-index warning | Confirmed parser robustness gap; keep strict. |
+| Missing payload, invalid JSON and scalar JSON are not normalized to an empty claims object | Confirmed parser shape/robustness gaps; keep strict. |
+| Extra compact-token segments are accepted | Confirmed malformed-token acceptance; keep strict. |
+| ID-token signature is not verified | Critical security gap. The fixture intentionally has no valid cryptographic signature; keep strict. |
+| ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The current `validateSub('')` assertion is weaker than a direct `validateIdToken()` required-claim assertion and should be refined in a later test-only edit. |
+| KeycloakUser authentication identifier resolves to null despite the model declaring email as its identifier | Confirmed inconsistency in the current model implementation; preserve as a regression finding. |
+
+The tests do not establish that the package's access-token claims are
+cryptographically trustworthy. Parsing a JWT payload is not signature
+verification.
+
+### HTTP and OIDC service — 21 failures
+
+| Finding | Assessment |
+|---|---|
+| Malformed, non-200, scalar or structurally invalid Discovery documents do not stop the flow before token exchange | Fail-closed validation gap; keep strict. |
+| Discovery token endpoint missing or not a string is accepted | Required endpoint/type validation gap; keep strict. |
+| Malformed cached Discovery data is trusted instead of being discarded and reloaded | Cache validation gap; keep strict. |
+| Missing or invalid UserInfo endpoint still causes an HTTP request | Endpoint validation gap; keep strict. |
+| Malformed authorization, refresh and UserInfo JSON return `null`; scalar JSON can return a scalar | The public methods document array results; response-shape handling is inconsistent and should remain covered. |
+| Refresh response without a replacement `access_token` is accepted | Invalid OAuth refresh response; keep strict. |
+| Authorization token response without `access_token` is accepted | Invalid OAuth token response; keep strict. |
+| Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
+| UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
+| UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
+
+The array-return expectations are grounded in the PHPDoc contracts of
+`getAccessToken()`, `refreshAccessToken()`, and `getUserProfile()`.
+The OIDC identity checks are separate from mere JSON parsing.
+
+### Callback state lifecycle — 6 failures
+
+| Finding | Assessment |
+|---|---|
+| Provider error callback is processed before state validation | CSRF/state validation bypass; keep strict. |
+| State is not consumed on provider-error, success, failed-authentication or missing-code paths | State lifecycle gap; keep strict. |
+| Replaying a previously successful callback state is not rejected | Replay protection gap; keep strict. |
+
+The service's isolated state validation tests pass. The failures are in the
+controller's callback flow: it does not consistently validate and consume
+state on every callback path.
+
+### Guard and role handling — 9 failures
+
+| Finding | Assessment |
+|---|---|
+| Guest role checks pass boolean `false` into `array_diff()` and throw | Confirmed guest-path robustness gap; the tests require denial, not an exception. |
+| Roles parsed from an unsigned access token authorize access | Critical trust-boundary gap; keep strict. |
+| Authenticated event carries the default facade user rather than this guard's user | Confirmed multi-guard event payload mismatch. |
+| Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
+| A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
+| Invalid scalar role shape causes `array_merge()` type error | Confirmed malformed-claims robustness gap. |
+| Non-string role entries can satisfy a role check | Fail-closed role validation gap; keep strict. |
+
+The empty-role requirement for an authenticated user is a separate vacuous
+truth case and is currently passing. It is not counted as a failure.
+
+## Test-harness and contract caveats
+
+- The HTTP runner uses a fake Guzzle client. It proves request sequencing and
+  response handling against controlled doubles, not network/TLS behavior or a
+  real Keycloak server.
+- The guard and callback runners use Laravel facades/framework doubles. They
+  do not prove real AuthManager multi-guard registration or full session
+  middleware integration.
+- The JWT fixtures are intentionally unsigned. They are suitable for proving
+  that unverified claims must not be trusted, but they are not positive
+  cryptographic verification fixtures.
+- The KeycloakUser test's `getKey()` assertion should be treated as an
+  implementation-consistency expectation, not as a method required by
+  Laravel's `Authenticatable` contract.
+- No failing assertion is removed or weakened merely to obtain a green CI run.
+  If a future contract review shows an assertion is invalid, document the
+  rationale and replace it with a better test rather than silently deleting it.
+
+## Scope
+
+All findings are recorded without changing `src/`, the default branch, or
+production behavior. The test branch remains test-only; no pull request or
+merge is created.
