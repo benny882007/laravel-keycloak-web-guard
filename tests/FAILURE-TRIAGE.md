@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Baseline: test commit `1103f42169886bbf4d87673d26b43bad0f827092`, Actions run
-[47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306).
+Baseline: test commit `a8c771a046b412ead68a309485613e68b6276cb5`, Actions run
+[47920285890](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920285890).
 PHP 7.4, 8.2 and 8.4 produce the same runner results: lint succeeds and the
-seven runners report 85 passed / 45 failed. The later documentation-only
+seven runners report 86 passed / 45 failed. The later documentation-only
 commit does not change the test inputs.
 
 ## Classification
