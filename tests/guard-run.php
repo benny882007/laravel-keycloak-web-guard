@@ -191,7 +191,7 @@ namespace {
         $guard = newGuard($provider);
 
         guardAssertSame(false, $guard->hasUser());
-        $user = new class implements \Illuminate\\Contracts\\Auth\\Authenticatable {};
+        $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
         $guard->setUser($user);
         guardAssertSame(true, $guard->hasUser());
         $guard->setUser(null);
@@ -200,7 +200,7 @@ namespace {
 
     guardTest('id returns the authenticated user identifier', function () use ($provider): void {
         $guard = newGuard($provider);
-        $user = new class implements \Illuminate\\Contracts\\Auth\\Authenticatable {
+        $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {
             public $id = 731;
         };
         $guard->setUser($user);
@@ -209,12 +209,12 @@ namespace {
     });
 
     guardTest('failed profile lookup clears stored credentials and denies authentication', function () use ($provider): void {
-        \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = ['access_token' => 'access'];
-        \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = [];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
 
         $guard = newGuard($provider);
         guardAssertSame(false, $guard->authenticate());
-        guardAssertSame(null, \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken);
+        guardAssertSame(null, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken);
         guardAssertSame(false, $guard->hasUser());
     });
 
