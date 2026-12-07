@@ -79,7 +79,8 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 - [x] Inventory README-advertised Laravel versions and missing Composer platform/framework constraints; record source syntax floor.
 - [ ] Establish supported PHP/Laravel versions from actual dependency resolution, source APIs and runtime evidence.
 - [ ] Add a minimal Laravel integration matrix for each confirmed supported major version (README currently advertises 5.8 and 7–11; Composer does not enforce this matrix).
-- [ ] Boot a real Laravel app and verify provider auto-discovery, Auth provider/driver registration, facade binding, config publishing, route registration, middleware aliases and events.
+- [x] Add isolated service-provider regression coverage for Auth extension/provider registration, service binding, config publishing/merging, routes, middleware group/aliases and Gate registration.
+- [ ] Boot a real Laravel app and verify provider auto-discovery, AuthManager guard construction, facade resolution, route registration, middleware pipeline and events.
 - [ ] Verify a non-default guard reports its own name and authenticated user in Authenticated events; provider currently discards the Auth::extend callback's $name.
 - [ ] Cover Guzzle 6/7 behavior where both are supported.
 - [ ] Add CI only after local execution is reproducible and requirements explicit.
@@ -98,4 +99,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 103 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 110 defined cases across seven runners, including seven isolated service-provider wiring cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
