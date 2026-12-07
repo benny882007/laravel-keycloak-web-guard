@@ -236,17 +236,44 @@ test('rejects ID tokens with an empty payload', function (): void {
 });
 
 
-test('KeycloakUser exposes email as its authentication identifier', function (): void {
+test('KeycloakUser exposes allowlisted profile name through its accessor', function (): void {
     $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
-        'sub' => 'subject-123',
         'name' => 'Example User',
         'email' => 'user@example.test',
-        'preferred_username' => 'example',
+    ]);
+
+    assertSameValue('Example User', $user->name);
+});
+
+test('KeycloakUser exposes profile email through its public accessor', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'email' => 'user@example.test',
     ]);
 
     assertSameValue('user@example.test', $user->email);
+});
+
+test('KeycloakUser returns profile email as its key', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'email' => 'user@example.test',
+    ]);
+
     assertSameValue('user@example.test', $user->getKey());
+});
+
+test('KeycloakUser returns profile email as its authentication identifier', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'email' => 'user@example.test',
+    ]);
+
     assertSameValue('user@example.test', $user->getAuthIdentifier());
+});
+
+test('KeycloakUser names email as its authentication identifier field', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'email' => 'user@example.test',
+    ]);
+
     assertSameValue('email', $user->getAuthIdentifierName());
 });
 
