@@ -59,8 +59,9 @@ the implementation.
 - Verify JWT signatures using the OpenID discovery JWKS endpoint and enforce
   issuer, audience, expiry, allowed algorithms and key rotation.
 - Reject userinfo when its `sub` differs from the ID token `sub`.
-- Test refresh-token failure, malformed JSON, non-200 responses and network
-  exceptions.
+- Refresh-token regression cases now cover malformed JSON, scalar JSON,
+  missing replacement access token and transport failure; execute them in a
+  PHP runtime and add coverage for invalid field types and session cleanup.
 - Callback regression assertions now cover state consumption on provider errors, successful and unsuccessful authentication, and missing code; run them and add Laravel-level replay/CSRF coverage.
 - Guard regression cases now cover guest denial expectations, authenticated empty-role rejection, all-required matching and combined role extraction. Middleware regression cases cover all-role/any-role decisions and guest denial; real Laravel route-pipeline integration and non-default guard event payloads still need tests.
 
@@ -88,15 +89,18 @@ document, a non-200 response, or a missing `token_endpoint` can therefore
 leave subsequent service methods attempting requests with a null endpoint.
 The HTTP regression runner now covers malformed JSON, non-200 responses and
 missing token endpoint as expected-failure cases, and separately checks cache
-miss and cache hit behavior.
+miss storage and cache hit reuse.
 
 ### Medium: HTTP JSON responses are not shape-checked
 
-Token and userinfo methods decode response bodies directly with
-`json_decode(..., true)`. Invalid JSON or a valid JSON scalar can escape the
-methods as `null` or a scalar despite their array-oriented contracts. The
-userinfo path should require an object/associative array and a non-empty
-string `sub` before using it as a profile.
+Authorization-code, refresh-token and userinfo methods decode response
+bodies directly with `json_decode(..., true)`. Invalid JSON or a valid JSON
+scalar can escape the methods as `null` or a scalar despite their
+array-oriented contracts. Refresh-token responses also need a non-empty
+replacement `access_token`; otherwise the caller must not treat a partial
+response as usable credentials. The userinfo path should require an
+object/associative array and a non-empty string `sub` before using it as a
+profile.
 
 ### Medium: scheme-less absolute URLs are treated as relative paths
 
