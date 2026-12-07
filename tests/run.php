@@ -283,7 +283,7 @@ test('rejects an ID token when userinfo subject does not match', function (): vo
     assertSameValue(false, $token->validateSub('different-subject'));
 });
 
-test('rejects an ID token with no subject', function (): void {
+test('rejects an ID token without the required subject claim', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
             'exp' => time() + 300,
@@ -292,7 +292,12 @@ test('rejects an ID token with no subject', function (): void {
         ]),
     ]);
 
-    assertSameValue(false, $token->validateSub(''));
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token without the required sub claim must not be accepted');
 });
 
 test('treats a token without exp as expired', function (): void {
