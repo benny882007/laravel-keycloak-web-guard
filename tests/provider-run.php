@@ -1,0 +1,318 @@
+<?php
+
+namespace Illuminate\\Support {
+    class ServiceProvider
+    {
+        protected $app;
+
+        public function __construct($app)
+        {
+            $this->app = $app;
+        }
+
+        protected function publishes($paths, $group = null)
+        {
+            TestProviderState::$published = [$paths, $group];
+        }
+
+        protected function mergeConfigFrom($path, $key)
+        {
+            TestProviderState::$merged = [$path, $key];
+        }
+    }
+}
+
+namespace Illuminate\\Support\\Facades {
+    class Auth
+    {
+        public static $providers = [];
+        public static $guards = [];
+
+        public static function provider($name, $callback)
+        {
+            self::$providers[$name] = $callback;
+        }
+
+        public static function extend($name, $callback)
+        {
+            self::$guards[$name] = $callback;
+        }
+    }
+
+    class Config
+    {
+        public static $values = [];
+
+        public static function get($key, $default = null)
+        {
+            return array_key_exists($key, self::$values) ? self::$values[$key] : $default;
+        }
+    }
+
+    class Gate
+    {
+        public static $abilities = [];
+
+        public static function define($name, $callback)
+        {
+            self::$abilities[$name] = $callback;
+        }
+    }
+}
+
+namespace Illuminate\\Session\\Middleware {
+    class StartSession
+    {
+    }
+}
+
+namespace {
+    use Vizir\\KeycloakWebGuard\\KeycloakWebGuardServiceProvider;
+
+    class TestProviderState
+    {
+        public static $published = null;
+        public static $merged = null;
+    }
+
+    class TestRouter
+    {
+        public $groups = [];
+        public $aliases = [];
+        public $routes = [];
+        private $middleware = [];
+
+        public function middlewareGroup($name, $middleware)
+        {
+            $this->groups[$name] = $middleware;
+        }
+
+        public function aliasMiddleware($name, $class)
+        {
+            $this->aliases[$name] = $class;
+        }
+
+        public function middleware($name)
+        {
+            $this->middleware = [$name];
+            return $this;
+        }
+
+        public function get($uri, $action)
+        {
+            $route = new TestRoute($uri, $action, $this->middleware);
+            $this->routes[] = $route;
+            $this->middleware = [];
+            return $route;
+        }
+    }
+
+    class TestRoute
+    {
+        public $uri;
+        public $action;
+        public $middleware;
+        public $routeName = null;
+
+        public function __construct($uri, $action, $middleware)
+        {
+            $this->uri = $uri;
+            $this->action = $action;
+            $this->middleware = $middleware;
+        }
+
+        public function name($name)
+        {
+            $this->routeName = $name;
+            return $this;
+        }
+    }
+
+    class TestContainer implements ArrayAccess
+    {
+        public $router;
+        public $bindings = [];
+        public $conditional = [];
+
+        public function __construct()
+        {
+            $this->router = new TestRouter();
+        }
+
+        public function bind($abstract, $concrete)
+        {
+            $this->bindings[$abstract] = $concrete;
+        }
+
+        public function when($concrete)
+        {
+            $this->conditional['concrete'] = $concrete;
+            return new TestConditionalBinding($this);
+        }
+
+        public function make($abstract)
+        {
+            if ($abstract === 'router') {
+                return $this->router;
+            }
+
+            throw new RuntimeException('Unexpected make: ' . $abstract);
+        }
+
+        public function offsetExists($offset): bool
+        {
+            return $offset === 'router';
+        }
+
+        public function offsetGet($offset): mixed
+        {
+            return $offset === 'router' ? $this->router : null;
+        }
+
+        public function offsetSet($offset, $value): void
+        {
+        }
+
+        public function offsetUnset($offset): void
+        {
+        }
+    }
+
+    class TestConditionalBinding
+    {
+        private $app;
+
+        public function __construct($app)
+        {
+            $this->app = $app;
+        }
+
+        public function needs($abstract)
+        {
+            $this->app->conditional['needs'] = $abstract;
+            return $this;
+        }
+
+        public function give($resolver)
+        {
+            $this->app->conditional['resolver'] = $resolver;
+        }
+    }
+
+    $passed = 0;
+    $failed = 0;
+
+    function providerTest($name, callable $callback)
+    {
+        global $passed, $failed;
+
+        try {
+            $callback();
+            $passed++;
+            echo "PASS: {$name}\\n";
+        } catch (Throwable $exception) {
+            $failed++;
+            echo "FAIL: {$name} — {$exception->getMessage()}\\n";
+        }
+    }
+
+    function providerAssertSame($expected, $actual, $message = '')
+    {
+        if ($expected !== $actual) {
+            throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+        }
+    }
+
+    function config_path($path)
+    {
+        return '/application/config/' . $path;
+    }
+
+    function providerFixture()
+    {
+        \\Illuminate\\Support\\Facades\\Auth::$providers = [];
+        \\Illuminate\\Support\\Facades\\Auth::$guards = [];
+        \\Illuminate\\Support\\Facades\\Config::$values = [
+            'keycloak-web.routes' => [
+                'login' => 'sso/login',
+                'logout' => 'sso/logout',
+                'register' => false,
+                'callback' => 'sso/callback',
+            ],
+        ];
+        \\Illuminate\\Support\\Facades\\Gate::$abilities = [];
+        TestProviderState::$published = null;
+        TestProviderState::$merged = null;
+
+        $app = new TestContainer();
+        $provider = new KeycloakWebGuardServiceProvider($app);
+
+        return [$provider, $app];
+    }
+
+    providerTest('registers the custom Keycloak guard driver', function () {
+        list($provider, $app) = providerFixture();
+        $provider->register();
+
+        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Auth::$guards['keycloak-web']));
+        providerAssertSame('keycloak-web', array_key_first(\\Illuminate\\Support\\Facades\\Auth::$guards));
+    });
+
+    providerTest('binds the Keycloak service facade accessor', function () {
+        list($provider, $app) = providerFixture();
+        $provider->register();
+
+        providerAssertSame(true, isset($app->bindings['keycloak-web']));
+        providerAssertSame('keycloak-web', array_key_first($app->bindings));
+    });
+
+    providerTest('registers the middleware group with session startup first', function () {
+        list($provider, $app) = providerFixture();
+        $provider->register();
+
+        providerAssertSame([
+            \\Illuminate\\Session\\Middleware\\StartSession::class,
+            \\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakAuthenticated::class,
+        ], $app->router->groups['keycloak-web']);
+    });
+
+    providerTest('registers both role middleware aliases', function () {
+        list($provider, $app) = providerFixture();
+        $provider->register();
+
+        providerAssertSame(\\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakCan::class, $app->router->aliases['keycloak-web-can']);
+        providerAssertSame(\\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakCanOne::class, $app->router->aliases['keycloak-web-can-one']);
+    });
+
+    providerTest('registers configured routes and skips disabled routes', function () {
+        list($provider, $app) = providerFixture();
+        $provider->register();
+
+        providerAssertSame(3, count($app->router->routes));
+        providerAssertSame(['keycloak.login', 'keycloak.logout', 'keycloak.callback'], array_map(function ($route) {
+            return $route->routeName;
+        }, $app->router->routes));
+        providerAssertSame(['web'], $app->router->routes[0]->middleware);
+        providerAssertSame('sso/login', $app->router->routes[0]->uri);
+    });
+
+    providerTest('registers the Keycloak user provider and authorization gate', function () {
+        list($provider, $app) = providerFixture();
+        $provider->boot();
+
+        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Auth::$providers['keycloak-users']));
+        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Gate::$abilities['keycloak-web']));
+    });
+
+    providerTest('publishes and merges the package configuration', function () {
+        list($provider, $app) = providerFixture();
+        $provider->boot();
+
+        providerAssertSame('config', TestProviderState::$published[1]);
+        providerAssertSame('/application/config/keycloak-web.php', array_key_first(TestProviderState::$published[0]));
+        providerAssertSame('keycloak-web', TestProviderState::$merged[1]);
+    });
+
+    echo "\\nProvider result: {$passed} passed, {$failed} failed\\n";
+    exit($failed === 0 ? 0 : 1);
+}
