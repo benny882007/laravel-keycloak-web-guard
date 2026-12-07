@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **91 test cases**. They exercise package classes using
+they currently define **93 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ Composer executes the runners in this order:
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
-4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
+4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
@@ -83,8 +83,10 @@ Laravel's real session middleware or container integration.
 | Successful callback | The authorization code is exchanged, Auth validation succeeds and the user is redirected to the intended destination; state must be consumed. |
 | Failed token validation | An invalid token result redirects back to the login route and consumes state. |
 | Missing authorization code | A valid state without a code redirects to login and consumes state. |
+| Provider error with invalid state | An OAuth error response is not trusted until its state is validated; invalid state is rejected first. |
+| Callback replay | A state consumed by a successful callback cannot be reused for a second callback. |
 
-The callback runner loads the real `AuthController` and exception class but
+The callback fake models state as a one-time session value: validation succeeds only while it is available, and `forgetState()` consumes it. The callback runner loads the real `AuthController` and exception class but
 replaces Laravel request, facade, redirect and response dependencies with
 small deterministic doubles. It verifies controller branching and expected
 state lifecycle; it is not a full HTTP/kernel or Laravel integration test.
