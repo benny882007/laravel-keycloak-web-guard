@@ -250,6 +250,17 @@ test('KeycloakUser does not expose unapproved profile fields', function (): void
 });
 
 
+test('KeycloakUser keeps email as the identifier when email is absent', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'sub' => 'subject-123',
+        'name' => 'Example User',
+    ]);
+
+    assertSameValue('email', $user->getAuthIdentifierName());
+    assertSameValue(null, $user->getAuthIdentifier());
+    assertSameValue(null, $user->getKey());
+});
+
 test('rejects ID tokens whose signature has not been verified', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
