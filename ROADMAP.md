@@ -45,7 +45,7 @@ Exit: fail-closed authz/authn and cryptographic token trust demonstrated.
 ## Phase 3 — OAuth callback and session lifecycle (high)
 
 - [x] Add regression coverage for provider-error state ordering and replay after successful callback.
-- [ ] Cover state creation, matching, mismatch, missing state and one-time consumption on every terminal callback path, including every provider error and token failure path.
+- [x] Add isolated state creation, matching, mismatch, missing-state and one-time-consumption expectations for terminal callback paths; current controller still fails several of them.
 - [ ] Add replay and CSRF/session-fixation scenarios.
 - [ ] Verify redirects and errors for provider errors, missing code, exchange failure and invalid ID token.
 - [ ] Verify cleanup on logout, refresh rejection and callback failure.
@@ -70,7 +70,7 @@ Exit: malformed remote responses never become trusted credentials or profiles.
 
 ## Phase 5 — Service helpers and middleware (medium)
 
-- [ ] Cover absolute, relative, scheme-less and query-bearing URL joins.
+- [x] Cover absolute URLs, explicit ports and query-bearing URL joins; relative and scheme-less host semantics remain to be specified.
 - [ ] Cover state/session helper edge cases.
 - [ ] Test all-role/any-role middleware through a Laravel route pipeline.
 - [ ] Verify guard selection, exception rendering and guest behavior.
@@ -107,7 +107,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
 
-The complete Actions run 47907454402 (retry attempt 2) executed all seven runners on PHP 7.4, 8.2 and 8.4. Lint passed on each version and each reported 69 passed / 47 failed (116 total); see TESTING.md for the per-runner breakdown. The Guard count improved by one after correcting an invalid empty-role expectation; no production files were changed. Provider and middleware runners pass completely. Callback still reports six failures involving state validation/consumption. Remaining failures require contract-aware triage and are not automatically confirmed production defects. Expected-failure and security assertions remain documented in TESTING.md and AUDIT.md.
+Latest strict-fixture evidence is Actions run 47910088606: PHP 8.2 and 8.4 logs both show lint success and 71 passed / 45 failed across 116 cases; the PHP 7.4 job was cancelled before a usable log, so the overall run is not a completed matrix. Service passes 9/9, Middleware 6/6 and Provider 9/9. Callback remains 3/9; Guard is 11/20 with the distinct-default-user event regression retained as a failure. The preceding 72/44 result was a false positive caused by identical default/current guard users and is superseded. No production files were changed. Remaining failures require contract-aware triage and are not automatically confirmed production defects.
 
 ### Contract compatibility follow-up
 
