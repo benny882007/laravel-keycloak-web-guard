@@ -97,7 +97,7 @@ serviceTest('preserves existing query parameters and lets supplied values overri
     $service = newKeycloakService();
 
     serviceAssertSame(
-        'https://identity.example/authorize?prompt=login&client_id=web-client',
+        'https://identity.example/authorize?prompt=none&client_id=web-client',
         $service->buildUrl('https://identity.example/authorize?prompt=none&client_id=old', [
             'client_id' => 'web-client',
         ])
