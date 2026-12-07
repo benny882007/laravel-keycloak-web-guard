@@ -41,7 +41,8 @@ Exit: fail-closed authz/authn and cryptographic token trust demonstrated.
 
 ## Phase 3 — OAuth callback and session lifecycle (high)
 
-- [ ] Cover state creation, matching, mismatch, missing state and one-time consumption on every terminal callback path.
+- [x] Add regression coverage for provider-error state ordering and replay after successful callback.
+- [ ] Cover state creation, matching, mismatch, missing state and one-time consumption on every terminal callback path, including every provider error and token failure path.
 - [ ] Add replay and CSRF/session-fixation scenarios.
 - [ ] Verify redirects and errors for provider errors, missing code, exchange failure and invalid ID token.
 - [ ] Verify cleanup on logout, refresh rejection and callback failure.
@@ -89,4 +90,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 91 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 93 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
