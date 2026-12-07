@@ -337,10 +337,10 @@ namespace {
         list($provider, $app) = providerFixture();
         $provider->boot();
 
-        $factory = \\Illuminate\\Support\\Facades\\Auth::$providers['keycloak-users'];
+        $factory = \Illuminate\\Support\\Facades\\Auth::$providers['keycloak-users'];
         $userProvider = $factory($app, ['model' => TestProviderModel::class]);
 
-        providerAssertSame(true, $userProvider instanceof \\Vizir\\KeycloakWebGuard\\Auth\\KeycloakWebUserProvider);
+        providerAssertSame(true, $userProvider instanceof \Vizir\\KeycloakWebGuard\\Auth\\KeycloakWebUserProvider);
 
         $user = $userProvider->retrieveByCredentials(['sub' => 'subject-123']);
         providerAssertSame(true, $user instanceof TestProviderModel);
@@ -351,7 +351,7 @@ namespace {
         list($provider, $app) = providerFixture();
         $provider->boot();
 
-        $gate = \\Illuminate\\Support\\Facades\\Gate::$abilities['keycloak-web'];
+        $gate = \Illuminate\\Support\\Facades\\Gate::$abilities['keycloak-web'];
 
         providerAssertSame(true, $gate(new TestGateUser(true), ['editor'], 'client-a'));
         providerAssertSame(null, $gate(new TestGateUser(false), ['editor'], 'client-a'));
