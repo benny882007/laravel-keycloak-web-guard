@@ -4,11 +4,11 @@ namespace GuzzleHttp {
     interface ClientInterface
     {
     }
+}
 
-    namespace Exception {
-        interface GuzzleException
-        {
-        }
+namespace GuzzleHttp\\Exception {
+    interface GuzzleException
+    {
     }
 }
 
