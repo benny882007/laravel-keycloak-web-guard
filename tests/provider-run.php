@@ -23,6 +23,14 @@ namespace Illuminate\Support {
 }
 
 namespace Illuminate\Support\Facades {
+    class Facade
+    {
+        protected static function getFacadeAccessor()
+        {
+            return null;
+        }
+    }
+
     class Auth
     {
         public static $providers = [];
@@ -72,6 +80,7 @@ namespace {
     require __DIR__ . '/IlluminateAuthStub.php';
     require __DIR__ . '/../src/Auth/KeycloakWebUserProvider.php';
     require __DIR__ . '/../src/KeycloakWebGuardServiceProvider.php';
+    require __DIR__ . '/../src/Facades/KeycloakWeb.php';
 
     class TestProviderModel
     {
@@ -364,6 +373,13 @@ namespace {
         providerAssertSame('config', TestProviderState::$published[1]);
         providerAssertSame(dirname(__DIR__) . '/src/../config/keycloak-web.php', array_keys(TestProviderState::$published[0])[0]);
         providerAssertSame('keycloak-web', TestProviderState::$merged[1]);
+    });
+
+    providerTest('facade exposes the registered service accessor', function () {
+        $method = new ReflectionMethod(\Vizir\KeycloakWebGuard\Facades\KeycloakWeb::class, 'getFacadeAccessor');
+        $method->setAccessible(true);
+
+        providerAssertSame('keycloak-web', $method->invoke(null));
     });
 
     echo "\nProvider result: {$passed} passed, {$failed} failed\n";
