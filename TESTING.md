@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — discovery-backed token exchange, refresh and HTTP failure tests (8 cases).
+3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (13 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -68,7 +68,7 @@ HTTPS, so this assertion is expected to fail until the URL builder is fixed.
 These tests use a minimal session and Config facade stub. They do not validate
 Laravel's real session middleware or container integration.
 
-### 3. HTTP token flows — `tests/http-run.php`
+### 3. HTTP token and UserInfo flows — `tests/http-run.php`
 
 | Test | What it verifies |
 |---|---|
@@ -80,14 +80,21 @@ Laravel's real session middleware or container integration.
 | Refresh exchange | The refresh-token grant and old refresh token are sent; the returned token data is surfaced. |
 | Rejected refresh invalidation | A response other than HTTP 204 returns `false`. |
 | Refresh invalidation exception | A Guzzle transport exception returns `false`. |
+| Matching UserInfo subject | The profile is returned when UserInfo `sub` matches the ID-token `sub`; the bearer access token is sent. |
+| Mismatched UserInfo subject | The profile must be rejected when the two subject identifiers differ. |
+| Non-200 UserInfo response | An unsuccessful UserInfo response returns an empty profile. |
+| Malformed UserInfo JSON | Invalid JSON must return an empty profile, not `null` or a scalar. |
+| UserInfo transport exception | A Guzzle exception returns an empty profile. |
 
 The HTTP runner uses a queue-backed fake Guzzle client and small response/body
 objects. It checks request method, endpoint sequencing and selected form
 fields. It does not open sockets or contact a Keycloak server.
 
-The malformed-JSON case is expected to expose the current implementation's
-unchecked `json_decode()` result. Similar shape validation is still required
-for discovery documents and UserInfo responses.
+The malformed token-JSON and UserInfo-JSON cases are expected to expose the
+current implementation's unchecked `json_decode()` result. The mismatched
+UserInfo subject case is expected to expose that the return value of
+`validateSub()` is ignored. Similar shape validation is still required for
+discovery documents.
 
 ## Known gaps
 
@@ -95,8 +102,7 @@ The following areas are not covered yet:
 
 - Cryptographic JWT signature verification, trusted JWKS retrieval, key
   rotation and algorithm allow-list enforcement.
-- UserInfo HTTP flow, non-200 handling, malformed response shape and strict
-  non-empty `sub` validation against the ID token.
+- UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
 - Discovery response validation, cache hit/miss behavior and discovery
   transport failures.
 - Refresh-token failure effects on session state and token persistence.
