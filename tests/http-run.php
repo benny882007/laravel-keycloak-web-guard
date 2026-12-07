@@ -263,7 +263,6 @@ httpTest('refreshes an expired session token, persists the replacement and uses 
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode($replacement)),
-        discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'sub' => 'user-123',
             'email' => 'refreshed@example.test',
@@ -277,7 +276,8 @@ httpTest('refreshes an expired session token, persists the replacement and uses 
     httpAssertSame('refreshed@example.test', $profile['email'] ?? null);
     httpAssertSame('refresh_token', $client->requests[1][2]['form_params']['grant_type'] ?? null);
     httpAssertSame('rotated-refresh', session()->get(KeycloakService::KEYCLOAK_SESSION)['refresh_token'] ?? null);
-    httpAssertSame('Bearer access-value', $client->requests[3][2]['headers']['Authorization'] ?? null);
+    httpAssertSame('GET', $client->requests[2][0]);
+    httpAssertSame('Bearer access-value', $client->requests[2][2]['headers']['Authorization'] ?? null);
 });
 
 httpTest('clears the stored session token when refresh fails', function (): void {
