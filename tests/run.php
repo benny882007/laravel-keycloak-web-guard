@@ -215,5 +215,25 @@ test('KeycloakUser does not expose unapproved profile fields', function (): void
     assertSameValue(null, $user->preferred_username);
 });
 
+
+test('rejects ID tokens whose signature has not been verified', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    // The test JWT helper deliberately uses a non-cryptographic signature.
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token with an unverified signature must not be trusted');
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
