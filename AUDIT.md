@@ -119,3 +119,15 @@ roles and implies any-required semantics. The middleware runner covers
 pipe-delimited role lists, all/any success and denial, and guest behavior with
 no role arguments. Full Laravel route-pipeline integration, guard selection,
 and exception rendering remain untested.
+
+
+### Medium: invalid OpenID discovery data is not rejected before use
+
+`getOpenIdConfiguration()` returns an empty array for non-200 responses and
+can return `null` for malformed JSON. It does not validate that the decoded
+document is an array containing required endpoint URLs. A later
+`getAccessToken()` call can therefore continue with a missing
+`token_endpoint` and attempt an HTTP request with an invalid endpoint.
+Regression cases now cover malformed JSON, non-200 discovery responses and a
+missing token endpoint. Discovery cache hit/miss behavior and validation of
+the remaining required OpenID fields still need coverage.
