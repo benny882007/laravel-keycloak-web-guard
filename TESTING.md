@@ -268,3 +268,40 @@ The current dependency-free runners do not boot Laravel and cannot prove service
 | Config publishing | The package config is published and merged under `keycloak-web`. |
 
 These tests load the real package service-provider class but use minimal test doubles for Laravel's container, facades and router. They verify the provider's registration calls and route configuration in isolation. They do **not** boot Laravel, exercise Composer package auto-discovery, instantiate a real AuthManager guard, or prove framework-version compatibility.
+
+
+## Test architecture: Laravel is not a requirement for the whole suite
+
+Laravel is deliberately **not** a dependency of the fast regression suite.
+Most package behavior can and should be tested with plain PHP, deterministic
+fixtures and narrow framework doubles. This keeps token parsing, Guard logic,
+role decisions, callback handling, HTTP response validation and service helpers
+fast and independent of a particular Laravel release.
+
+Use three distinct test layers:
+
+1. **Framework-independent unit/regression tests (default):** exercise package
+   logic directly. These should remain runnable without booting Laravel and
+   should not acquire a Laravel runtime dependency.
+2. **Isolated framework-contract tests:** use doubles to verify that package
+   code calls expected extension points. The provider runner belongs here. It
+   checks registration intent, not the internal behavior of Laravel.
+3. **Real Laravel integration tests (targeted):** use an actual Laravel
+   application only for behavior owned by Laravel itself: Composer
+   auto-discovery, ServiceProvider lifecycle, AuthManager construction and
+   named-guard selection, facade/container resolution, real route and
+   middleware pipelines, session middleware, and framework event dispatch.
+
+The third layer should be a separate optional development/test environment,
+not a production dependency and not a prerequisite for running the first
+layer. Do not add a blanket Laravel or Orchestra Testbench dependency to
+`require`. Before selecting a Testbench/Laravel version, first establish the
+package's PHP and Laravel compatibility matrix; the README currently lists
+Laravel 5.8 and 7–11, while Composer does not enforce that claim. If one
+Testbench release cannot cover the declared matrix, use separate matrix jobs
+or small version-specific integration fixtures rather than silently narrowing
+support.
+
+A test that uses doubles must never be described as proof of real Laravel
+integration. Conversely, do not introduce a full Laravel boot for tests that
+can be expressed more reliably as plain PHP unit tests.
