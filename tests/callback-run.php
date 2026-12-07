@@ -3,8 +3,13 @@
 namespace Illuminate\Auth\Events {
     class Logout
     {
+        public $guard;
+        public $user;
+
         public function __construct($guard, $user)
         {
+            $this->guard = $guard;
+            $this->user = $user;
         }
     }
 }
@@ -51,6 +56,11 @@ namespace Illuminate\Support\Facades {
         {
             return self::$valid;
         }
+
+        public static function getDefaultDriver()
+        {
+            return 'web';
+        }
     }
 }
 
@@ -63,6 +73,33 @@ namespace Vizir\KeycloakWebGuard\Facades {
         public static $stateForgotten = false;
         public static $token = ['access_token' => 'callback-access'];
         public static $requestedCode = null;
+        public static $savedState = false;
+        public static $forgottenToken = false;
+
+        public static function getLoginUrl()
+        {
+            return 'https://identity.example/login';
+        }
+
+        public static function saveState()
+        {
+            self::$savedState = true;
+        }
+
+        public static function getLogoutUrl()
+        {
+            return 'https://identity.example/logout';
+        }
+
+        public static function forgetToken()
+        {
+            self::$forgottenToken = true;
+        }
+
+        public static function getRegisterUrl()
+        {
+            return 'https://identity.example/register';
+        }
 
         public static function validateState($state)
         {
@@ -113,6 +150,21 @@ namespace {
         return $default;
     }
 
+    function Auth()
+    {
+        return new class {
+            public function user()
+            {
+                return 'current-user';
+            }
+        };
+    }
+
+    function event($event)
+    {
+        $GLOBALS['callbackEvents'][] = $event;
+    }
+
     function resetCallbackFakes()
     {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$validState = true;
@@ -121,7 +173,10 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateForgotten = false;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$token = ['access_token' => 'callback-access'];
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$requestedCode = null;
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedState = false;
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$forgottenToken = false;
         \Illuminate\Support\Facades\Auth::$valid = true;
+        $GLOBALS['callbackEvents'] = [];
     }
 
     $passed = 0;
@@ -165,6 +220,29 @@ namespace {
     }
 
     $controller = new \Vizir\KeycloakWebGuard\Controllers\AuthController();
+
+    callbackTest('login redirects to the provider and saves callback state', function () use ($controller): void {
+        $response = $controller->login();
+
+        callbackAssertSame('https://identity.example/login', $response->target);
+        callbackAssertSame(true, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedState);
+    });
+
+    callbackTest('register redirects to the provider registration URL', function () use ($controller): void {
+        $response = $controller->register();
+
+        callbackAssertSame('https://identity.example/register', $response->target);
+    });
+
+    callbackTest('logout clears the token, emits a logout event and redirects', function () use ($controller): void {
+        $response = $controller->logout();
+
+        callbackAssertSame('https://identity.example/logout', $response->target);
+        callbackAssertSame(true, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$forgottenToken);
+        callbackAssertSame(1, count($GLOBALS['callbackEvents']));
+        callbackAssertSame('web', $GLOBALS['callbackEvents'][0]->guard);
+        callbackAssertSame('current-user', $GLOBALS['callbackEvents'][0]->user);
+    });
 
     callbackTest('rejects callback state mismatch and consumes saved state', function () use ($controller): void {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$validState = false;
