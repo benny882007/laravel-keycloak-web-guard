@@ -325,6 +325,59 @@ test('user provider creates the configured Keycloak user model', function (): vo
 });
 
 
+test('user provider explicitly rejects lookup by identifier', function (): void {
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
+        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+    );
+
+    assertThrows(function () use ($provider): void {
+        $provider->retrieveById('user-1');
+    }, 'Expected retrieveById to remain unsupported');
+});
+
+test('user provider explicitly rejects remember-token lookup', function (): void {
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
+        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+    );
+
+    assertThrows(function () use ($provider): void {
+        $provider->retrieveByToken('user-1', 'remember-token');
+    }, 'Expected retrieveByToken to remain unsupported');
+});
+
+test('user provider explicitly rejects remember-token updates', function (): void {
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
+        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+    );
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+
+    assertThrows(function () use ($provider, $user): void {
+        $provider->updateRememberToken($user, 'remember-token');
+    }, 'Expected updateRememberToken to remain unsupported');
+});
+
+test('user provider explicitly rejects password credential validation', function (): void {
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
+        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+    );
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+
+    assertThrows(function () use ($provider, $user): void {
+        $provider->validateCredentials($user, ['password' => 'secret']);
+    }, 'Expected validateCredentials to remain unsupported');
+});
+
+test('user provider explicitly rejects password rehashing', function (): void {
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
+        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+    );
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+
+    assertThrows(function () use ($provider, $user): void {
+        $provider->rehashPasswordIfRequired($user, ['password' => 'secret'], true);
+    }, 'Expected rehashPasswordIfRequired to remain unsupported');
+});
+
 test('accepts multiple ID token audiences only with matching azp', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
