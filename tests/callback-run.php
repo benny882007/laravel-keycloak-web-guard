@@ -189,7 +189,7 @@ namespace {
 
     callbackTest('uses the provider error code when error description is absent', function () use ($controller): void {
         callbackAssertThrows(function () use ($controller): void {
-            $controller->callback(new \\Illuminate\\Http\\Request([
+            $controller->callback(new \Illuminate\Http\Request([
                 'error' => 'login_required',
             ]));
         }, 'login_required');
