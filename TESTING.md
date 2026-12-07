@@ -254,7 +254,7 @@ and the user authentication identifier), not PHP-version-specific behavior.
 The Composer test script stops at that first failing runner, so the remaining
 six runners were not executed in this run.
 
-The complete workflow run [47907454402](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47907454402) is now superseded by later test-only corrections. The latest strict Guard regression run is [47910088606](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910088606). Its PHP 8.2 and 8.4 job logs both show successful lint and identical runner results; the PHP 7.4 job was cancelled before producing a usable log, and the overall workflow conclusion is `cancelled`. Therefore this is **partial matrix evidence**, not a fully completed three-version run.
+The complete workflow run [47907454402](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47907454402) is now superseded by later test-only corrections. The latest strict-fixture full matrix run is [47910336089](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910336089). PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with identical totals. The workflow conclusion is `failure` because expected regression assertions remain failing; this is a completed test matrix, not a green suite.
 
 The strict regression results from both available runtime logs are:
 
@@ -273,7 +273,7 @@ The Service runner now passes all nine cases, including preservation of an expli
 
 A preceding run, [47909881419](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47909881419), showed 72/44 because the event fixture accidentally used the same user for both guards. That false-positive was corrected in the next commit; do not use the 72/44 figure as the current baseline.
 
-Remaining failures cover JWT validation and parsing, KeycloakUser identity, Discovery/token/UserInfo response validation, callback state lifecycle, and Guard fail-closed behavior. They are expected regression findings and still require contract-aware triage; do not weaken security assertions to obtain a green run. The PHP 7.4 result for the strict fixture revision remains unverified.
+Remaining failures cover JWT validation and parsing, KeycloakUser identity, Discovery/token/UserInfo response validation, callback state lifecycle, and Guard fail-closed behavior. They are expected regression findings and still require contract-aware triage; do not weaken security assertions to obtain a green run. The same strict-fixture results were reproduced on PHP 7.4, 8.2 and 8.4 in run 47910336089.
 
 
 ## Syntax validation
