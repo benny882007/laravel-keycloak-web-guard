@@ -1,6 +1,6 @@
 <?php
 
-namespace Illuminate\\Support {
+namespace Illuminate\Support {
     class ServiceProvider
     {
         protected $app;
@@ -22,7 +22,7 @@ namespace Illuminate\\Support {
     }
 }
 
-namespace Illuminate\\Support\\Facades {
+namespace Illuminate\Support\Facades {
     class Auth
     {
         public static $providers = [];
@@ -60,14 +60,14 @@ namespace Illuminate\\Support\\Facades {
     }
 }
 
-namespace Illuminate\\Session\\Middleware {
+namespace Illuminate\Session\Middleware {
     class StartSession
     {
     }
 }
 
 namespace {
-    use Vizir\\KeycloakWebGuard\\KeycloakWebGuardServiceProvider;
+    use Vizir\KeycloakWebGuard\KeycloakWebGuardServiceProvider;
 
     class TestProviderState
     {
@@ -164,7 +164,7 @@ namespace {
             return $offset === 'router';
         }
 
-        public function offsetGet($offset): mixed
+        public function offsetGet($offset)
         {
             return $offset === 'router' ? $this->router : null;
         }
@@ -209,10 +209,10 @@ namespace {
         try {
             $callback();
             $passed++;
-            echo "PASS: {$name}\\n";
+            echo "PASS: {$name}\n";
         } catch (Throwable $exception) {
             $failed++;
-            echo "FAIL: {$name} — {$exception->getMessage()}\\n";
+            echo "FAIL: {$name} — {$exception->getMessage()}\n";
         }
     }
 
@@ -230,9 +230,9 @@ namespace {
 
     function providerFixture()
     {
-        \\Illuminate\\Support\\Facades\\Auth::$providers = [];
-        \\Illuminate\\Support\\Facades\\Auth::$guards = [];
-        \\Illuminate\\Support\\Facades\\Config::$values = [
+        \Illuminate\Support\Facades\Auth::$providers = [];
+        \Illuminate\Support\Facades\Auth::$guards = [];
+        \Illuminate\Support\Facades\Config::$values = [
             'keycloak-web.routes' => [
                 'login' => 'sso/login',
                 'logout' => 'sso/logout',
@@ -240,7 +240,7 @@ namespace {
                 'callback' => 'sso/callback',
             ],
         ];
-        \\Illuminate\\Support\\Facades\\Gate::$abilities = [];
+        \Illuminate\Support\Facades\Gate::$abilities = [];
         TestProviderState::$published = null;
         TestProviderState::$merged = null;
 
@@ -254,8 +254,8 @@ namespace {
         list($provider, $app) = providerFixture();
         $provider->register();
 
-        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Auth::$guards['keycloak-web']));
-        providerAssertSame('keycloak-web', array_key_first(\\Illuminate\\Support\\Facades\\Auth::$guards));
+        providerAssertSame(true, isset(\Illuminate\Support\Facades\Auth::$guards['keycloak-web']));
+        providerAssertSame('keycloak-web', array_key_first(\Illuminate\Support\Facades\Auth::$guards));
     });
 
     providerTest('binds the Keycloak service facade accessor', function () {
@@ -263,7 +263,7 @@ namespace {
         $provider->register();
 
         providerAssertSame(true, isset($app->bindings['keycloak-web']));
-        providerAssertSame('keycloak-web', array_key_first($app->bindings));
+        providerAssertSame('keycloak-web', array_keys($app->bindings)[0]);
     });
 
     providerTest('registers the middleware group with session startup first', function () {
@@ -271,8 +271,8 @@ namespace {
         $provider->register();
 
         providerAssertSame([
-            \\Illuminate\\Session\\Middleware\\StartSession::class,
-            \\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakAuthenticated::class,
+            \Illuminate\Session\Middleware\StartSession::class,
+            \Vizir\KeycloakWebGuard\Middleware\KeycloakAuthenticated::class,
         ], $app->router->groups['keycloak-web']);
     });
 
@@ -280,8 +280,8 @@ namespace {
         list($provider, $app) = providerFixture();
         $provider->register();
 
-        providerAssertSame(\\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakCan::class, $app->router->aliases['keycloak-web-can']);
-        providerAssertSame(\\Vizir\\KeycloakWebGuard\\Middleware\\KeycloakCanOne::class, $app->router->aliases['keycloak-web-can-one']);
+        providerAssertSame(\Vizir\KeycloakWebGuard\Middleware\KeycloakCan::class, $app->router->aliases['keycloak-web-can']);
+        providerAssertSame(\Vizir\KeycloakWebGuard\Middleware\KeycloakCanOne::class, $app->router->aliases['keycloak-web-can-one']);
     });
 
     providerTest('registers configured routes and skips disabled routes', function () {
@@ -300,8 +300,8 @@ namespace {
         list($provider, $app) = providerFixture();
         $provider->boot();
 
-        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Auth::$providers['keycloak-users']));
-        providerAssertSame(true, isset(\\Illuminate\\Support\\Facades\\Gate::$abilities['keycloak-web']));
+        providerAssertSame(true, isset(\Illuminate\Support\Facades\Auth::$providers['keycloak-users']));
+        providerAssertSame(true, isset(\Illuminate\Support\Facades\Gate::$abilities['keycloak-web']));
     });
 
     providerTest('publishes and merges the package configuration', function () {
@@ -309,10 +309,10 @@ namespace {
         $provider->boot();
 
         providerAssertSame('config', TestProviderState::$published[1]);
-        providerAssertSame('/application/config/keycloak-web.php', array_key_first(TestProviderState::$published[0]));
+        providerAssertSame('/application/config/keycloak-web.php', array_keys(TestProviderState::$published[0])[0]);
         providerAssertSame('keycloak-web', TestProviderState::$merged[1]);
     });
 
-    echo "\\nProvider result: {$passed} passed, {$failed} failed\\n";
+    echo "\nProvider result: {$passed} passed, {$failed} failed\n";
     exit($failed === 0 ? 0 : 1);
 }
