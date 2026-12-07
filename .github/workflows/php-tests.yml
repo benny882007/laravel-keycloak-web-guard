@@ -1,0 +1,53 @@
+name: PHP regression tests
+
+on:
+  push:
+    branches:
+      - test/unit-baseline
+  pull_request:
+    branches:
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: php-tests-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  regression:
+    name: PHP ${{ matrix.php }} regression suite
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.2', '8.4']
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          tools: composer:v2
+          coverage: none
+
+      - name: Run regression suite
+        shell: bash
+        run: |
+          set -o pipefail
+          composer test 2>&1 | tee "test-results-php-${{ matrix.php }}.log"
+
+      - name: Upload test log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-log-php-${{ matrix.php }}
+          path: test-results-php-${{ matrix.php }}.log
+          if-no-files-found: ignore
+          retention-days: 14
