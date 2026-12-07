@@ -159,6 +159,16 @@ namespace {
         guardAssertSame(false, $guard->hasRole(['administrator', 'missing']));
     });
 
+    guardTest('does not authorize roles from an unsigned access token', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'realm_access' => ['roles' => ['administrator']],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
     guardTest('does not authorize an empty role requirement for an authenticated user', function () use ($provider): void {
         $guard = newGuard($provider);
         $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
