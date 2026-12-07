@@ -409,6 +409,4 @@ executed lint and the first regression runner on PHP 7.4, 8.2 and 8.4. Each
 reported 15 passing and 9 failing cases. The remaining six runners were
 skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
-after failures; this latest workflow revision still needs a fresh Actions
-run. The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint
-only and are not test-suite passes.
+after failures. The latest strict-fixture run [47910516357](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910516357) confirms the full matrix on PHP 7.4, 8.2 and 8.4; each version reports lint success and 71 passed / 45 expected regression failures. The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
