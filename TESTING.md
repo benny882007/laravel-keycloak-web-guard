@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **64 test cases**. They exercise package classes using
+they currently define **67 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
+3. `tests/http-run.php` — OpenID discovery, token exchange, refresh, UserInfo and HTTP failure tests (19 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
 5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -114,6 +114,9 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 | Test | What it verifies |
 |---|---|
 | Discovery transport failure | A discovery request exception is wrapped with context and prevents the token exchange request. |
+| Malformed discovery JSON | Invalid discovery JSON must stop processing before a token request is attempted. |
+| Non-200 discovery response | An unsuccessful discovery response must stop processing before a token request is attempted. |
+| Missing token endpoint | A discovery document without `token_endpoint` must be rejected before token exchange. |
 | Authorization-code exchange | OpenID discovery is requested first; the token endpoint receives the authorization code, client ID and authorization-code grant. |
 | Non-200 token response | A token endpoint response other than HTTP 200 returns an empty result. |
 | Guzzle exception during exchange | A transport exception from the token endpoint is caught and produces an empty result. |
@@ -171,7 +174,7 @@ The following areas are not covered yet:
 - Cryptographic JWT signature verification, trusted JWKS retrieval, key
   rotation and algorithm allow-list enforcement.
 - UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
-- Discovery response validation and cache hit/miss behavior.
+- Discovery JSON, status and required token-endpoint checks now have regression cases; cache hit/miss behavior still needs coverage.
 - Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
 - Authenticated role extraction and guard authentication events with multiple active guards; current guard tests cover only guest role checks.
