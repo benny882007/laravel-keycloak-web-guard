@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **93 test cases**. They exercise package classes using
+they currently define **96 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -19,7 +19,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (32 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -230,3 +230,8 @@ commit checks do not count as execution.
 ## Syntax validation
 
 The Composer lint script runs `php -l` against both shared stubs and all six runners before the test suite. This catches parse errors early but does not execute test behavior or prove framework compatibility.
+
+
+### HTTP fixture isolation
+
+Before each HTTP case, the runner resets the shared Cache fake and the in-memory session fake. This prevents a token or cached Discovery document from a previous test from influencing the next case. Cache and session state can still be deliberately shared within one test to verify cache reuse and token persistence.
