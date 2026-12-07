@@ -146,6 +146,24 @@ test('rejects expired ID token', function (): void {
     });
 });
 
+test('rejects ID tokens that are not yet valid', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'nbf' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token must not be accepted before its nbf time');
+});
+
 test('rejects malformed compact token without emitting PHP warnings', function (): void {
     set_error_handler(function ($severity, $message, $file, $line): bool {
         throw new ErrorException($message, 0, $severity, $file, $line);
