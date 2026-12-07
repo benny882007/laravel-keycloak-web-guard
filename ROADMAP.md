@@ -51,9 +51,12 @@ Exit: callback/session transitions are one-time and fail closed.
 
 ## Phase 4 — HTTP, Discovery and refresh (high)
 
-- [ ] Validate discovery response shape, status and required endpoint URLs.
-- [ ] Cover cache hit/miss, expiry and invalidation.
-- [ ] Validate token, refresh and UserInfo JSON shapes and field types.
+- [x] Add regression coverage for scalar Discovery JSON, invalid token endpoint types and malformed cached Discovery values.
+- [ ] Validate Discovery object shape, issuer consistency and all required endpoint URLs before use.
+- [x] Cover cache hit/miss and malformed cached configuration.
+- [ ] Cover cache expiry, invalidation and recovery after transient Discovery failures.
+- [x] Add malformed/scalar authorization token response and missing-access-token regression cases.
+- [ ] Validate token, refresh and UserInfo JSON shapes and field types comprehensively.
 - [ ] Cover status codes, transport exceptions, timeouts and malformed bodies.
 - [ ] Verify refresh persistence/cleanup and UserInfo subject/profile validation.
 
@@ -90,4 +93,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 96 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 98 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
