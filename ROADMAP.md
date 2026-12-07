@@ -28,7 +28,8 @@ Exit: isolated, deterministic tests and one reliable suite command.
 ## Phase 2 — Authentication and authorization security (critical)
 
 - [ ] Complete Guard transitions: provider null, token loss, profile failure, repeated checks and re-authentication.
-- [ ] Cover guest/empty/malformed/missing/mixed resource and realm roles.
+- [x] Add isolated checks for absent and malformed role claims, alongside guest/empty/mixed resource and realm role cases.
+- [ ] Verify malformed nested resource/realm claim containers and non-string role entries.
 - [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
 - [ ] Verify model/provider/Guard identifier consistency.
 - [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
