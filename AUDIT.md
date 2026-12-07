@@ -5,6 +5,15 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 ## Confirmed from source inspection
 
+### High: ID-token not-before claim is not validated
+
+`KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
+but does not reject a token whose `nbf` (not-before) claim is in the future.
+A forged or prematurely presented token can therefore pass the current
+claim-validation method when its other checked claims match. The regression
+runner now includes an expected-failure case for a future `nbf`; no
+production code was changed on this branch.
+
 ### Critical: JWT signatures are not verified
 
 `KeycloakAccessToken::validateIdToken()` decodes the JWT payload and checks
