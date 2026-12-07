@@ -113,6 +113,38 @@ function discoveryResponse(): FakeKeycloakResponse
     ]));
 }
 
+httpTest('rejects malformed OpenID discovery JSON before token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, 'not-json'),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'unexpected'])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
+httpTest('rejects non-200 OpenID discovery responses before token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(503, '{"error":"unavailable"}'),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'unexpected'])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
+httpTest('rejects discovery documents without a token endpoint', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'issuer' => 'https://identity.example/realms/test',
+        ])),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'unexpected'])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
 httpTest('wraps discovery transport failures and stops before token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([
         new FakeKeycloakHttpException('discovery connection failed'),
