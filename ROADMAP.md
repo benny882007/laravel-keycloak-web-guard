@@ -107,7 +107,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
 
-Latest strict-fixture evidence is Actions run 47910336089: PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners, each reporting 71 passed / 45 failed across 116 cases. The workflow conclusion is failure because expected regression assertions remain failing. Service passes 9/9, Middleware 6/6 and Provider 9/9. Callback remains 3/9; Guard is 11/20 with the distinct-default-user event regression retained as a failure. The preceding 72/44 result was a false positive caused by identical default/current guard users and is superseded. No production files were changed. Remaining failures require contract-aware triage and are not automatically confirmed production defects.
+Latest strict-fixture evidence is Actions run 47910516357: PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners, each reporting 71 passed / 45 failed across 116 cases. The workflow conclusion is failure because expected regression assertions remain failing. Service passes 9/9, Middleware 6/6 and Provider 9/9. Callback remains 3/9; Guard is 11/20 with the distinct-default-user event regression retained as a failure. The preceding 72/44 result was a false positive caused by identical default/current guard users and is superseded. No production files were changed. Remaining failures require contract-aware triage and are not automatically confirmed production defects.
 
 ### Contract compatibility follow-up
 
