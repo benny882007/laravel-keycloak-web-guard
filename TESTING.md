@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **100 test cases**. They exercise package classes using
+they currently define **103 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -19,7 +19,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (36 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -155,6 +155,9 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 | Refresh transport exception | A Guzzle exception during refresh returns an empty result. |
 | Expired-token refresh lifecycle | An expired access token is refreshed, replacement credentials are saved to session, and the new access token is used for UserInfo. |
 | Failed refresh cleanup | A rejected refresh response clears the previously stored session token and stops before UserInfo. |
+| Refresh transport cleanup | A refresh transport exception clears stale session credentials and stops before UserInfo. |
+| Malformed refresh cleanup | Malformed refresh JSON clears stale session credentials and stops before UserInfo. |
+| Invalid refreshed access-token type | A non-string replacement access token is not used for a UserInfo request and does not remain in session. |
 | Rejected refresh invalidation | A response other than HTTP 204 returns `false`. |
 | Refresh invalidation exception | A Guzzle transport exception returns `false`. |
 | Matching UserInfo subject | The profile is returned when UserInfo `sub` matches the ID-token `sub`; the bearer access token is sent. |
@@ -237,3 +240,8 @@ The Composer lint script runs `php -l` against both shared stubs and all six run
 ### HTTP fixture isolation
 
 Before each HTTP case, the runner resets the shared Cache fake and the in-memory session fake. This prevents a token or cached Discovery document from a previous test from influencing the next case. Cache and session state can still be deliberately shared within one test to verify cache reuse and token persistence.
+
+
+### Discovery cache lifetime limitation
+
+The production service currently calls `Cache::put($cacheKey, $configuration)` without an explicit lifetime. The test cache double records writes but does not model expiration. Therefore the suite can verify cache miss/hit and malformed-entry recovery, but cannot claim TTL/expiry coverage. A cache lifetime policy and a clock-aware cache fake should be designed against the package's supported Laravel versions before adding expiry assertions.
