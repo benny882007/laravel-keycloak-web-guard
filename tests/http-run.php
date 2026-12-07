@@ -83,7 +83,7 @@ function httpTest(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
-        \Illuminate\\Support\\Facades\\Cache::reset();
+        \Illuminate\Support\Facades\Cache::reset();
         session()->reset();
         $callback();
         $passed++;
@@ -542,7 +542,7 @@ httpTest('rejects a discovery document with a non-string token endpoint', functi
 
 httpTest('does not trust a malformed cached discovery value', function (): void {
     $cacheKey = 'keycloak_web_guard_openid-test-' . md5('https://identity.example');
-    \Illuminate\\Support\\Facades\\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
+    \Illuminate\Support\Facades\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
 
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -604,6 +604,64 @@ httpTest('rejects a Discovery document whose UserInfo endpoint is not a URL stri
 
     httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
     httpAssertSame(1, count($client->requests));
+});
+
+
+httpTest('clears session credentials when refresh transport fails', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    session()->put(KeycloakService::KEYCLOAK_SESSION, ['access_token' => 'stale']);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpException('refresh transport unavailable'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'revoked-refresh',
+    ])));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
+    httpAssertSame(2, count($client->requests));
+});
+
+httpTest('clears session credentials when refresh response JSON is malformed', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    session()->put(KeycloakService::KEYCLOAK_SESSION, ['access_token' => 'stale']);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'not-json'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'old-refresh',
+    ])));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
+    httpAssertSame(2, count($client->requests));
+});
+
+httpTest('does not use a refreshed token with a non-string access token', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => ['not-a-token'],
+            'refresh_token' => 'rotated-refresh',
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'should-not-be-requested@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'old-refresh',
+    ])));
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
 });
 
 echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
