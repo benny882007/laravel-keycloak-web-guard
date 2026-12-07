@@ -1,6 +1,8 @@
 <?php
 
+require __DIR__ . '/IlluminateAuthStub.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
+require __DIR__ . '/../src/Models/KeycloakUser.php';
 
 use Vizir\KeycloakWebGuard\Auth\KeycloakAccessToken;
 
@@ -186,6 +188,31 @@ test('rejects ID tokens with an empty payload', function (): void {
             'aud' => 'web-client',
         ]);
     });
+});
+
+
+test('KeycloakUser exposes email as its authentication identifier', function (): void {
+    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+        'sub' => 'subject-123',
+        'name' => 'Example User',
+        'email' => 'user@example.test',
+        'preferred_username' => 'example',
+    ]);
+
+    assertSameValue('user@example.test', $user->email);
+    assertSameValue('user@example.test', $user->getKey());
+    assertSameValue('user@example.test', $user->getAuthIdentifier());
+    assertSameValue('email', $user->getAuthIdentifierName());
+});
+
+test('KeycloakUser does not expose unapproved profile fields', function (): void {
+    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+        'name' => 'Example User',
+        'email' => 'user@example.test',
+        'preferred_username' => 'must-not-be-exposed',
+    ]);
+
+    assertSameValue(null, $user->preferred_username);
 });
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
