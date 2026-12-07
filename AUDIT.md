@@ -210,7 +210,7 @@ forgotten and no user to remain assigned.
 
 ### High: provider miss can be treated as successful authentication
 
-A new Guard regression case supplies a profile while the user provider returns null. The expected contract is fail-closed: authentication must return false, leave no local user and dispatch no Authenticated event. This assertion has not yet been executed in a PHP runtime.
+A new Guard regression case supplies a profile while the user provider returns null. The expected contract is fail-closed: authentication must return false, leave no local user and dispatch no Authenticated event. The assertion was executed in the PHP 7.4/8.2/8.4 CI matrix and remains a failing regression expectation.
 
 ### High: stale local identity can survive credential loss
 
@@ -228,7 +228,7 @@ The Guard runner now checks that a token with no role claims yields an empty rol
 
 ### Medium: malformed nested role claims are not normalized
 
-Additional Guard cases now exercise scalar `resource_access`, scalar `realm_access`, and non-string values inside role arrays. The implementation currently indexes nested claim values and passes role arrays directly to `array_merge()`/`array_diff()` without validating their container and element types. These inputs can throw, emit warnings or produce unsafe comparisons. The assertions require safe denial and have not yet been executed in a PHP runtime.
+Additional Guard cases now exercise scalar `resource_access`, scalar `realm_access`, and non-string values inside role arrays. The implementation currently indexes nested claim values and passes role arrays directly to `array_merge()`/`array_diff()` without validating their container and element types. These inputs can throw, emit warnings or produce unsafe comparisons. The assertions require safe denial and were executed in the PHP 7.4/8.2/8.4 CI matrix; malformed scalar shapes and numeric role coercion remain failing regression cases.
 
 ### High: KeycloakUser authentication identifier is not initialized
 
