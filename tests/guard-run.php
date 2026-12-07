@@ -228,13 +228,13 @@ namespace {
         guardAssertSame(false, $guard->validate(['access_token' => 'access-only']));
         guardAssertSame(false, $guard->validate(['id_token' => 'identity-only']));
         guardAssertSame(false, $guard->hasUser());
-        guardAssertSame(null, \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken);
+        guardAssertSame(null, \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken);
     });
 
     guardTest('roles selects the explicitly requested resource client', function () use ($provider): void {
         $guard = newGuard($provider);
-        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+        $guard->setUser(new class implements \Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
             'resource_access' => [
                 'web-client' => ['roles' => ['default-role']],
                 'reports-client' => ['roles' => ['report-reader']],
