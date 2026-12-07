@@ -286,5 +286,61 @@ test('user provider creates the configured Keycloak user model', function (): vo
     assertSameValue(null, $user->preferred_username);
 });
 
+
+test('accepts multiple ID token audiences only with matching azp', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => ['account', 'web-client'],
+            'azp' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    $token->validateIdToken([
+        'iss' => 'https://id.example/realms/demo',
+        'aud' => 'web-client',
+    ]);
+    assertSameValue(true, true);
+});
+
+test('rejects multiple ID token audiences without azp', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => ['account', 'web-client'],
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
+test('rejects ID token with an azp different from the client ID', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => ['account', 'web-client'],
+            'azp' => 'another-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
