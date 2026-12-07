@@ -221,3 +221,8 @@ Three new HTTP regression cases cover a scalar JSON document, a non-string `toke
 ### Test isolation: HTTP cache and session fixtures
 
 The HTTP runner now clears its fake cache and in-memory session before each case. The session stub exposes an explicit reset method. This prevents cached discovery metadata and token state from leaking across independent scenarios while retaining within-test persistence coverage.
+
+
+### High: successful token HTTP status is not sufficient validation
+
+Two additional HTTP regression cases require an authorization-code token response to be a JSON object containing a non-empty access token. The current `getAccessToken()` returns decoded JSON without checking its shape or required fields; a scalar such as `true` or an object containing only a refresh token can escape as if it were a token result. The same general validation concern should be reviewed for refresh responses. These tests are not runtime-verified.
