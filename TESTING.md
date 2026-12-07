@@ -33,6 +33,35 @@ fails. Some cases intentionally describe expected secure behavior that the
 current upstream implementation does not yet satisfy. A failing regression
 case is a recorded defect, not a reason to weaken the assertion.
 
+## Line coverage
+
+GitHub Actions enables Xdebug on each PHP matrix job and runs every regression
+runner in a separate instrumented process. The shutdown handler writes one
+snapshot per runner; `tests/coverage-report.php` merges them and reports
+executable-line hits for files under `src/`.
+
+The report intentionally labels its percentage **observed source line
+coverage**. Raw Xdebug snapshots provide executable-line maps only for files
+that were loaded by at least one runner. Source files never loaded are listed
+separately and are not silently treated as covered or included in the
+percentage. Therefore this is not yet a complete package-wide line-coverage
+percentage. Branch coverage is not measured. The report is diagnostic and
+does not change regression assertions or production source.
+
+To run locally with Xdebug installed:
+
+```sh
+mkdir -p /tmp/keycloak-coverage
+for test_file in tests/run.php tests/service-run.php tests/http-run.php \
+  tests/callback-run.php tests/guard-run.php tests/middleware-run.php \
+  tests/provider-run.php; do
+  snapshot="/tmp/keycloak-coverage/$(basename "$test_file" .php).ser"
+  COVERAGE_OUTPUT="$snapshot" php \
+    -d auto_prepend_file=tests/coverage-bootstrap.php "$test_file"
+done
+php tests/coverage-report.php /tmp/keycloak-coverage
+```
+
 ## Test inventory
 
 ### 1. Token, model and provider — `tests/run.php`
