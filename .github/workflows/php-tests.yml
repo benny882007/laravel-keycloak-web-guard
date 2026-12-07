@@ -39,11 +39,42 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Run regression suite
+      - name: Run all regression runners
         shell: bash
         run: |
-          set -o pipefail
-          composer test 2>&1 | tee "test-results-php-${{ matrix.php }}.log"
+          set +e
+          log="test-results-php-${{ matrix.php }}.log"
+          : > "$log"
+          failed=0
+
+          composer lint >> "$log" 2>&1
+          lint_status=$?
+          echo "LINT_EXIT: $lint_status" >> "$log"
+          if [ "$lint_status" -ne 0 ]; then
+            failed=1
+          fi
+
+          for test_file in \
+            tests/run.php \
+            tests/service-run.php \
+            tests/http-run.php \
+            tests/callback-run.php \
+            tests/guard-run.php \
+            tests/middleware-run.php \
+            tests/provider-run.php
+          do
+            echo "" >> "$log"
+            echo "=== $test_file ===" >> "$log"
+            php "$test_file" >> "$log" 2>&1
+            test_status=$?
+            echo "RUNNER_EXIT ($test_file): $test_status" >> "$log"
+            if [ "$test_status" -ne 0 ]; then
+              failed=1
+            fi
+          done
+
+          cat "$log"
+          exit "$failed"
 
       - name: Upload test log
         if: always()
