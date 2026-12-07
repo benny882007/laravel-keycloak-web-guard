@@ -244,3 +244,12 @@ A source review found two doubled namespace separators in the HTTP runner's new 
 ### Medium: OpenID Discovery cache has no explicit expiration
 
 `getOpenIdConfiguration()` writes cached metadata with `Cache::put($cacheKey, $configuration)` and no lifetime argument. The current test double does not model TTL, and the production implementation does not declare an explicit expiry policy. Cache expiration cannot be meaningfully tested until a deliberate lifetime is selected and implemented compatibly with the supported Laravel versions. This is recorded as a design gap rather than an invented expiry test.
+
+
+### High: Authenticated event is not associated with the guard being constructed
+
+The service provider's `Auth::extend('keycloak-web', ...)` callback receives Laravel's `$name` argument but discards it when constructing `KeycloakWebGuard`. The guard later dispatches `Authenticated(Auth::getDefaultDriver(), Auth()->user())`. In a multi-guard application this reports the default guard name and default facade user, not necessarily the guard instance and user that completed authentication. The isolated Guard runner covers the wrong-user behavior, but cannot prove named-guard registration because the guard constructor has no name and no Laravel AuthManager is booted. Add a real AuthManager integration test for a non-default guard before changing the constructor/event contract.
+
+### Medium: advertised framework support is not enforced by Composer
+
+README advertises Laravel 5.8 and 7–11, but composer.json declares no PHP or Illuminate/Laravel requirements. Composer therefore cannot reject unsupported PHP/framework combinations or define an enforceable compatibility matrix. The source contains nullable parameter syntax requiring PHP 7.1 or newer. This is a minimum syntax floor, not proof that all runtime dependencies support every PHP 7.1+ version. Establish the exact PHP/Laravel matrix from supported dependency versions and CI/runtime evidence before adding constraints; do not infer a supported minimum solely from syntax.
