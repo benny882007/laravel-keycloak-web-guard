@@ -268,3 +268,15 @@ The provider runner now invokes the registered `keycloak-users` factory and veri
 ### Framework PHP floors and UserProvider contract transition
 
 The README advertises Laravel 5.8 and 7–11, but Composer declares no PHP or Illuminate/Laravel constraints. Official framework documentation gives minimum PHP versions of 7.1.3 (Laravel 5.8), 7.2.5 (7), 7.3.0 (8), 8.0.2 (9), 8.1.0 (10) and 8.2.0 (11). These are framework floors only, not verified compatibility claims for this package. The package's `KeycloakWebUserProvider` contains `rehashPasswordIfRequired()`, and `KeycloakUser` contains `getAuthPasswordName()`; Laravel 11 added these methods to the `UserProvider` and `Authenticatable` contracts respectively. Their presence as extra methods is compatible with older interfaces, and the source signatures match the Laravel 11 contract shapes. Verify all advertised combinations through Composer resolution and real runtime tests before adding package constraints or changing README support claims.
+
+### Medium: Laravel 11 Guard fluent setter contract
+
+Laravel 11's `Illuminate\Contracts\Auth\Guard::setUser()` documents a `$this` return, while the package's implementation sets the property and returns nothing. Laravel 5.8–10 document a void return, and none of the inspected contract versions declare a native PHP return type, so this is not a class-loading signature failure. It is nevertheless a Laravel 11 behavioral contract mismatch for callers that chain `setUser()`. Keep production changes out of this branch; add a Laravel 11-specific integration assertion before deciding whether to return the guard instance.
+
+### Medium: Laravel 11 password contract methods are placeholders
+
+The package declares the Laravel 11 additions `KeycloakUser::getAuthPasswordName()` and `KeycloakWebUserProvider::rehashPasswordIfRequired()`, but both throw `BadMethodCallException`. The methods satisfy method-presence checks but not their operational contracts. The model also intentionally throws from legacy password and remember-token methods. Verify the reachable framework call paths in real Laravel 11 integration tests; do not label method presence as full compatibility.
+
+### Guzzle 6/7 source-level assessment
+
+The package's visible HTTP call surface is compatible by inspection with the inspected Guzzle 6.5.8 and Guzzle 7.x interfaces: request methods are passed as strings, response handling uses common PSR-7 methods, and exception-specific response/request access is guarded with `method_exists()`. The current fake HTTP client does not implement either real interface. This is not a runtime compatibility claim; Composer resolution and tests against real Guzzle 6 and 7 remain outstanding.
