@@ -104,12 +104,12 @@ serviceTest('preserves existing query parameters and lets supplied values overri
     );
 });
 
-serviceTest('adds HTTPS to a host URL without a scheme', function (): void {
+serviceTest('preserves the port of an absolute endpoint URL', function (): void {
     $service = newKeycloakService();
 
     serviceAssertSame(
-        'https://identity.example/authorize?client_id=web-client',
-        $service->buildUrl('identity.example/authorize', ['client_id' => 'web-client'])
+        'https://identity.example:8443/authorize?client_id=web-client',
+        $service->buildUrl('https://identity.example:8443/authorize', ['client_id' => 'web-client'])
     );
 });
 
