@@ -256,10 +256,11 @@ and the user authentication identifier), not PHP-version-specific behavior.
 The Composer test script stops at that first failing runner, so the remaining
 six runners were not executed in this run.
 
-The complete workflow run [47906340567](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47906340567)
-ran the full matrix on PHP 7.4, 8.2 and 8.4 after two test-only corrections.
-Lint passed on all versions. Each version reported 68 passed / 48 failed
-(116 total), with identical runner totals:
+The complete workflow run [47907454402](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47907454402)
+was run twice (the first attempt had a cancelled PHP 7.4 job after its test
+steps; the retry completed all three matrix jobs). Lint passed on PHP 7.4,
+8.2 and 8.4. Each version reported 69 passed / 47 failed (116 total), with
+identical runner totals:
 
 | Runner | Passed | Failed |
 |---|---:|---:|
@@ -267,30 +268,28 @@ Lint passed on all versions. Each version reported 68 passed / 48 failed
 | `tests/service-run.php` | 7 | 2 |
 | `tests/http-run.php` | 18 | 21 |
 | `tests/callback-run.php` | 3 | 6 |
-| `tests/guard-run.php` | 10 | 10 |
+| `tests/guard-run.php` | 11 | 9 |
 | `tests/middleware-run.php` | 6 | 0 |
 | `tests/provider-run.php` | 9 | 0 |
-| **Total** | **68** | **48** |
+| **Total** | **69** | **47** |
 
-The earlier complete run [47905807747](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905807747)
-reported 67 passed / 49 failed. Reviewing it identified two test-only issues:
-the callback fake leaked its one-time-state flag between cases, and the
-provider test expected an incorrect absolute config path. Both were corrected.
-The follow-up run confirms the provider runner is now 9/9. Callback remains
-3/6, but its failures now reflect the controller's actual behavior: provider
-error callbacks bypass state validation, and valid states are not consumed on
-success, failed authentication or missing-code paths. The replay case also
-demonstrates that the same state can be reused.
+Compared with run [47906340567](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47906340567),
+the Guard runner improved from 10/20 to 11/20 after correcting one test
+expectation: an empty required-role set is vacuously satisfied for an
+authenticated user under the current `array_diff`-based implementation.
+This was an expectation correction, not a production change. The two
+test-only corrections already recorded above remain in place.
 
-The remaining failures in JWT validation, discovery/token/UserInfo response
-validation, URL construction and guard fail-closed behavior require production
-triage. These results are not all automatically confirmed defects: compare
-each assertion with the intended package contract. Do not weaken security
-assertions merely to obtain a green run.
+The remaining failures include JWT structure and validation, discovery/token/
+UserInfo response handling, URL construction, callback state validation and
+consumption, and Guard fail-closed behavior. These results are not all
+automatically confirmed defects: compare each assertion with the intended
+package contract. Do not weaken security assertions merely to obtain a green
+run.
 
-Run 47906340567 uploaded one log artifact per PHP matrix job (14-day retention).
-The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and
-are not test-suite passes.
+Run 47907454402 uploaded a log artifact for each PHP matrix job (14-day
+retention). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were
+lint only and are not test-suite passes.
 
 
 ## Syntax validation
