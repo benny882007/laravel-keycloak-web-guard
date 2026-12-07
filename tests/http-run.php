@@ -283,6 +283,42 @@ httpTest('refreshes an access token and sends refresh grant fields', function ()
     httpAssertSame('old-refresh', $client->requests[1][2]['form_params']['refresh_token'] ?? null);
 });
 
+httpTest('returns an empty result for malformed refresh-token JSON', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'not-json'),
+    ]);
+
+    httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
+});
+
+httpTest('returns an empty result when refresh-token JSON is not an object', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'true'),
+    ]);
+
+    httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
+});
+
+httpTest('rejects refresh-token responses without a replacement access token', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode(['refresh_token' => 'rotated-refresh'])),
+    ]);
+
+    httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
+});
+
+httpTest('returns an empty result when refresh-token request throws a Guzzle exception', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpException('refresh connection failed'),
+    ]);
+
+    httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
+});
+
 httpTest('returns false when refresh-token invalidation is not accepted', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
