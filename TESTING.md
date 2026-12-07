@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **98 test cases**. They exercise package classes using
+they currently define **100 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -19,7 +19,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (34 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (36 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -141,6 +141,8 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 | Malformed discovery JSON | Invalid discovery JSON must stop processing before a token request is attempted. |
 | Non-200 discovery response | An unsuccessful discovery response must stop processing before a token request is attempted. |
 | Missing token endpoint | A discovery document without `token_endpoint` must be rejected before token exchange. |
+| Missing UserInfo endpoint | A profile lookup must stop before making a UserInfo request when `userinfo_endpoint` is absent. |
+| Invalid UserInfo endpoint type | A non-string `userinfo_endpoint` must not be passed to the HTTP client. |
 | Authorization-code exchange | OpenID discovery is requested first; the token endpoint receives the authorization code, client ID and authorization-code grant. |
 | Non-200 token response | A token endpoint response other than HTTP 200 returns an empty result. |
 | Guzzle exception during exchange | A transport exception from the token endpoint is caught and produces an empty result. |
@@ -198,7 +200,7 @@ expose unchecked `json_decode()` results. Refresh responses also need an
 associative-object shape and a non-empty replacement `access_token`. UserInfo
 must be an associative object with a non-empty string `sub`; the mismatched
 subject case also exposes that the return value of `validateSub()` is ignored.
-Similar shape validation is required for discovery documents.
+Discovery documents also need validation for endpoint presence and string URL types. New cases cover a missing and a non-string `userinfo_endpoint`; these currently remain expected-failure assertions.
 
 ## Known gaps
 
