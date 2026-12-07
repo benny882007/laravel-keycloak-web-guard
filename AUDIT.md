@@ -258,3 +258,8 @@ README advertises Laravel 5.8 and 7–11, but composer.json declares no PHP or I
 ### Provider wiring has isolated coverage; Laravel boot remains unverified
 
 A new provider runner exercises the real `KeycloakWebGuardServiceProvider` against small test doubles. It checks guard-extension registration, the service binding, session/auth middleware group order, role middleware aliases, configured/disabled routes, Auth user-provider and Gate registration, and config publishing/merging. This narrows the gap between static inspection and provider behavior, but it is not a real Laravel application boot and does not verify package auto-discovery, AuthManager guard construction, facade resolution through Laravel's container, or compatibility across Laravel majors.
+
+
+### Provider callback behavior has isolated regression coverage
+
+The provider runner now invokes the registered `keycloak-users` factory and verifies that the resulting package provider constructs the configured model from profile credentials. It also invokes the registered Gate ability and checks the allow/deny mapping. These cases validate the package callbacks with doubles; they do not prove Laravel AuthManager, Gate, container or event behavior in a booted application.
