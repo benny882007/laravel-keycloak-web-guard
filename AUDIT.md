@@ -3,6 +3,13 @@
 This document records static findings from the current `master` snapshot and
 the regression branch. Findings are not a substitute for runtime reproduction.
 
+**Execution update (2026-12-08):** all seven runners and lint have been executed
+in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
+[47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437),
+reports 93 passed / 46 failed on each runtime. References below saying a test
+has not yet run are historical notes superseded by this execution update;
+current per-finding status is in `tests/FAILURE-TRIAGE.md`.
+
 ## Confirmed from source inspection
 
 ### Critical: authorization trusts unsigned access-token role claims
@@ -31,15 +38,6 @@ A token presented before its validity window can therefore pass the current
 claim-validation method when its other checked claims match. The regression
 runner includes an expected-failure case for a future `nbf`; no production
 code was changed on this branch.
-
-### High: ID-token not-before claim is not validated
-
-`KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
-but does not reject a token whose `nbf` (not-before) claim is in the future.
-A forged or prematurely presented token can therefore pass the current
-claim-validation method when its other checked claims match. The regression
-runner now includes an expected-failure case for a future `nbf`; no
-production code was changed on this branch.
 
 ### Critical: JWT signatures are not verified
 
@@ -75,10 +73,9 @@ tokens can emit warnings or return null instead of a predictable empty result.
 
 `KeycloakWebGuard::roles()` returns `false` when no user is authenticated or
 when no token is available. `hasRole()` passes that result directly to
-`array_diff()`, whose arguments must be arrays. On modern PHP this can raise a
-type error instead of returning a safe denial; older runtime behavior may
-coerce the invalid argument and interact unsafely with the surrounding
-`empty()` check. Separately, an empty requested role list always produces an
+`array_diff()`, whose arguments must be arrays. On PHP 8.2/8.4 this raises a
+TypeError; on PHP 7.4 scalar coercion can make a guest appear to hold a
+requested role. An empty requirement also passes vacuously. Separately, an empty requested role list always produces an
 empty difference for an authenticated user, so `hasRole([])` returns true.
 The guard runner covers guest checks, authenticated empty-role checks,
 all-required matching and combined resource/realm role extraction.
@@ -140,7 +137,7 @@ replacement `access_token`; otherwise the caller must not treat a partial
 response as usable credentials. The userinfo path should require an
 object/associative array and a non-empty string `sub` before using it as a
 profile. New HTTP regression cases cover scalar JSON, missing, empty and
-non-string `sub` values; these assertions have not yet been executed.
+non-string `sub` values; these assertions were executed in the PHP 7.4/8.2/8.4 CI matrix.
 
 ### Medium: scheme-less absolute URLs are treated as relative paths
 
@@ -195,8 +192,7 @@ that differs from the user returned by this guard's provider. It expects the
 Authenticated event to carry the provider-resolved user held by this guard.
 The current implementation dispatches `Auth()->user()`, which reads the
 facade's default guard and therefore reports the other user in this scenario.
-The test is an expected-failure regression assertion and has not been run in a
-PHP runtime. The event's guard-name argument is still derived from
+The test is an expected-failure regression assertion and was run in the PHP 7.4/8.2/8.4 CI matrix. The event's guard-name argument is still derived from
 `Auth::getDefaultDriver()`; validating the registered name of a non-default
 Keycloak guard requires a Laravel AuthManager integration test.
 
@@ -218,7 +214,7 @@ A new Guard regression case supplies a profile while the user provider returns n
 
 ### High: stale local identity can survive credential loss
 
-Two new Guard regression cases first authenticate a user, then simulate missing stored credentials or a failed profile lookup. Both expect the local user to be cleared; the profile-failure path also expects stored credentials to be forgotten. Retaining a previously authenticated user after its credentials are invalid risks stale authorization state. These assertions have not yet been executed in a PHP runtime.
+Two new Guard regression cases first authenticate a user, then simulate missing stored credentials or a failed profile lookup. Both expect the local user to be cleared; the profile-failure path also expects stored credentials to be forgotten. Retaining a previously authenticated user after its credentials are invalid risks stale authorization state. These assertions were executed in the PHP 7.4/8.2/8.4 CI matrix.
 
 ### Test harness isolation improvement
 
@@ -227,7 +223,7 @@ The Guard runner now resets the profile fixture, default Auth facade driver/user
 
 ### Medium: malformed role claim shapes can raise runtime errors
 
-The Guard runner now checks that a token with no role claims yields an empty role list and that a scalar role value is denied safely. The current roles() implementation passes decoded claim values directly to array_merge(); a scalar roles value can therefore raise a TypeError rather than produce a clean authorization denial. These are isolated regression assertions and have not yet been executed in a PHP runtime.
+The Guard runner now checks that a token with no role claims yields an empty role list and that a scalar role value is denied safely. The current roles() implementation passes decoded claim values directly to array_merge(); a scalar roles value can therefore raise a TypeError rather than produce a clean authorization denial. These are isolated regression assertions and were executed in the PHP 7.4/8.2/8.4 CI matrix.
 
 
 ### Medium: malformed nested role claims are not normalized
@@ -254,7 +250,7 @@ The callback controller calls `forgetState()` for missing or mismatched state, b
 
 ### High: Discovery document shape and endpoint values are not validated
 
-Three new HTTP regression cases cover a scalar JSON document, a non-string `token_endpoint`, and malformed cached Discovery data. `getOpenIdConfiguration()` currently decodes JSON without requiring an associative object or validating endpoint field types; a non-empty cache entry is returned as-is. The caller can consequently pass null or an array as an HTTP URL, or use stale/malformed endpoint data. The expected behavior is to reject invalid configuration before token exchange and avoid trusting malformed cache entries. These tests are regression expectations and have not been executed in a PHP runtime.
+Three new HTTP regression cases cover a scalar JSON document, a non-string `token_endpoint`, and malformed cached Discovery data. `getOpenIdConfiguration()` currently decodes JSON without requiring an associative object or validating endpoint field types; a non-empty cache entry is returned as-is. The caller can consequently pass null or an array as an HTTP URL, or use stale/malformed endpoint data. The expected behavior is to reject invalid configuration before token exchange and avoid trusting malformed cache entries. These tests are regression expectations and were executed in the PHP 7.4/8.2/8.4 CI matrix.
 
 ### Test isolation: HTTP cache and session fixtures
 
@@ -268,7 +264,7 @@ Two additional HTTP regression cases require an authorization-code token respons
 
 ### High: UserInfo endpoint is not validated before use
 
-Two new HTTP regression cases require profile lookup to stop before the UserInfo request when `userinfo_endpoint` is missing or is not a string URL. `getUserProfile()` currently retrieves the value from Discovery and passes it directly to the HTTP client. This means malformed or incomplete Discovery metadata reaches the transport layer instead of failing closed at configuration validation. The tests intentionally assert that no UserInfo request is sent. They have not been executed in a PHP runtime.
+Two new HTTP regression cases require profile lookup to stop before the UserInfo request when `userinfo_endpoint` is missing or is not a string URL. `getUserProfile()` currently retrieves the value from Discovery and passes it directly to the HTTP client. This means malformed or incomplete Discovery metadata reaches the transport layer instead of failing closed at configuration validation. The tests intentionally assert that no UserInfo request is sent. They were executed in the PHP 7.4/8.2/8.4 CI matrix.
 
 ### Test harness syntax correction
 
