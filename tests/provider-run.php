@@ -69,6 +69,8 @@ namespace Illuminate\Session\Middleware {
 namespace {
     use Vizir\KeycloakWebGuard\KeycloakWebGuardServiceProvider;
 
+    require __DIR__ . '/../src/KeycloakWebGuardServiceProvider.php';
+
     class TestProviderState
     {
         public static $published = null;
