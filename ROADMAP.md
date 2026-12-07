@@ -55,8 +55,10 @@ Exit: callback/session transitions are one-time and fail closed.
 - [x] Add regression coverage for missing and non-string UserInfo endpoint values.
 - [ ] Validate Discovery object shape, issuer consistency and all required endpoint URLs before use.
 - [x] Cover cache hit/miss and malformed cached configuration.
-- [ ] Cover cache expiry, invalidation and recovery after transient Discovery failures.
+- [ ] Define and implement an explicit Discovery cache lifetime; current production code uses Cache::put without a TTL and the lightweight fake does not model expiry.
+- [ ] Add clock-aware cache expiry, invalidation and recovery tests after the lifetime policy is agreed.
 - [x] Add malformed/scalar authorization token response and missing-access-token regression cases.
+- [x] Add refresh failure cleanup tests for transport exceptions and malformed JSON, plus rejection of non-string replacement access tokens.
 - [ ] Validate token, refresh and UserInfo JSON shapes and field types comprehensively.
 - [ ] Cover status codes, transport exceptions, timeouts and malformed bodies.
 - [ ] Verify refresh persistence/cleanup and UserInfo subject/profile validation.
@@ -94,4 +96,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 100 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 103 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
