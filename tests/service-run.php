@@ -14,6 +14,8 @@ function serviceTest(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
+        session()->reset();
+        \\Illuminate\\Support\\Facades\\Cache::reset();
         $callback();
         $passed++;
         echo "PASS: {$name}\n";
