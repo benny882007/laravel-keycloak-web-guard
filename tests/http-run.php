@@ -286,8 +286,9 @@ httpTest('clears the stored session token when refresh fails', function (): void
     session()->put(KeycloakService::KEYCLOAK_SESSION, ['access_token' => 'stale']);
 
     $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
     $expired['id_token'] = httpJwt([
-        'exp' => time() - 60,
+        'exp' => time() + 300,
         'iss' => 'https://identity.example/realms/test',
         'aud' => 'web-client',
         'sub' => 'user-123',
