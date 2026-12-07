@@ -95,3 +95,25 @@ relative-URL branch and returns a URL without adding `https://`. The
 service regression suite includes this as an expected-failure case. A fix
 should distinguish a host-like authority from a genuinely relative endpoint
 without breaking relative URL handling.
+
+
+### Medium: empty role requirements can authorize access
+
+`KeycloakWebGuard::hasRole()` returns the result of
+`empty(array_diff((array) $roles, $this->roles($resource)))`. When the
+requested role list is empty, `array_diff([], ...)` is empty and
+`empty([])` is true, including for a guest because the role lookup returns
+false and the empty requested list still has no differences. Callers that
+pass an empty role requirement can therefore receive an authorization
+success. The guard regression runner now covers both guest and authenticated
+empty-role calls. This is a static finding; the regression runner has not
+been executed in a PHP runtime.
+
+### Role middleware behavior still needs dedicated coverage
+
+`KeycloakCan` delegates the entire supplied role list to `Auth::hasRole()`,
+which implies all-required semantics. `KeycloakCanOne` loops over individual
+roles and implies any-required semantics. Neither middleware is currently
+exercised by the dependency-free test runners. Tests should verify empty
+arguments, multiple pipe-delimited roles, guest handling, and that the
+request continuation is called only after authorization succeeds.
