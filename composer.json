@@ -35,6 +35,6 @@
         }
     },
     "scripts": {
-        "test": "php tests/run.php && php tests/service-run.php && php tests/http-run.php && php tests/callback-run.php && php tests/guard-run.php"
+        "test": "php tests/run.php && php tests/service-run.php && php tests/http-run.php && php tests/callback-run.php && php tests/guard-run.php && php tests/middleware-run.php"
     }
 }
