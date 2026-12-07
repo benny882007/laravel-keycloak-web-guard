@@ -7,13 +7,16 @@ network access or PHPUnit installation is required.
 
 ## Running the suite
 
-Run after installing the package's Composer dependencies. The test script invokes the lint script first; you can also run lint alone:
+The regression runners are dependency-free and do not require `composer install`.
+Composer is used only as a task runner:
 
 ```sh
-composer install
 composer lint
 composer test
 ```
+
+The Composer scripts use command arrays so each command is executed separately
+and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
@@ -231,10 +234,23 @@ stubs in these runners.
 
 ## Execution status
 
-The test source files and Composer script have been committed, but this branch
-has **not yet been executed in a PHP runtime**. The case counts above are
-source-level inventory counts, not passing test results. GitHub API file and
-commit checks do not count as execution.
+The source-level inventory contains 116 test cases; this is not a passing-test
+count.
+
+The first GitHub Actions run for commit `bed44de` (run
+[47904839497](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47904839497))
+revealed a defect in the Composer script definition:
+
+- PHP 7.4 and 8.2 jobs were marked successful, but their logs contain only the
+  nine syntax checks; the seven regression runners were not executed.
+- PHP 8.4 failed because the shell passed `&&` to PHP as an input filename
+  (`Could not open input file: &&`).
+- Therefore **none of the three jobs establishes a passing regression suite**.
+
+The Composer scripts have since been changed to arrays of individual
+commands. The next Actions run must confirm that all seven runners actually
+execute on PHP 7.4, 8.2 and 8.4. Until then, the regression suite remains
+unverified.
 
 
 ## Syntax validation
@@ -361,11 +377,9 @@ branch. Each matrix job uploads its console log as a 14-day artifact,
 including when the test command fails. The workflow has read-only repository
 permissions and does not install Laravel, PHPUnit or contact Keycloak.
 
-The workflow definition was committed and read back from GitHub. The GitHub
-integration currently reports no Actions runs and no status checks for the
-workflow commits. Therefore CI execution and test results remain
-**unverified**. Do not interpret the workflow's presence as evidence that
-any test has passed. The available GitHub integration can inspect and rerun
-existing jobs but does not expose a workflow-dispatch operation; an initial
-run must be triggered by a normal push or from GitHub's Actions UI once the
-workflow is on the default branch.
+The workflow definition is active in GitHub and the first run was observed.
+That run exposed a Composer script portability/command-chaining issue rather
+than a production-code failure. The scripts have been corrected to use
+separate Composer commands; the correction itself still requires a fresh
+Actions run. Do not interpret the earlier green PHP 7.4/8.2 job statuses as
+test-suite passes, because only syntax checks ran in those jobs.
