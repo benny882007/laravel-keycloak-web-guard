@@ -103,3 +103,13 @@ Exit: each production change has regression evidence and documented compatibilit
 ## Current execution status
 
 The inventory currently contains 112 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+
+### Contract compatibility follow-up
+
+- [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
+- [x] Confirm `hasUser()` was added to Guard after Laravel 8 and is implemented by the package.
+- [x] Confirm Laravel 11 additions `getAuthPasswordName()` and `rehashPasswordIfRequired()` are declared by the package.
+- [x] Compare the package's Guzzle call surface against Guzzle 6.5.8 and Guzzle 7.x source.
+- [ ] Add Laravel 11 integration checks for fluent `Guard::setUser()`, password-name and provider rehash call paths; package methods currently return nothing / throw.
+- [ ] Run optional integration tests against real Guzzle 6 and 7 clients rather than the current interface-free fake.
+- [ ] Revisit the verified support matrix after Composer resolution and real-runtime tests.
