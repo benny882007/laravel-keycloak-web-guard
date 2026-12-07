@@ -9,7 +9,7 @@ This roadmap applies to the regression-only branch test/unit-baseline. Productio
 - [x] Add dependency-free runners for token/model/provider, service helpers, HTTP, callback, Guard and role middleware.
 - [x] Add composer test as the single suite entry point.
 - [x] Document inventory and static findings in TESTING.md and AUDIT.md.
-- [ ] Execute the full suite in a supported PHP runtime and record exact version/output.
+- [x] Execute all seven runners and lint in GitHub Actions on PHP 7.4, 8.2 and 8.4; record exact pass/fail totals in TESTING.md and tests/FAILURE-TRIAGE.md.
 - [ ] Establish the package's supported PHP/Laravel version matrix.
 
 Exit: inventory reconciled with executable counts; runtime status distinguished from static inspection.
@@ -21,7 +21,7 @@ Exit: inventory reconciled with executable counts; runtime status distinguished 
 - [ ] Review all runners for fixture leakage, global function collisions, brittle assertions and duplicated helpers.
 - [ ] Standardize output and exit behavior without adding a test-framework dependency.
 - [x] Add PHP syntax/lint checks for all test files and run them before the test suite.
-- [ ] Verify root-directory and Composer invocation.
+- [x] Verify root-directory and Composer invocation through the Actions matrix.
 
 Exit: isolated, deterministic tests and one reliable suite command.
 
@@ -89,7 +89,7 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 - [ ] Boot a real Laravel app in that separate layer and verify provider auto-discovery, AuthManager guard construction, facade resolution, route registration, middleware pipeline and events.
 - [ ] Verify a non-default guard reports its own name and authenticated user in Authenticated events; provider currently discards the Auth::extend callback's $name.
 - [ ] Cover Guzzle 6/7 behavior where both are supported; Composer currently permits either major, but selected versions and runtime compatibility are not verified.
-- [ ] Add CI only after local execution is reproducible and requirements explicit.
+- [x] Add a GitHub Actions PHP matrix that runs every regression runner independently and uploads logs, even when assertions fail.
 
 Exit: advertised compatibility backed by repeatable integration results, while the core regression suite remains runnable without Laravel.
 
