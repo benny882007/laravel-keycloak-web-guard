@@ -348,3 +348,18 @@ The package catches `GuzzleException` and conditionally checks exception methods
 ### Framework API source comparison
 
 The inspected Laravel 5.8 and 11 sources both expose `AuthManager::extend()` / `provider()`, `Router::middlewareGroup()` / `aliasMiddleware()`, `Gate::define()`, and `ServiceProvider::mergeConfigFrom()` / `publishes()`. The package uses these APIs in their shared forms. This reduces concern about those particular method names/signatures, but does not prove provider lifecycle, facade resolution, route boot or middleware execution in a real application.
+
+## GitHub Actions CI
+
+The `test/unit-baseline` branch now includes `.github/workflows/php-tests.yml`.
+It runs the existing `composer test` script (including PHP syntax checks) on
+PHP 7.4, 8.2 and 8.4. The workflow is triggered by pushes to this branch,
+Pull Requests targeting `master`, and manual `workflow_dispatch` requests.
+Each matrix job uploads its console log as a 14-day artifact, including when
+the test command fails. The workflow has read-only repository permissions and
+does not install Laravel, PHPUnit or contact Keycloak.
+
+The workflow definition was committed and read back from GitHub. At the time
+of this update, no Actions run had yet been returned for that commit, so CI
+execution and test results remain **unverified**. Do not interpret the
+workflow's presence as evidence that any test has passed.
