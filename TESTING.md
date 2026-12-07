@@ -256,10 +256,36 @@ and the user authentication identifier), not PHP-version-specific behavior.
 The Composer test script stops at that first failing runner, so the remaining
 six runners were not executed in this run.
 
-The workflow has now been changed to run lint and each of the seven runners
-independently, continuing after a failing runner and preserving the full log.
-This allows the next run to expose the complete failure inventory in every
-PHP matrix job. That workflow change has not yet been executed.
+The complete workflow run [47905807747](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905807747)
+executed all seven runners on PHP 7.4, 8.2 and 8.4. On each PHP version,
+lint passed and the suite reported 67 passing / 49 failing cases (116 total).
+Runner totals were:
+
+| Runner | Passed | Failed |
+|---|---:|---:|
+| `tests/run.php` | 15 | 9 |
+| `tests/service-run.php` | 7 | 2 |
+| `tests/http-run.php` | 18 | 21 |
+| `tests/callback-run.php` | 3 | 6 |
+| `tests/guard-run.php` | 10 | 10 |
+| `tests/middleware-run.php` | 6 | 0 |
+| `tests/provider-run.php` | 8 | 1 |
+| **Total** | **67** | **49** |
+
+The three PHP versions produced the same per-runner counts. The log therefore
+does not indicate a PHP-version-specific failure pattern. However, a failing
+assertion is not automatically a confirmed production defect: review exposed
+two test-fixture defects in this run. The callback fake did not restore its
+state-available flag between scenarios, and the provider test expected a
+hard-coded config path that did not match the provider's source-relative path.
+Both test-only issues have been corrected on the current branch after run
+47905807747; those corrections have not yet been re-run. The remaining
+failures still require triage against production behavior and the intended
+contract. Do not weaken security assertions merely to obtain a green run.
+
+Run 47905807747 uploaded one log artifact per PHP matrix job (14-day retention).
+The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and
+are not test-suite passes.
 
 
 ## Syntax validation
