@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **134 test cases**. They exercise package classes using
+they currently define **135 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -24,7 +24,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation (26 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (11 cases).
 
@@ -49,14 +49,14 @@ percentage. Branch coverage is not measured. The report is diagnostic and
 does not change regression assertions or production source.
 
 The first complete instrumented matrix is run
-[47922442064](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922442064).
+[47922982119](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922982119).
 It produced these observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
-| 7.4 | 347 / 392 | 88.52% | 13 / 13 |
-| 8.2 | 352 / 400 | 88.00% | 13 / 13 |
-| 8.4 | 352 / 400 | 88.00% | 13 / 13 |
+| 7.4 | 348 / 392 | 88.78% | 13 / 13 |
+| 8.2 | 353 / 400 | 88.25% | 13 / 13 |
+| 8.4 | 353 / 400 | 88.25% | 13 / 13 |
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -66,7 +66,7 @@ The PHP 8.2/8.4 per-file report:
 
 | Source file | Covered / executable lines | Coverage |
 |---|---:|---:|
-| `Auth/Guard/KeycloakWebGuard.php` | 49 / 50 | 98.00% |
+| `Auth/Guard/KeycloakWebGuard.php` | 50 / 50 | 100.00% |
 | `Auth/KeycloakAccessToken.php` | 45 / 46 | 97.83% |
 | `Auth/KeycloakWebUserProvider.php` | 11 / 11 | 100.00% |
 | `Controllers/AuthController.php` | 25 / 25 | 100.00% |
@@ -89,9 +89,10 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The regression outcome in the same run is **89 passed / 45 failed** on
+The regression outcome in the same run is **90 passed / 45 failed** on
 each PHP version. The latest guard additions for guest `id()`, missing role
-credentials and successful `validate()` pass on all three runtimes. Lint and
+credentials, successful `validate()` and debug-mode callback exception
+handling pass on all three runtimes. Lint and
 coverage-report generation also succeed; the workflow remains red because
 strict regression assertions continue to expose known implementation gaps. Lint and coverage-report generation both succeeded; the
 workflow is red because the existing strict regression assertions still
@@ -203,6 +204,7 @@ missing cleanup paths in the current implementation.
 | Repeated check | After successful lazy authentication, a second `check()` must reuse the resolved user rather than query the provider again. |
 | Missing role credentials | Role lookup denies when no token or no access token is stored. |
 | Successful credential validation | `validate()` stores access/ID tokens, defaults a missing refresh token to an empty string, and authenticates the provider-resolved user. |
+| Debug-mode callback failure | Invalid profile credentials are cleared and a `KeycloakCallbackException` with the documented prefixed message is thrown when `app.debug` is enabled. |
 
 The guard runner uses the real guard class with minimal provider, request,
 facade and event doubles. Its wrapper resets token/profile/saved-token state,
@@ -493,7 +495,7 @@ skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
 after failures. The latest full matrix run for the expanded KeycloakUser and
 KeycloakWebGuard tests is [47922442064](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922442064),
-on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 89 passed /
+on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 90 passed /
 45 failed. Added model coverage verifies email identifier behavior, filtering,
 missing-email behavior and role-check delegation. The three guard tests for
 `viaRemember()`, incomplete credential rejection and explicit resource
