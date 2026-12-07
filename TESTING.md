@@ -49,14 +49,14 @@ percentage. Branch coverage is not measured. The report is diagnostic and
 does not change regression assertions or production source.
 
 The first complete instrumented matrix is run
-[47917337946](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47917337946).
+[47917926490](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47917926490).
 It produced these observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
-| 7.4 | 323 / 392 | 82.40% | 13 / 13 |
-| 8.2 | 328 / 400 | 82.00% | 13 / 13 |
-| 8.4 | 328 / 400 | 82.00% | 13 / 13 |
+| 7.4 | 328 / 392 | 83.67% | 13 / 13 |
+| 8.2 | 333 / 400 | 83.25% | 13 / 13 |
+| 8.4 | 333 / 400 | 83.25% | 13 / 13 |
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -68,7 +68,7 @@ The PHP 8.2/8.4 per-file report:
 |---|---:|---:|
 | `Auth/Guard/KeycloakWebGuard.php` | 42 / 50 | 84.00% |
 | `Auth/KeycloakAccessToken.php` | 45 / 46 | 97.83% |
-| `Auth/KeycloakWebUserProvider.php` | 6 / 11 | 54.55% |
+| `Auth/KeycloakWebUserProvider.php` | 11 / 11 | 100.00% |
 | `Controllers/AuthController.php` | 16 / 25 | 64.00% |
 | `Exceptions/KeycloakCallbackException.php` | 4 / 4 | 100.00% |
 | `Exceptions/KeycloakCanException.php` | 1 / 2 | 50.00% |
@@ -89,9 +89,9 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The regression outcome in the same run is **73 passed / 45 failed** on
-each PHP version; the added facade and exception-type cases pass on all three
-PHP versions. Lint and coverage-report generation both succeeded; the
+The regression outcome in the same run is **78 passed / 45 failed** on
+each PHP version; the added facade, exception-type and five explicit unsupported-provider
+operation cases pass on all three PHP versions. Lint and coverage-report generation both succeeded; the
 workflow is red because the existing strict regression assertions still
 expose implementation gaps, not because coverage collection failed.
 
