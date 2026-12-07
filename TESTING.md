@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **77 test cases**. They exercise package classes using
+they currently define **78 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
-5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
+5. `tests/guard-run.php` — guest and authenticated role checks plus authentication event payload (6 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
@@ -102,10 +102,11 @@ missing cleanup paths in the current implementation.
 | All requested roles | Every requested role must be present across resource and realm roles. |
 | Empty requirement for authenticated user | An empty role list must not authorize access even when the user is authenticated. |
 | Combined role extraction | Resource roles and realm roles are returned together. |
+| Authenticated event payload | The event must carry the user authenticated by this guard, not a different user from the default facade guard. |
 
 The guard runner uses the real guard class with minimal provider, request,
-facade and event doubles. It does not yet test the complete authentication
-flow, event payloads, or Laravel middleware dispatch. The empty-role case is
+facade and event doubles. It checks the event payload against a simulated different default-guard user. It does not yet test the complete Laravel authentication
+flow, guard-name registration or middleware dispatch. The empty-role case is
 an expected regression assertion: the current `hasRole()` implementation
 returns true for an empty requested list because `array_diff([], ...)` is empty.
 
@@ -188,7 +189,7 @@ The following areas are not covered yet:
 - Discovery JSON, status and required token-endpoint checks have regression cases; cache miss storage and cache hit reuse are also covered.
 - Refresh-token success persistence, failed-refresh cleanup, malformed/scalar/incomplete responses and transport failures have regression cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
-- Authenticated role extraction and guard authentication events with multiple active guards; current guard tests cover only guest role checks.
+- Guard role checks and an isolated event-payload regression case are now present; actual multi-guard manager registration, guard-name correctness and Laravel event dispatch remain open.
 - Middleware route-pipeline integration, guard selection and Laravel exception rendering; the current isolated tests cover any/all role decisions and guest denial.
 - Service-provider registration across supported Laravel versions.
 
