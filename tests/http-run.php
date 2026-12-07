@@ -113,6 +113,27 @@ function discoveryResponse(): FakeKeycloakResponse
     ]));
 }
 
+httpTest('wraps discovery transport failures and stops before token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakHttpException('discovery connection failed'),
+    ]);
+
+    $thrown = false;
+    try {
+        httpService($client)->getAccessToken('auth-code');
+    } catch (RuntimeException $exception) {
+        $thrown = strpos($exception->getMessage(), 'load OpenId configuration') !== false;
+    }
+
+    httpAssertSame(true, $thrown);
+    httpAssertSame(1, count($client->requests));
+    httpAssertSame('GET', $client->requests[0][0]);
+    httpAssertSame(
+        'https://identity.example/realms/test/.well-known/openid-configuration',
+        $client->requests[0][1]
+    );
+});
+
 httpTest('exchanges an authorization code and sends expected form fields', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -227,6 +248,59 @@ function userInfoToken(string $subject): array
         ]),
     ];
 }
+
+httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['id_token'] = httpJwt([
+        'exp' => time() - 60,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+    $replacement = userInfoToken('user-123');
+    $replacement['refresh_token'] = 'rotated-refresh';
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode($replacement)),
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'refreshed@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'old-refresh',
+    ]));
+
+    httpAssertSame('refreshed@example.test', $profile['email'] ?? null);
+    httpAssertSame('refresh_token', $client->requests[1][2]['form_params']['grant_type'] ?? null);
+    httpAssertSame('rotated-refresh', session()->get(KeycloakService::KEYCLOAK_SESSION)['refresh_token'] ?? null);
+    httpAssertSame('Bearer access-value', $client->requests[3][2]['headers']['Authorization'] ?? null);
+});
+
+httpTest('clears the stored session token when refresh fails', function (): void {
+    session()->put(KeycloakService::KEYCLOAK_SESSION, ['access_token' => 'stale']);
+
+    $expired = userInfoToken('user-123');
+    $expired['id_token'] = httpJwt([
+        'exp' => time() - 60,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(400, '{"error":"invalid_grant"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'revoked-refresh',
+    ])));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
+});
 
 httpTest('returns UserInfo when its subject matches the ID token subject', function (): void {
     $client = new FakeKeycloakHttpClient([
