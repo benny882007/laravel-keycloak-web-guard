@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains three dependency-free PHP regression runners. Together
-they currently define **38 test cases**. They exercise package classes using
+they currently define **43 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
