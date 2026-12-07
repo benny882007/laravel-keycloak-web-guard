@@ -212,3 +212,12 @@ The controller currently checks the provider `error` parameter before validating
 ### High: callback state is not consumed on all terminal paths
 
 The callback controller calls `forgetState()` for missing or mismatched state, but not after a provider error, successful authentication, failed token validation or missing authorization code. The new replay case models a one-time state value and requires a second callback using the same state to be rejected. The current successful path does not consume it and is expected to fail this assertion. The fake now resets state availability and validation-call counters before every test.
+
+
+### High: Discovery document shape and endpoint values are not validated
+
+Three new HTTP regression cases cover a scalar JSON document, a non-string `token_endpoint`, and malformed cached Discovery data. `getOpenIdConfiguration()` currently decodes JSON without requiring an associative object or validating endpoint field types; a non-empty cache entry is returned as-is. The caller can consequently pass null or an array as an HTTP URL, or use stale/malformed endpoint data. The expected behavior is to reject invalid configuration before token exchange and avoid trusting malformed cache entries. These tests are regression expectations and have not been executed in a PHP runtime.
+
+### Test isolation: HTTP cache and session fixtures
+
+The HTTP runner now clears its fake cache and in-memory session before each case. The session stub exposes an explicit reset method. This prevents cached discovery metadata and token state from leaking across independent scenarios while retaining within-test persistence coverage.
