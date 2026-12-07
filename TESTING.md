@@ -7,10 +7,11 @@ network access or PHPUnit installation is required.
 
 ## Running the suite
 
-Run after installing the package's Composer dependencies:
+Run after installing the package's Composer dependencies. The test script invokes the lint script first; you can also run lint alone:
 
 ```sh
 composer install
+composer lint
 composer test
 ```
 
@@ -216,3 +217,8 @@ The test source files and Composer script have been committed, but this branch
 has **not yet been executed in a PHP runtime**. The case counts above are
 source-level inventory counts, not passing test results. GitHub API file and
 commit checks do not count as execution.
+
+
+## Syntax validation
+
+The Composer lint script runs `php -l` against both shared stubs and all six runners before the test suite. This catches parse errors early but does not execute test behavior or prove framework compatibility.
