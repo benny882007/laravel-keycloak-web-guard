@@ -1,0 +1,209 @@
+<?php
+
+require __DIR__ . '/IlluminateServiceStubs.php';
+require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
+require __DIR__ . '/../src/Services/KeycloakService.php';
+
+use Vizir\KeycloakWebGuard\Services\KeycloakService;
+
+class FakeKeycloakBody
+{
+    private $content;
+
+    public function __construct($content)
+    {
+        $this->content = $content;
+    }
+
+    public function getContents()
+    {
+        return $this->content;
+    }
+}
+
+class FakeKeycloakResponse
+{
+    private $status;
+    private $body;
+
+    public function __construct($status, $body)
+    {
+        $this->status = $status;
+        $this->body = new FakeKeycloakBody($body);
+    }
+
+    public function getStatusCode()
+    {
+        return $this->status;
+    }
+
+    public function getBody()
+    {
+        return $this->body;
+    }
+}
+
+class FakeKeycloakHttpException extends RuntimeException implements \GuzzleHttp\Exception\GuzzleException
+{
+}
+
+class FakeKeycloakHttpClient implements \GuzzleHttp\ClientInterface
+{
+    public $queue = [];
+    public $requests = [];
+
+    public function __construct(array $queue = [])
+    {
+        $this->queue = $queue;
+    }
+
+    public function request($method, $url, array $options = [])
+    {
+        $this->requests[] = [$method, $url, $options];
+
+        if (empty($this->queue)) {
+            throw new RuntimeException('Unexpected HTTP request');
+        }
+
+        $next = array_shift($this->queue);
+
+        if ($next instanceof Throwable) {
+            throw $next;
+        }
+
+        return $next;
+    }
+}
+
+$passed = 0;
+$failed = 0;
+
+function httpTest(string $name, callable $callback): void
+{
+    global $passed, $failed;
+
+    try {
+        $callback();
+        $passed++;
+        echo "PASS: {$name}\n";
+    } catch (Throwable $exception) {
+        $failed++;
+        echo "FAIL: {$name} — {$exception->getMessage()}\n";
+    }
+}
+
+function httpAssertSame($expected, $actual, string $message = ''): void
+{
+    if ($expected !== $actual) {
+        throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+    }
+}
+
+function httpService(FakeKeycloakHttpClient $client): KeycloakService
+{
+    return new KeycloakService($client);
+}
+
+function discoveryResponse(): FakeKeycloakResponse
+{
+    return new FakeKeycloakResponse(200, json_encode([
+        'token_endpoint' => 'https://identity.example/token',
+        'issuer' => 'https://identity.example/realms/test',
+        'userinfo_endpoint' => 'https://identity.example/userinfo',
+    ]));
+}
+
+httpTest('exchanges an authorization code and sends expected form fields', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'access-value',
+            'refresh_token' => 'refresh-value',
+            'id_token' => 'id-value',
+            'expires_in' => 300,
+        ])),
+    ]);
+
+    $token = httpService($client)->getAccessToken('auth-code');
+
+    httpAssertSame('access-value', $token['access_token'] ?? null);
+    httpAssertSame('refresh-value', $token['refresh_token'] ?? null);
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame('GET', $client->requests[0][0]);
+    httpAssertSame('POST', $client->requests[1][0]);
+    httpAssertSame('auth-code', $client->requests[1][2]['form_params']['code'] ?? null);
+    httpAssertSame('authorization_code', $client->requests[1][2]['form_params']['grant_type'] ?? null);
+    httpAssertSame('web-client', $client->requests[1][2]['form_params']['client_id'] ?? null);
+});
+
+httpTest('returns an empty token result for a non-200 token response', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(400, '{"error":"invalid_grant"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('expired-code'));
+});
+
+httpTest('returns an empty token result when the token endpoint throws a Guzzle exception', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpException('connection failed'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+httpTest('returns an empty result when the authorization response is malformed JSON', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'not-json'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+httpTest('does not make an HTTP request when refresh token is empty', function (): void {
+    $client = new FakeKeycloakHttpClient();
+
+    httpAssertSame([], httpService($client)->refreshAccessToken([]));
+    httpAssertSame(0, count($client->requests));
+});
+
+httpTest('refreshes an access token and sends refresh grant fields', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'new-access',
+            'refresh_token' => 'new-refresh',
+            'expires_in' => 600,
+        ])),
+    ]);
+
+    $token = httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']);
+
+    httpAssertSame('new-access', $token['access_token'] ?? null);
+    httpAssertSame('refresh_token', $client->requests[1][2]['form_params']['grant_type'] ?? null);
+    httpAssertSame('old-refresh', $client->requests[1][2]['form_params']['refresh_token'] ?? null);
+});
+
+httpTest('returns false when refresh-token invalidation is not accepted', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, ''),
+    ]);
+
+    httpAssertSame(false, httpService($client)->invalidateRefreshToken('refresh-value'));
+});
+
+httpTest('returns false when refresh-token invalidation receives a Guzzle exception', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpException('connection failed'),
+    ]);
+
+    httpAssertSame(false, httpService($client)->invalidateRefreshToken('refresh-value'));
+});
+
+echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
+exit($failed === 0 ? 0 : 1);
