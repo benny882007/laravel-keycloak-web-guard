@@ -187,6 +187,14 @@ namespace {
         callbackAssertSame(null, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$requestedCode);
     });
 
+    callbackTest('uses the provider error code when error description is absent', function () use ($controller): void {
+        callbackAssertThrows(function () use ($controller): void {
+            $controller->callback(new \\Illuminate\\Http\\Request([
+                'error' => 'login_required',
+            ]));
+        }, 'login_required');
+    });
+
     callbackTest('exchanges callback code and redirects after successful authentication', function () use ($controller): void {
         $response = $controller->callback(new \Illuminate\Http\Request([
             'state' => 'expected-state',
