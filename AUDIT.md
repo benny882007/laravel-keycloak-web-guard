@@ -263,3 +263,8 @@ A new provider runner exercises the real `KeycloakWebGuardServiceProvider` again
 ### Provider callback behavior has isolated regression coverage
 
 The provider runner now invokes the registered `keycloak-users` factory and verifies that the resulting package provider constructs the configured model from profile credentials. It also invokes the registered Gate ability and checks the allow/deny mapping. These cases validate the package callbacks with doubles; they do not prove Laravel AuthManager, Gate, container or event behavior in a booted application.
+
+
+### Framework PHP floors and UserProvider contract transition
+
+The README advertises Laravel 5.8 and 7–11, but Composer declares no PHP or Illuminate/Laravel constraints. Official framework documentation gives minimum PHP versions of 7.1.3 (Laravel 5.8), 7.2.5 (7), 7.3.0 (8), 8.0.2 (9), 8.1.0 (10) and 8.2.0 (11). These are framework floors only, not verified compatibility claims for this package. The package's `KeycloakWebUserProvider` contains `rehashPasswordIfRequired()`; Laravel 11 added that method to the `UserProvider` contract. Its presence as an extra method is compatible with older interfaces, and the declared signature matches the Laravel 11 contract. Verify all advertised combinations through Composer resolution and real runtime tests before adding package constraints or changing README support claims.
