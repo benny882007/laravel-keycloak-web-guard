@@ -6,7 +6,7 @@ namespace GuzzleHttp {
     }
 }
 
-namespace GuzzleHttp\\Exception {
+namespace GuzzleHttp\Exception {
     interface GuzzleException
     {
     }
