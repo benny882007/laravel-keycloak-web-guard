@@ -58,18 +58,22 @@ namespace Vizir\KeycloakWebGuard\Facades {
     class KeycloakWeb
     {
         public static $validState = true;
+        public static $stateAvailable = true;
+        public static $stateValidationCalls = 0;
         public static $stateForgotten = false;
         public static $token = ['access_token' => 'callback-access'];
         public static $requestedCode = null;
 
         public static function validateState($state)
         {
-            return self::$validState && $state === 'expected-state';
+            self::$stateValidationCalls++;
+            return self::$validState && self::$stateAvailable && $state === 'expected-state';
         }
 
         public static function forgetState()
         {
             self::$stateForgotten = true;
+            self::$stateAvailable = false;
         }
 
         public static function getAccessToken($code)
@@ -225,6 +229,34 @@ namespace {
         callbackAssertSame('route:keycloak.login', $response->target);
         callbackAssertSame(null, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$requestedCode);
         callbackAssertSame(true, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateForgotten);
+    });
+
+
+    callbackTest('rejects a provider error callback with invalid state before trusting its error', function () use ($controller): void {
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$validState = false;
+        callbackAssertThrows(function () use ($controller): void {
+            $controller->callback(new \Illuminate\Http\Request([
+                'state' => 'attacker-state',
+                'error' => 'access_denied',
+                'error_description' => 'Untrusted error text',
+            ]));
+        }, 'Invalid state');
+        callbackAssertSame(1, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateValidationCalls);
+        callbackAssertSame(true, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateForgotten);
+    });
+
+    callbackTest('rejects replay of a callback state after successful authentication', function () use ($controller): void {
+        $request = new \Illuminate\Http\Request([
+            'state' => 'expected-state',
+            'code' => 'auth-code',
+        ]);
+
+        $controller->callback($request);
+        callbackAssertSame(true, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateForgotten);
+
+        callbackAssertThrows(function () use ($controller, $request): void {
+            $controller->callback($request);
+        }, 'Invalid state');
     });
 
     echo "\nCallback result: {$passed} passed, {$failed} failed\n";
