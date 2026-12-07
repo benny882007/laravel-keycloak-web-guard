@@ -7,6 +7,17 @@ require __DIR__ . '/../src/Auth/KeycloakWebUserProvider.php';
 
 use Vizir\KeycloakWebGuard\Auth\KeycloakAccessToken;
 
+class Auth
+{
+    public static $roleCalls = [];
+
+    public static function hasRole($roles, $resource = '')
+    {
+        self::$roleCalls[] = [$roles, $resource];
+        return true;
+    }
+}
+
 $passed = 0;
 $failed = 0;
 
@@ -249,6 +260,16 @@ test('KeycloakUser does not expose unapproved profile fields', function (): void
     assertSameValue(null, $user->preferred_username);
 });
 
+
+test('KeycloakUser delegates role checks to the Auth facade', function (): void {
+    Auth::$roleCalls = [];
+    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+        'email' => 'user@example.test',
+    ]);
+
+    assertSameValue(true, $user->hasRole(['editor', 'reviewer'], 'reports-client'));
+    assertSameValue([[['editor', 'reviewer'], 'reports-client']], Auth::$roleCalls);
+});
 
 test('KeycloakUser keeps email as the identifier when email is absent', function (): void {
     $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
