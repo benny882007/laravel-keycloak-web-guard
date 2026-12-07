@@ -1,0 +1,160 @@
+<?php
+
+require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
+
+use Vizir\KeycloakWebGuard\Auth\KeycloakAccessToken;
+
+$passed = 0;
+$failed = 0;
+
+function test(string $name, callable $callback): void
+{
+    global $passed, $failed;
+
+    try {
+        $callback();
+        $passed++;
+        echo "PASS: {$name}\n";
+    } catch (Throwable $exception) {
+        $failed++;
+        echo "FAIL: {$name} — {$exception->getMessage()}\n";
+    }
+}
+
+function assertSameValue($expected, $actual, string $message = ''): void
+{
+    if ($expected !== $actual) {
+        throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
+    }
+}
+
+function assertTrueValue($actual, string $message = ''): void
+{
+    assertSameValue(true, $actual, $message);
+}
+
+function assertThrows(callable $callback, string $message = ''): void
+{
+    try {
+        $callback();
+    } catch (Throwable $exception) {
+        return;
+    }
+
+    throw new RuntimeException($message ?: 'Expected an exception, none was thrown');
+}
+
+function jwt(array $claims): string
+{
+    $encode = function (array $value): string {
+        return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
+    };
+
+    return $encode(['alg' => 'none']) . '.' . $encode($claims) . '.signature';
+}
+
+test('reads access, refresh and ID tokens', function (): void {
+    $data = [
+        'access_token' => 'access',
+        'refresh_token' => 'refresh',
+        'id_token' => 'identity',
+        'expires_in' => 300,
+    ];
+    $token = new KeycloakAccessToken($data);
+
+    assertSameValue('access', $token->getAccessToken());
+    assertSameValue('refresh', $token->getRefreshToken());
+    assertSameValue('identity', $token->getIdToken());
+});
+
+test('parses access token claims', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => jwt(['sub' => 'user-1', 'realm_access' => ['roles' => ['reader']]]),
+    ]);
+
+    assertSameValue('user-1', $token->parseAccessToken()['sub'] ?? null);
+    assertSameValue(['reader'], $token->parseAccessToken()['realm_access']['roles'] ?? null);
+});
+
+test('detects an unexpired access token', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => jwt(['exp' => time() + 300]),
+    ]);
+
+    assertSameValue(false, $token->hasExpired());
+});
+
+test('detects an expired access token', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => jwt(['exp' => time() - 300]),
+    ]);
+
+    assertSameValue(true, $token->hasExpired());
+});
+
+test('accepts ID token with matching issuer and audience', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    $token->validateIdToken([
+        'iss' => 'https://id.example/realms/demo',
+        'aud' => 'web-client',
+    ]);
+    assertSameValue(true, $token->validateSub('user-1'));
+});
+
+test('rejects ID token with wrong issuer', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://wrong.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
+test('rejects expired ID token', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() - 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
+test('rejects malformed compact token without emitting PHP warnings', function (): void {
+    set_error_handler(function ($severity, $message, $file, $line): bool {
+        throw new ErrorException($message, 0, $severity, $file, $line);
+    });
+
+    try {
+        $token = new KeycloakAccessToken(['access_token' => 'not-a-compact-jwt']);
+        assertSameValue([], $token->parseAccessToken());
+    } finally {
+        restore_error_handler();
+    }
+});
+
+echo "\nResult: {$passed} passed, {$failed} failed\n";
+exit($failed === 0 ? 0 : 1);
