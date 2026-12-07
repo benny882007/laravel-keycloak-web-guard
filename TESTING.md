@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **78 test cases**. They exercise package classes using
+they currently define **82 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
-5. `tests/guard-run.php` — guest and authenticated role checks plus authentication event payload (6 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks and authentication event payload (10 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
@@ -93,7 +93,7 @@ provider-error, successful callback, failed-authentication and missing-code
 cases deliberately assert one-time state consumption and therefore expose
 missing cleanup paths in the current implementation.
 
-### 4. Guard and role checks — `tests/guard-run.php`
+### 4. Guard state, identity and role checks — `tests/guard-run.php`
 
 | Test | What it verifies |
 |---|---|
@@ -103,10 +103,17 @@ missing cleanup paths in the current implementation.
 | Empty requirement for authenticated user | An empty role list must not authorize access even when the user is authenticated. |
 | Combined role extraction | Resource roles and realm roles are returned together. |
 | Authenticated event payload | The event must carry the user authenticated by this guard, not a different user from the default facade guard. |
+| Guest check / guest state | With no stored credentials, `check()` is false and `guest()` is true. |
+| Local user state | `hasUser()` reflects the user assigned to this guard and changes after clearing it. |
+| User identifier | `id()` returns the identifier exposed by the authenticated user. |
+| Failed profile lookup | A missing profile denies authentication, clears stored credentials and does not leave a local user. |
 
 The guard runner uses the real guard class with minimal provider, request,
-facade and event doubles. It checks the event payload against a simulated different default-guard user. It does not yet test the complete Laravel authentication
-flow, guard-name registration or middleware dispatch. The empty-role case is
+facade and event doubles. It covers local user state, the guest/check contract,
+identifier access, failed-profile cleanup, role extraction and the event
+payload against a simulated different default-guard user. It does not yet test
+the complete Laravel authentication flow, guard-name registration or
+middleware dispatch. The empty-role case is
 an expected regression assertion: the current `hasRole()` implementation
 returns true for an empty requested list because `array_diff([], ...)` is empty.
 
