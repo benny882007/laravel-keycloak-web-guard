@@ -80,12 +80,15 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 - [ ] Establish supported PHP/Laravel versions from actual dependency resolution, source APIs and runtime evidence.
 - [ ] Add a minimal Laravel integration matrix for each confirmed supported major version (README currently advertises 5.8 and 7–11; Composer does not enforce this matrix).
 - [x] Add isolated service-provider regression coverage for Auth extension/provider registration, service binding, config publishing/merging, routes, middleware group/aliases and Gate registration.
-- [ ] Boot a real Laravel app and verify provider auto-discovery, AuthManager guard construction, facade resolution, route registration, middleware pipeline and events.
+- [ ] Keep the default unit/regression suite framework-independent; do not add Laravel to production requirements.
+- [ ] Add a separate, optional Laravel integration layer only for framework-owned behavior: auto-discovery, ServiceProvider lifecycle, AuthManager/named guards, facade/container resolution, real routes/middleware/session pipeline and events.
+- [ ] Choose Laravel/Testbench versions only after the supported PHP/Laravel matrix is evidenced; if necessary, use version-specific integration jobs.
+- [ ] Boot a real Laravel app in that separate layer and verify provider auto-discovery, AuthManager guard construction, facade resolution, route registration, middleware pipeline and events.
 - [ ] Verify a non-default guard reports its own name and authenticated user in Authenticated events; provider currently discards the Auth::extend callback's $name.
 - [ ] Cover Guzzle 6/7 behavior where both are supported.
 - [ ] Add CI only after local execution is reproducible and requirements explicit.
 
-Exit: advertised compatibility backed by repeatable integration results.
+Exit: advertised compatibility backed by repeatable integration results, while the core regression suite remains runnable without Laravel.
 
 ## Phase 7 — Defect triage and implementation handoff (separate approval)
 
