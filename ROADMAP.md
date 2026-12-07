@@ -76,8 +76,8 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 
 ## Phase 6 — Framework compatibility and integration (high before release)
 
-- [x] Inventory README-advertised Laravel versions and missing Composer platform/framework constraints; record source syntax floor.
-- [ ] Establish supported PHP/Laravel versions from actual dependency resolution, source APIs and runtime evidence.
+- [x] Inventory README-advertised Laravel versions and missing Composer platform/framework constraints; record source syntax floor and framework minimum-PHP matrix from official upgrade documentation.
+- [ ] Establish verified supported PHP/Laravel combinations from actual dependency resolution and runtime evidence; the source-level framework PHP floors are documented in TESTING.md but are not yet package compatibility claims.
 - [ ] Add a minimal Laravel integration matrix for each confirmed supported major version (README currently advertises 5.8 and 7–11; Composer does not enforce this matrix).
 - [x] Add isolated service-provider regression coverage for Auth extension/provider registration, user-provider factory/model construction, Gate callback decisions, service binding, config publishing/merging, routes and middleware group/aliases.
 - [ ] Keep the default unit/regression suite framework-independent; do not add Laravel to production requirements.
@@ -85,7 +85,7 @@ Exit: helper semantics and middleware behavior verified beyond isolated doubles.
 - [ ] Choose Laravel/Testbench versions only after the supported PHP/Laravel matrix is evidenced; if necessary, use version-specific integration jobs.
 - [ ] Boot a real Laravel app in that separate layer and verify provider auto-discovery, AuthManager guard construction, facade resolution, route registration, middleware pipeline and events.
 - [ ] Verify a non-default guard reports its own name and authenticated user in Authenticated events; provider currently discards the Auth::extend callback's $name.
-- [ ] Cover Guzzle 6/7 behavior where both are supported.
+- [ ] Cover Guzzle 6/7 behavior where both are supported; Composer currently permits either major, but selected versions and runtime compatibility are not verified.
 - [ ] Add CI only after local execution is reproducible and requirements explicit.
 
 Exit: advertised compatibility backed by repeatable integration results, while the core regression suite remains runnable without Laravel.
