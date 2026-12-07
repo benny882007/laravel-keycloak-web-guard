@@ -128,6 +128,12 @@ This runner loads the real guard class and uses small auth/request/facade
 doubles. It covers guest role decisions only; authenticated role extraction,
 multiple guards and event payload behavior remain untested.
 
+The current guard returns `false` from `roles()` for a guest, then passes that
+boolean into `array_diff()` in `hasRole()`. Since `array_diff()` requires array
+arguments, both guest cases expose a type error rather than a predictable
+`false` authorization result. The tests preserve the expected safe-denial
+contract; they do not alter production code.
+
 The malformed token-JSON and UserInfo-JSON cases are expected to expose the
 current implementation's unchecked `json_decode()` result. The mismatched
 UserInfo subject case is expected to expose that the return value of
@@ -144,7 +150,7 @@ The following areas are not covered yet:
 - Discovery response validation and cache hit/miss behavior.
 - Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
-- Guard authentication events with multiple active guards; current guard tests cover only guest role checks.
+- Authenticated role extraction and guard authentication events with multiple active guards; current guard tests cover only guest role checks.
 - Middleware authorization for authenticated users, role matching and any/all role semantics.
 - Service-provider registration across supported Laravel versions.
 
