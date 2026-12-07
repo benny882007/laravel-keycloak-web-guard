@@ -1,53 +1,120 @@
-# Tests
+# Regression tests
 
-The repository includes dependency-free regression runners. They currently
-contain 30 focused checks covering token parsing, selected ID-token claims,
-the Keycloak user model, user-provider construction, KeycloakService state
-handling and URL construction. It does not require a live Keycloak
-server or a Laravel application.
+This branch contains three dependency-free PHP regression runners. Together
+they currently define **38 test cases**. They exercise package classes using
+small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
+network access or PHPUnit installation is required.
 
-Run it after installing package dependencies:
+## Running the suite
+
+Run after installing the package's Composer dependencies:
 
 ```sh
 composer install
 composer test
 ```
 
-The runner intentionally uses no PHPUnit dependency, so it can be used with
-this legacy package without changing its runtime dependency set.
+Composer executes the runners in this order:
 
-## Current regression coverage
+1. `tests/run.php` — token, model and provider tests (21 cases).
+2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
+3. `tests/http-run.php` — discovery-backed token exchange, refresh and HTTP failure tests (8 cases).
 
-- Access, refresh and ID token accessors.
-- JWT claim parsing and access-token expiration, including a missing `exp`.
-- ID-token expiration, issuer, audience and authorized-party (`azp`) checks,
-  including multi-audience cases.
-- Malformed compact tokens, missing payload segments and invalid JSON.
-- ID-token subject matching and mismatch.
-- KeycloakUser attribute filtering and authentication identifier.
-- User-provider construction of the configured model.
-- Rejection of an ID token whose signature has not been verified.
-- KeycloakService state save, matching/mismatching/empty validation and removal.
-- Absolute URL construction, existing query preservation/override and default HTTPS scheme.
+Each runner prints one PASS/FAIL line per case and exits non-zero if any case
+fails. Some cases intentionally describe expected secure behavior that the
+current upstream implementation does not yet satisfy. A failing regression
+case is a recorded defect, not a reason to weaken the assertion.
 
-Some tests are expected to fail against the current implementation. They
-capture defects to be fixed in separate commits; they are not evidence that
-the implementation already passes the security checks.
+## Test inventory
 
-## Not yet covered
+### 1. Token, model and provider — `tests/run.php`
 
-- HTTP discovery, authorization-code exchange, userinfo and refresh flows.
-- One-time state consumption and callback replay/CSRF behavior (the current service only validates state; the callback does not consume it after success).
-- Guard event dispatch and multiple-guard isolation.
-- Middleware authorization for guests, empty role lists and any/all semantics.
+| Test area | Cases | What is checked |
+|---|---:|---|
+| Token accessors | 1 | Access, refresh and ID token values are read from the token data. |
+| Access-token claims | 1 | Compact-token payload claims and nested role claims are parsed. |
+| Access-token expiry | 3 | Unexpired, expired and missing-`exp` tokens. |
+| ID-token claims | 4 | Matching issuer/audience, wrong issuer, expired token, empty payload. |
+| Malformed JWT input | 3 | Non-compact input, missing payload segment and invalid JSON; warning-free behavior is required. |
+| Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
+| User model | 2 | Email authentication identifier and filtering of non-fillable profile fields. |
+| User provider | 1 | Configured model is instantiated from credentials. |
+| JWT signature | 1 | An ID token with an unverified signature must be rejected. |
+| Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
+
+**Important limitation:** the signature test is a security regression assertion.
+It does not itself implement cryptographic verification. The production code
+must verify the signature against trusted Keycloak keys and enforce an
+algorithm policy before the test can pass.
+
+### 2. Service state and URL helpers — `tests/service-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Saves generated state | A generated state value is stored in the session and has the expected random-token length. |
+| Validates saved state | A callback value equal to the session challenge is accepted. |
+| Rejects empty callback state | An empty callback parameter is rejected. |
+| Rejects mismatched state | A value different from the session challenge is rejected. |
+| Rejects missing session state | A callback value is rejected when no challenge was stored. |
+| Forgets state | The state key is removed from the session. |
+| Builds absolute URL | Query parameters are appended to an absolute endpoint. |
+| Merges existing query | Existing query values survive, while explicitly supplied values override collisions. |
+| Handles scheme-less host | A host-like URL without a scheme is expected to receive HTTPS. |
+
+The last case currently exposes a defect: `parse_url()` treats a host-like
+string without a scheme as a path. The current implementation does not add
+HTTPS, so this assertion is expected to fail until the URL builder is fixed.
+
+These tests use a minimal session and Config facade stub. They do not validate
+Laravel's real session middleware or container integration.
+
+### 3. HTTP token flows — `tests/http-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Authorization-code exchange | OpenID discovery is requested first; the token endpoint receives the authorization code, client ID and authorization-code grant. |
+| Non-200 token response | A token endpoint response other than HTTP 200 returns an empty result. |
+| Guzzle exception during exchange | A transport exception from the token endpoint is caught and produces an empty result. |
+| Malformed token JSON | Invalid JSON must produce a safe empty result rather than `null` or a scalar. |
+| Empty refresh token | Refresh is skipped and no HTTP request is sent if no refresh token is supplied. |
+| Refresh exchange | The refresh-token grant and old refresh token are sent; the returned token data is surfaced. |
+| Rejected refresh invalidation | A response other than HTTP 204 returns `false`. |
+| Refresh invalidation exception | A Guzzle transport exception returns `false`. |
+
+The HTTP runner uses a queue-backed fake Guzzle client and small response/body
+objects. It checks request method, endpoint sequencing and selected form
+fields. It does not open sockets or contact a Keycloak server.
+
+The malformed-JSON case is expected to expose the current implementation's
+unchecked `json_decode()` result. Similar shape validation is still required
+for discovery documents and UserInfo responses.
+
+## Known gaps
+
+The following areas are not covered yet:
+
+- Cryptographic JWT signature verification, trusted JWKS retrieval, key
+  rotation and algorithm allow-list enforcement.
+- UserInfo HTTP flow, non-200 handling, malformed response shape and strict
+  non-empty `sub` validation against the ID token.
+- Discovery response validation, cache hit/miss behavior and discovery
+  transport failures.
+- Refresh-token failure effects on session state and token persistence.
+- Callback success/error paths, state consumption after callback, replay and
+  CSRF scenarios.
+- Guard authentication events with multiple active guards.
+- Middleware authorization for guests, empty role lists and any/all role
+  semantics.
 - Service-provider registration across supported Laravel versions.
 
-These areas need framework-level tests with Laravel's test application and
-mocked Guzzle responses. No live Keycloak instance should be required.
+These should be added in focused groups. Framework integration should use a
+Laravel test application and mocked HTTP responses when the supported Laravel
+version matrix is established; do not infer compatibility from the lightweight
+stubs in these runners.
 
 ## Execution status
 
-The test sources have been committed, but this branch has not yet been executed
-in a PHP runtime. GitHub API file/commit checks do not count as a test run.
-The service tests use narrow Laravel/Guzzle stubs; they do not prove compatibility
-with real framework containers, middleware pipelines or HTTP response implementations.
+The test source files and Composer script have been committed, but this branch
+has **not yet been executed in a PHP runtime**. The case counts above are
+source-level inventory counts, not passing test results. GitHub API file and
+commit checks do not count as execution.
