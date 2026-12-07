@@ -35,14 +35,17 @@ userinfo subject does not cause the profile to be rejected.
 the result of `json_decode()` without validating that it is an array. Malformed
 tokens can emit warnings or return null instead of a predictable empty result.
 
-### Medium: unauthenticated role checks pass a boolean to array_diff
+### Medium: role checks mishandle unauthenticated and empty-role cases
 
 `KeycloakWebGuard::roles()` returns `false` when no user is authenticated or
-when no token is available. `hasRole()` passes that result directly as the
-second argument to `array_diff()`, whose arguments must be arrays. Guest role
-checks can therefore raise a type error instead of returning a safe boolean
-denial. The guard regression runner covers both empty and named role requests
-for a guest.
+when no token is available. `hasRole()` passes that result directly to
+`array_diff()`, whose arguments must be arrays. On modern PHP this can raise a
+type error instead of returning a safe denial; older runtime behavior may
+coerce the invalid argument and interact unsafely with the surrounding
+`empty()` check. Separately, an empty requested role list always produces an
+empty difference for an authenticated user, so `hasRole([])` returns true.
+The guard runner covers guest checks, authenticated empty-role checks,
+all-required matching and combined resource/realm role extraction.
 
 ### Medium: guard event uses the default facade guard
 
@@ -59,8 +62,7 @@ the implementation.
 - Test refresh-token failure, malformed JSON, non-200 responses and network
   exceptions.
 - Callback regression assertions now cover state consumption on provider errors, successful and unsuccessful authentication, and missing code; run them and add Laravel-level replay/CSRF coverage.
-- Guard-level guest role checks now assert safe denial for empty and named role lists. Middleware regression cases cover all-role/any-role decisions and guest denial; authenticated role extraction, route-pipeline integration and non-default guard event payloads still need tests.
-- Test event payloads when a non-default guard is active.
+- Guard regression cases now cover guest denial expectations, authenticated empty-role rejection, all-required matching and combined role extraction. Middleware regression cases cover all-role/any-role decisions and guest denial; real Laravel route-pipeline integration and non-default guard event payloads still need tests.
 
 ## Scope
 
@@ -109,11 +111,11 @@ of returning a clean denial. The guard regression runner now covers both
 guest and authenticated empty-role calls. This is a static finding; the regression runner has not
 been executed in a PHP runtime.
 
-### Role middleware behavior still needs dedicated coverage
+### Role middleware behavior has isolated regression coverage
 
 `KeycloakCan` delegates the entire supplied role list to `Auth::hasRole()`,
 which implies all-required semantics. `KeycloakCanOne` loops over individual
-roles and implies any-required semantics. Neither middleware is currently
-exercised by the dependency-free test runners. Tests should verify empty
-arguments, multiple pipe-delimited roles, guest handling, and that the
-request continuation is called only after authorization succeeds.
+roles and implies any-required semantics. The middleware runner covers
+pipe-delimited role lists, all/any success and denial, and guest behavior with
+no role arguments. Full Laravel route-pipeline integration, guard selection,
+and exception rendering remain untested.
