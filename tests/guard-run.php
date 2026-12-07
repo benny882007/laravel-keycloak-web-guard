@@ -31,6 +31,7 @@ namespace Illuminate\Support\Facades {
     {
         public static $defaultDriver = 'web';
         public static $defaultUser = null;
+        public static $activeGuard = null;
 
         public static function getDefaultDriver()
         {
@@ -39,7 +40,7 @@ namespace Illuminate\Support\Facades {
 
         public static function user()
         {
-            return self::$defaultUser;
+            return self::$activeGuard ? self::$activeGuard->user() : self::$defaultUser;
         }
     }
 }
