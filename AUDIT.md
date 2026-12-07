@@ -226,3 +226,12 @@ The HTTP runner now clears its fake cache and in-memory session before each case
 ### High: successful token HTTP status is not sufficient validation
 
 Two additional HTTP regression cases require an authorization-code token response to be a JSON object containing a non-empty access token. The current `getAccessToken()` returns decoded JSON without checking its shape or required fields; a scalar such as `true` or an object containing only a refresh token can escape as if it were a token result. The same general validation concern should be reviewed for refresh responses. These tests are not runtime-verified.
+
+
+### High: UserInfo endpoint is not validated before use
+
+Two new HTTP regression cases require profile lookup to stop before the UserInfo request when `userinfo_endpoint` is missing or is not a string URL. `getUserProfile()` currently retrieves the value from Discovery and passes it directly to the HTTP client. This means malformed or incomplete Discovery metadata reaches the transport layer instead of failing closed at configuration validation. The tests intentionally assert that no UserInfo request is sent. They have not been executed in a PHP runtime.
+
+### Test harness syntax correction
+
+A source review found two doubled namespace separators in the HTTP runner's new cache reset and malformed-cache fixture. They have been corrected to ordinary PHP fully-qualified names. The runner now has 36 declared HTTP cases; syntax validation remains pending runtime execution.
