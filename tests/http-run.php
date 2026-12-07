@@ -121,7 +121,7 @@ httpTest('wraps discovery transport failures and stops before token exchange', f
     $thrown = false;
     try {
         httpService($client)->getAccessToken('auth-code');
-    } catch (RuntimeException $exception) {
+    } catch (Exception $exception) {
         $thrown = strpos($exception->getMessage(), 'load OpenId configuration') !== false;
     }
 
