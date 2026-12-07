@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains three dependency-free PHP regression runners. Together
-they currently define **43 test cases**. They exercise package classes using
+they currently define **46 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (13 cases).
+3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -72,12 +72,15 @@ Laravel's real session middleware or container integration.
 
 | Test | What it verifies |
 |---|---|
+| Discovery transport failure | A discovery request exception is wrapped with context and prevents the token exchange request. |
 | Authorization-code exchange | OpenID discovery is requested first; the token endpoint receives the authorization code, client ID and authorization-code grant. |
 | Non-200 token response | A token endpoint response other than HTTP 200 returns an empty result. |
 | Guzzle exception during exchange | A transport exception from the token endpoint is caught and produces an empty result. |
 | Malformed token JSON | Invalid JSON must produce a safe empty result rather than `null` or a scalar. |
 | Empty refresh token | Refresh is skipped and no HTTP request is sent if no refresh token is supplied. |
 | Refresh exchange | The refresh-token grant and old refresh token are sent; the returned token data is surfaced. |
+| Expired-token refresh lifecycle | An expired access token is refreshed, replacement credentials are saved to session, and the new access token is used for UserInfo. |
+| Failed refresh cleanup | A rejected refresh response clears the previously stored session token and stops before UserInfo. |
 | Rejected refresh invalidation | A response other than HTTP 204 returns `false`. |
 | Refresh invalidation exception | A Guzzle transport exception returns `false`. |
 | Matching UserInfo subject | The profile is returned when UserInfo `sub` matches the ID-token `sub`; the bearer access token is sent. |
@@ -103,9 +106,8 @@ The following areas are not covered yet:
 - Cryptographic JWT signature verification, trusted JWKS retrieval, key
   rotation and algorithm allow-list enforcement.
 - UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
-- Discovery response validation, cache hit/miss behavior and discovery
-  transport failures.
-- Refresh-token failure effects on session state and token persistence.
+- Discovery response validation and cache hit/miss behavior.
+- Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
 - Callback success/error paths, state consumption after callback, replay and
   CSRF scenarios.
 - Guard authentication events with multiple active guards.
