@@ -190,3 +190,16 @@ The Guard runner now resets the profile fixture, default Auth facade driver/user
 ### Medium: malformed role claim shapes can raise runtime errors
 
 The Guard runner now checks that a token with no role claims yields an empty role list and that a scalar role value is denied safely. The current roles() implementation passes decoded claim values directly to array_merge(); a scalar roles value can therefore raise a TypeError rather than produce a clean authorization denial. These are isolated regression assertions and have not yet been executed in a PHP runtime.
+
+
+### Medium: malformed nested role claims are not normalized
+
+Additional Guard cases now exercise scalar `resource_access`, scalar `realm_access`, and non-string values inside role arrays. The implementation currently indexes nested claim values and passes role arrays directly to `array_merge()`/`array_diff()` without validating their container and element types. These inputs can throw, emit warnings or produce unsafe comparisons. The assertions require safe denial and have not yet been executed in a PHP runtime.
+
+### High: KeycloakUser authentication identifier is not initialized
+
+Static inspection of `KeycloakUser` shows that profile email is stored in `$attributes['email']`, but `getKey()` and `getAuthIdentifier()` return the separate `$email` property, which the constructor never assigns. The existing model test expects the profile email to be returned and should expose this defect when executed. The same constructor assigns `$id = $this->getKey()`, so the cached ID is also null. Production code remains untouched on this branch.
+
+### Guard repeated-check behavior
+
+A new regression case verifies that a second `check()` after successful lazy authentication reuses the already assigned user and does not call the provider again. This protects the intended per-request lazy-authentication behavior against accidental repeated provider work.
