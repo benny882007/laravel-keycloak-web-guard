@@ -353,13 +353,19 @@ The inspected Laravel 5.8 and 11 sources both expose `AuthManager::extend()` / `
 
 The `test/unit-baseline` branch now includes `.github/workflows/php-tests.yml`.
 It runs the existing `composer test` script (including PHP syntax checks) on
-PHP 7.4, 8.2 and 8.4. The workflow is triggered by pushes to this branch,
-Pull Requests targeting `master`, and manual `workflow_dispatch` requests.
-Each matrix job uploads its console log as a 14-day artifact, including when
-the test command fails. The workflow has read-only repository permissions and
-does not install Laravel, PHPUnit or contact Keycloak.
+PHP 7.4, 8.2 and 8.4 using Ubuntu 22.04. The workflow is triggered by pushes
+to `test/unit-baseline` or `master`, Pull Requests targeting `master`, and
+manual `workflow_dispatch` requests. Manual dispatch becomes available from
+the Actions UI after the workflow is present on the repository's default
+branch. Each matrix job uploads its console log as a 14-day artifact,
+including when the test command fails. The workflow has read-only repository
+permissions and does not install Laravel, PHPUnit or contact Keycloak.
 
-The workflow definition was committed and read back from GitHub. At the time
-of this update, no Actions run had yet been returned for that commit, so CI
-execution and test results remain **unverified**. Do not interpret the
-workflow's presence as evidence that any test has passed.
+The workflow definition was committed and read back from GitHub. The GitHub
+integration currently reports no Actions runs and no status checks for the
+workflow commits. Therefore CI execution and test results remain
+**unverified**. Do not interpret the workflow's presence as evidence that
+any test has passed. The available GitHub integration can inspect and rerun
+existing jobs but does not expose a workflow-dispatch operation; an initial
+run must be triggered by a normal push or from GitHub's Actions UI once the
+workflow is on the default branch.
