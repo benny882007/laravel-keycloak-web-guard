@@ -174,6 +174,37 @@ namespace {
         guardAssertSame(['administrator', 'reader'], $guard->roles());
     });
 
+    guardTest('Authenticated event carries the user authenticated by this guard', function (): void {
+        $guardUser = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {};
+        $otherGuardUser = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {};
+        $providerWithUser = new class($guardUser) implements \\Illuminate\\Contracts\\Auth\\UserProvider {
+            private $user;
+
+            public function __construct($user)
+            {
+                $this->user = $user;
+            }
+
+            public function retrieveByCredentials($credentials)
+            {
+                return $this->user;
+            }
+        };
+
+        \\Illuminate\\Support\\Facades\\Auth::$defaultDriver = 'web';
+        \\Illuminate\\Support\\Facades\\Auth::$defaultUser = $otherGuardUser;
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = ['access_token' => 'access'];
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = ['sub' => 'guard-user'];
+
+        $guard = newGuard($providerWithUser);
+        guardAssertSame(true, $guard->authenticate());
+
+        global $dispatchedEvents;
+        guardAssertSame(1, count($dispatchedEvents));
+        guardAssertSame('web', $dispatchedEvents[0]->guard);
+        guardAssertSame($guardUser, $dispatchedEvents[0]->user);
+    });
+
     echo "\nGuard result: {$passed} passed, {$failed} failed\n";
     exit($failed === 0 ? 0 : 1);
 }
