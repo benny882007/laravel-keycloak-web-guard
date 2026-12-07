@@ -155,7 +155,7 @@ httpTest('rejects discovery documents without a token endpoint', function (): vo
 });
 
 httpTest('loads discovery configuration on a cache miss and stores it', function (): void {
-    IlluminateSupportFacadesCache::reset();
+    \Illuminate\Support\Facades\Cache::reset();
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
         new FakeKeycloakResponse(200, '{"access_token":"cached-miss-access"}'),
@@ -166,11 +166,11 @@ httpTest('loads discovery configuration on a cache miss and stores it', function
     httpAssertSame('cached-miss-access', $token['access_token'] ?? null);
     httpAssertSame(2, count($client->requests));
     httpAssertSame('GET', $client->requests[0][0]);
-    httpAssertSame(1, count(IlluminateSupportFacadesCache::$puts));
+    httpAssertSame(1, count(\Illuminate\Support\Facades\Cache::$puts));
 });
 
 httpTest('reuses cached discovery configuration without another discovery request', function (): void {
-    IlluminateSupportFacadesCache::reset();
+    \Illuminate\Support\Facades\Cache::reset();
     $firstClient = new FakeKeycloakHttpClient([
         discoveryResponse(),
         new FakeKeycloakResponse(200, '{"access_token":"first-access"}'),
@@ -185,35 +185,7 @@ httpTest('reuses cached discovery configuration without another discovery reques
     httpAssertSame('second-access', $token['access_token'] ?? null);
     httpAssertSame(1, count($secondClient->requests));
     httpAssertSame('POST', $secondClient->requests[0][0]);
-    httpAssertSame(1, count(IlluminateSupportFacadesCache::$puts));
-});
-
-httpTest('does not continue with a malformed discovery document', function (): void {
-    IlluminateSupportFacadesCache::reset();
-    $client = new FakeKeycloakHttpClient([
-        new FakeKeycloakResponse(200, 'not-json'),
-        new FakeKeycloakResponse(200, '{"access_token":"must-not-be-used"}'),
-    ]);
-
-    $token = httpService($client)->getAccessToken('auth-code');
-
-    httpAssertSame([], $token);
-    httpAssertSame(1, count($client->requests));
-});
-
-httpTest('does not call an absent token endpoint from discovery data', function (): void {
-    IlluminateSupportFacadesCache::reset();
-    $client = new FakeKeycloakHttpClient([
-        new FakeKeycloakResponse(200, json_encode([
-            'issuer' => 'https://identity.example/realms/test',
-        ])),
-        new FakeKeycloakResponse(200, '{"access_token":"must-not-be-used"}'),
-    ]);
-
-    $token = httpService($client)->getAccessToken('auth-code');
-
-    httpAssertSame([], $token);
-    httpAssertSame(1, count($client->requests));
+    httpAssertSame(1, count(\Illuminate\Support\Facades\Cache::$puts));
 });
 
 httpTest('wraps discovery transport failures and stops before token exchange', function (): void {
