@@ -105,7 +105,9 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
+
+The first complete-run attempt executed only `tests/run.php` on PHP 7.4, 8.2 and 8.4 because Composer stopped at that runner's non-zero exit status. Each version reported 15 passed and 9 failed. The remaining six runners have not yet been executed in Actions. The workflow was subsequently changed to execute each runner independently and retain the complete log; that revision is awaiting its first run. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
 
 ### Contract compatibility follow-up
 
