@@ -20,7 +20,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
-5. `tests/guard-run.php` — guest role checks (2 cases).
+5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
