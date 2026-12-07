@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **110 test cases**. They exercise package classes using
+they currently define **112 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,7 +23,7 @@ Composer executes the runners in this order:
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
-7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing and Gate/Auth extension registration (7 cases).
+7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing and Gate/Auth extension registration and callback behavior (9 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -235,7 +235,7 @@ commit checks do not count as execution.
 
 ## Syntax validation
 
-The Composer lint script runs `php -l` against both shared stubs and all six runners before the test suite. This catches parse errors early but does not execute test behavior or prove framework compatibility.
+The Composer lint script runs `php -l` against both shared stubs and all seven runners before the test suite. This catches parse errors early but does not execute test behavior or prove framework compatibility.
 
 
 ### HTTP fixture isolation
@@ -265,9 +265,11 @@ The current dependency-free runners do not boot Laravel and cannot prove service
 | Middleware aliases | Both role middleware aliases are registered. |
 | Route registration | Configured routes receive their expected names and the disabled route is omitted. |
 | Auth provider and Gate | The `keycloak-users` provider and `keycloak-web` Gate ability are registered. |
+| Auth provider callback | The registered callback creates the package user provider, which instantiates the configured model from profile credentials. |
+| Gate callback | The registered ability forwards role/resource arguments and maps a false role decision to `null`. |
 | Config publishing | The package config is published and merged under `keycloak-web`. |
 
-These tests load the real package service-provider class but use minimal test doubles for Laravel's container, facades and router. They verify the provider's registration calls and route configuration in isolation. They do **not** boot Laravel, exercise Composer package auto-discovery, instantiate a real AuthManager guard, or prove framework-version compatibility.
+These tests load the real package service-provider and user-provider classes but use minimal test doubles for Laravel's container, facades and router. They verify registration calls, the user-provider factory, model construction and Gate callback behavior in isolation. They do **not** boot Laravel, exercise Composer package auto-discovery, instantiate a real AuthManager guard, or prove framework-version compatibility.
 
 
 ## Test architecture: Laravel is not a requirement for the whole suite
