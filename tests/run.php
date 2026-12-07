@@ -302,7 +302,7 @@ test('accepts multiple ID token audiences only with matching azp', function (): 
         'iss' => 'https://id.example/realms/demo',
         'aud' => 'web-client',
     ]);
-    assertSameValue(true, true);
+    // No exception means the audience and authorized party are accepted.
 });
 
 test('rejects multiple ID token audiences without azp', function (): void {
