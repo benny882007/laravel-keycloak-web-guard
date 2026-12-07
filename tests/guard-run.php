@@ -326,6 +326,61 @@ namespace {
         guardAssertSame(false, $guard->hasRole(['administrator']));
     });
 
+
+    guardTest('rejects a scalar resource_access container safely', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => 'invalid',
+            'realm_access' => [],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('rejects a scalar realm_access container safely', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => [],
+            'realm_access' => 'invalid',
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('rejects non-string entries in role claims', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => ['web-client' => ['roles' => ['administrator', ['nested']]]],
+            'realm_access' => [],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('reuses a successfully authenticated user on repeated check calls', function (): void {
+        $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
+        $providerWithCounter = new class($user) implements \Illuminate\Contracts\Auth\UserProvider {
+            public $calls = 0;
+            private $user;
+            public function __construct($user) { $this->user = $user; }
+            public function retrieveByCredentials($credentials) {
+                $this->calls++;
+                return $this->user;
+            }
+        };
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'known-user'];
+        $guard = newGuard($providerWithCounter);
+
+        guardAssertSame(true, $guard->check());
+        guardAssertSame(true, $guard->check());
+        guardAssertSame(1, $providerWithCounter->calls);
+    });
+
     echo "\nGuard result: {$passed} passed, {$failed} failed\n";
     exit($failed === 0 ? 0 : 1);
 }
