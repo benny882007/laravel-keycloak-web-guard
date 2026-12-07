@@ -156,5 +156,37 @@ test('rejects malformed compact token without emitting PHP warnings', function (
     }
 });
 
+
+test('rejects compact tokens with missing payload segment without warnings', function (): void {
+    set_error_handler(function ($severity, $message, $file, $line): bool {
+        throw new ErrorException($message, 0, $severity, $file, $line);
+    });
+
+    try {
+        $token = new KeycloakAccessToken(['access_token' => 'header.signature']);
+        assertSameValue([], $token->parseAccessToken());
+    } finally {
+        restore_error_handler();
+    }
+});
+
+test('rejects non-JSON JWT payloads as an empty claims array', function (): void {
+    $payload = rtrim(strtr(base64_encode('not-json'), '+/', '-_'), '=');
+    $token = new KeycloakAccessToken(['access_token' => 'header.' . $payload . '.signature']);
+
+    assertSameValue([], $token->parseAccessToken());
+});
+
+test('rejects ID tokens with an empty payload', function (): void {
+    $token = new KeycloakAccessToken(['id_token' => '']);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
