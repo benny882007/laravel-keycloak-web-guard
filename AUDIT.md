@@ -58,3 +58,20 @@ the implementation.
 No production implementation fixes are included in this branch. Tests and
 fixes should remain separate so each defect is demonstrated before it is
 changed. The upstream `master` branch is not modified.
+
+### Medium: successful callback does not consume state
+
+`AuthController::callback()` validates the state value but does not call
+`forgetState()` after a successful validation or token exchange. The same
+session state therefore remains valid for subsequent callback requests until
+another flow replaces it or the session ends. Authorization codes are normally
+single-use at the identity provider, but the application should still consume
+its state challenge after validation and test all success/error paths.
+
+### Medium: HTTP JSON responses are not shape-checked
+
+Token and userinfo methods decode response bodies directly with
+`json_decode(..., true)`. Invalid JSON or a valid JSON scalar can escape the
+methods as `null` or a scalar despite their array-oriented contracts. The
+userinfo path should require an object/associative array and a non-empty
+string `sub` before using it as a profile.
