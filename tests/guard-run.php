@@ -303,6 +303,29 @@ namespace {
         guardAssertSame(false, $guard->hasUser());
     });
 
+
+    guardTest('returns an empty role list when token role claims are absent', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'sub' => 'user-without-roles',
+        ]);
+
+        guardAssertSame([], $guard->roles());
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('fails closed when role claims have an invalid scalar shape', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => ['web-client' => ['roles' => 'administrator']],
+            'realm_access' => ['roles' => ['reader']],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
     echo "\nGuard result: {$passed} passed, {$failed} failed\n";
     exit($failed === 0 ? 0 : 1);
 }
