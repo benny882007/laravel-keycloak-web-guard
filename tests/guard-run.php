@@ -78,6 +78,7 @@ namespace {
     require __DIR__ . '/IlluminateAuthStub.php';
     require __DIR__ . '/IlluminateServiceStubs.php';
     require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
+    require __DIR__ . '/../src/Exceptions/KeycloakCallbackException.php';
     require __DIR__ . '/../src/Auth/Guard/KeycloakWebGuard.php';
 
     $dispatchedEvents = [];
@@ -126,6 +127,7 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken = null;
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
         \Illuminate\Support\Facades\Auth::$defaultUser = null;
+        \Illuminate\Support\Facades\Config::$debug = false;
         $dispatchedEvents = [];
 
         try {
@@ -287,6 +289,23 @@ namespace {
         ]);
 
         guardAssertSame(['report-reader'], $guard->roles('reports-client'));
+    });
+
+    guardTest('debug mode throws a callback exception after clearing invalid credentials', function () use ($provider): void {
+        \Illuminate\Support\Facades\Config::$debug = true;
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
+        $guard = newGuard($provider);
+
+        try {
+            $guard->authenticate();
+        } catch (\Vizir\KeycloakWebGuard\Exceptions\KeycloakCallbackException $exception) {
+            guardAssertSame('User cannot be authenticated.', $exception->getMessage());
+            guardAssertSame(null, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken);
+            return;
+        }
+
+        throw new \RuntimeException('Expected KeycloakCallbackException in debug mode.');
     });
 
     guardTest('failed profile lookup clears stored credentials and denies authentication', function () use ($provider): void {
