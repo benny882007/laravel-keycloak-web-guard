@@ -69,7 +69,34 @@ namespace Illuminate\Session\Middleware {
 namespace {
     use Vizir\KeycloakWebGuard\KeycloakWebGuardServiceProvider;
 
+    require __DIR__ . '/IlluminateAuthStub.php';
+    require __DIR__ . '/../src/Auth/KeycloakWebUserProvider.php';
     require __DIR__ . '/../src/KeycloakWebGuardServiceProvider.php';
+
+    class TestProviderModel
+    {
+        public $attributes;
+
+        public function __construct($attributes)
+        {
+            $this->attributes = $attributes;
+        }
+    }
+
+    class TestGateUser
+    {
+        private $result;
+
+        public function __construct($result)
+        {
+            $this->result = $result;
+        }
+
+        public function hasRole($roles, $resource)
+        {
+            return $this->result;
+        }
+    }
 
     class TestProviderState
     {
@@ -304,6 +331,30 @@ namespace {
 
         providerAssertSame(true, isset(\Illuminate\Support\Facades\Auth::$providers['keycloak-users']));
         providerAssertSame(true, isset(\Illuminate\Support\Facades\Gate::$abilities['keycloak-web']));
+    });
+
+    providerTest('user-provider callback creates the configured provider and model', function () {
+        list($provider, $app) = providerFixture();
+        $provider->boot();
+
+        $factory = \\Illuminate\\Support\\Facades\\Auth::$providers['keycloak-users'];
+        $userProvider = $factory($app, ['model' => TestProviderModel::class]);
+
+        providerAssertSame(true, $userProvider instanceof \\Vizir\\KeycloakWebGuard\\Auth\\KeycloakWebUserProvider);
+
+        $user = $userProvider->retrieveByCredentials(['sub' => 'subject-123']);
+        providerAssertSame(true, $user instanceof TestProviderModel);
+        providerAssertSame(['sub' => 'subject-123'], $user->attributes);
+    });
+
+    providerTest('Gate callback preserves allow and deny decisions', function () {
+        list($provider, $app) = providerFixture();
+        $provider->boot();
+
+        $gate = \\Illuminate\\Support\\Facades\\Gate::$abilities['keycloak-web'];
+
+        providerAssertSame(true, $gate(new TestGateUser(true), ['editor'], 'client-a'));
+        providerAssertSame(null, $gate(new TestGateUser(false), ['editor'], 'client-a'));
     });
 
     providerTest('publishes and merges the package configuration', function () {
