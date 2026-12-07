@@ -1,0 +1,89 @@
+# Test and quality roadmap
+
+## Scope and rules
+
+This roadmap applies to the regression-only branch test/unit-baseline. Production source under src/ remains unchanged. Do not modify upstream master, create a PR or merge without explicit approval. Do not weaken security assertions to make the current implementation green. Do not claim tests passed unless executed in a PHP runtime. Keep tests deterministic, isolated and free of real network calls or Keycloak credentials.
+
+## Phase 0 — Baseline and inventory (in progress)
+
+- [x] Add dependency-free runners for token/model/provider, service helpers, HTTP, callback, Guard and role middleware.
+- [x] Add composer test as the single suite entry point.
+- [x] Document inventory and static findings in TESTING.md and AUDIT.md.
+- [ ] Execute the full suite in a supported PHP runtime and record exact version/output.
+- [ ] Establish the package's supported PHP/Laravel version matrix.
+
+Exit: inventory reconciled with executable counts; runtime status distinguished from static inspection.
+
+## Phase 1 — Harness reliability and maintainability (in progress)
+
+- [x] Reset Guard token, profile, Auth facade and event fixtures before every Guard case.
+- [x] Add provider-miss and stale-identity regression cases.
+- [ ] Review all runners for fixture leakage, global function collisions, brittle assertions and duplicated helpers.
+- [ ] Standardize output and exit behavior without adding a test-framework dependency.
+- [ ] Add PHP syntax/lint checks for all test files.
+- [ ] Verify root-directory and Composer invocation.
+
+Exit: isolated, deterministic tests and one reliable suite command.
+
+## Phase 2 — Authentication and authorization security (critical)
+
+- [ ] Complete Guard transitions: provider null, token loss, profile failure, repeated checks and re-authentication.
+- [ ] Cover guest/empty/malformed/missing/mixed resource and realm roles.
+- [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
+- [ ] Verify model/provider/Guard identifier consistency.
+- [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
+- [ ] Ensure role claims are trusted only after signature verification.
+
+Exit: fail-closed authz/authn and cryptographic token trust demonstrated.
+
+## Phase 3 — OAuth callback and session lifecycle (high)
+
+- [ ] Cover state creation, matching, mismatch, missing state and one-time consumption on every terminal callback path.
+- [ ] Add replay and CSRF/session-fixation scenarios.
+- [ ] Verify redirects and errors for provider errors, missing code, exchange failure and invalid ID token.
+- [ ] Verify cleanup on logout, refresh rejection and callback failure.
+
+Exit: callback/session transitions are one-time and fail closed.
+
+## Phase 4 — HTTP, Discovery and refresh (high)
+
+- [ ] Validate discovery response shape, status and required endpoint URLs.
+- [ ] Cover cache hit/miss, expiry and invalidation.
+- [ ] Validate token, refresh and UserInfo JSON shapes and field types.
+- [ ] Cover status codes, transport exceptions, timeouts and malformed bodies.
+- [ ] Verify refresh persistence/cleanup and UserInfo subject/profile validation.
+
+Exit: malformed remote responses never become trusted credentials or profiles.
+
+## Phase 5 — Service helpers and middleware (medium)
+
+- [ ] Cover absolute, relative, scheme-less and query-bearing URL joins.
+- [ ] Cover state/session helper edge cases.
+- [ ] Test all-role/any-role middleware through a Laravel route pipeline.
+- [ ] Verify guard selection, exception rendering and guest behavior.
+
+Exit: helper semantics and middleware behavior verified beyond isolated doubles.
+
+## Phase 6 — Framework compatibility and integration (high before release)
+
+- [ ] Establish supported PHP/Laravel versions from metadata, source APIs and history.
+- [ ] Add a minimal Laravel integration matrix for supported major versions.
+- [ ] Verify provider registration, guard extension, facade binding, config publishing and events.
+- [ ] Cover Guzzle 6/7 behavior where both are supported.
+- [ ] Add CI only after local execution is reproducible and requirements explicit.
+
+Exit: advertised compatibility backed by repeatable integration results.
+
+## Phase 7 — Defect triage and implementation handoff (separate approval)
+
+- [ ] Group confirmed defects by security impact and compatibility risk.
+- [ ] Link each production fix to a failing regression case and passing verification.
+- [ ] Implement production fixes on a separate branch, never on this test-only branch.
+- [ ] Re-run the suite and integration matrix after each logical fix.
+- [ ] Review final diff for unrelated behavior and public API changes.
+
+Exit: each production change has regression evidence and documented compatibility impact.
+
+## Current execution status
+
+The inventory currently contains 85 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
