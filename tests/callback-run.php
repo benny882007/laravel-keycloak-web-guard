@@ -116,6 +116,8 @@ namespace {
     function resetCallbackFakes()
     {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$validState = true;
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateAvailable = true;
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateValidationCalls = 0;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$stateForgotten = false;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$token = ['access_token' => 'callback-access'];
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$requestedCode = null;
