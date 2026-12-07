@@ -198,6 +198,21 @@ test('rejects non-JSON JWT payloads as an empty claims array', function (): void
     assertSameValue([], $token->parseAccessToken());
 });
 
+test('rejects scalar JSON JWT payloads as invalid claims', function (): void {
+    $payload = rtrim(strtr(base64_encode('true'), '+/', '-_'), '=');
+    $token = new KeycloakAccessToken(['id_token' => 'header.' . $payload . '.signature']);
+
+    assertSameValue([], $token->parseIdToken());
+});
+
+test('rejects compact tokens with extra segments', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => jwt(['sub' => 'user-1']) . '.unexpected',
+    ]);
+
+    assertSameValue([], $token->parseAccessToken());
+});
+
 test('rejects ID tokens with an empty payload', function (): void {
     $token = new KeycloakAccessToken(['id_token' => '']);
 
