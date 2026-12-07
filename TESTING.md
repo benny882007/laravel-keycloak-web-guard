@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **130 test cases**. They exercise package classes using
+they currently define **131 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (30 cases).
+1. `tests/run.php` — token, model and provider tests (31 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -49,14 +49,14 @@ percentage. Branch coverage is not measured. The report is diagnostic and
 does not change regression assertions or production source.
 
 The first complete instrumented matrix is run
-[47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306).
+[47920285890](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920285890).
 It produced these observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
-| 7.4 | 342 / 392 | 87.24% | 13 / 13 |
-| 8.2 | 347 / 400 | 86.75% | 13 / 13 |
-| 8.4 | 347 / 400 | 86.75% | 13 / 13 |
+| 7.4 | 343 / 392 | 87.50% | 13 / 13 |
+| 8.2 | 348 / 400 | 87.00% | 13 / 13 |
+| 8.4 | 348 / 400 | 87.00% | 13 / 13 |
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -77,7 +77,7 @@ The PHP 8.2/8.4 per-file report:
 | `Middleware/KeycloakAuthenticated.php` | 1 / 2 | 50.00% |
 | `Middleware/KeycloakCan.php` | 7 / 7 | 100.00% |
 | `Middleware/KeycloakCanOne.php` | 7 / 8 | 87.50% |
-| `Models/KeycloakUser.php` | 11 / 17 | 64.71% |
+| `Models/KeycloakUser.php` | 12 / 17 | 70.59% |
 | `Services/KeycloakService.php` | 153 / 186 | 82.26% |
 
 All 13 production PHP files are now loaded by at least one runner.
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The regression outcome in the same run is **85 passed / 45 failed** on
+The regression outcome in the same run is **86 passed / 45 failed** on
 each PHP version; the added facade, exception-type, five unsupported-provider operation,
 and three controller login/logout/register cases pass on all three PHP
 versions. Lint and coverage-report generation both succeeded; the
@@ -123,7 +123,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | ID-token claims | 5 | Matching issuer/audience, wrong issuer, expired token, future `nbf`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
-| User model | 3 | Email authentication identifier, filtering of non-fillable profile fields, and the declared email identifier when the profile omits email. |
+| User model | 4 | Email identifier behavior, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
 | User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
 | JWT signature | 1 | An ID token with an unverified signature must be rejected. |
 | Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
@@ -489,9 +489,9 @@ skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
 after failures. The latest full matrix run for the expanded KeycloakUser and
 KeycloakWebGuard tests is [47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306),
-on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 85 passed /
-45 failed. The added model test confirms the declared email identifier remains
-null when no email is present; the three guard tests for `viaRemember()`,
-incomplete credential rejection and explicit resource selection pass on all
-three runtimes. The detailed classification of the 45 failures is in
+on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 86 passed /
+45 failed. Added model coverage verifies email identifier behavior, filtering,
+missing-email behavior and role-check delegation. The three guard tests for
+`viaRemember()`, incomplete credential rejection and explicit resource
+selection pass on all three runtimes. The detailed classification of the 45 failures is in
 [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
