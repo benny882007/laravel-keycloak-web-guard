@@ -245,3 +245,10 @@ Before each HTTP case, the runner resets the shared Cache fake and the in-memory
 ### Discovery cache lifetime limitation
 
 The production service currently calls `Cache::put($cacheKey, $configuration)` without an explicit lifetime. The test cache double records writes but does not model expiration. Therefore the suite can verify cache miss/hit and malformed-entry recovery, but cannot claim TTL/expiry coverage. A cache lifetime policy and a clock-aware cache fake should be designed against the package's supported Laravel versions before adding expiry assertions.
+
+
+## Framework compatibility inventory
+
+The README advertises testing with Laravel 5.8 and Laravel 7, 8, 9, 10 and 11. The package metadata currently requires Guzzle `^6.5|^7.0`, but declares neither a PHP platform requirement nor Illuminate/Laravel version constraints. This means Composer does not enforce the advertised framework matrix or a minimum PHP version. The source uses nullable parameter types (at least PHP 7.1 syntax), while the test runners use PHP 7+ features such as `Throwable` and scalar/return type declarations. These observations are a source inventory, not a verified compatibility claim.
+
+The current dependency-free runners do not boot Laravel and cannot prove service-provider auto-discovery, Auth provider/driver registration, facade resolution, middleware aliases, route registration, session middleware ordering, or Guzzle 6/7 integration. Those require a real Laravel application for each supported major version, with Composer resolving the actual framework and PHP constraints.
