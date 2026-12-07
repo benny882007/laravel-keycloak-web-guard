@@ -148,3 +148,16 @@ document is an array containing required endpoint URLs. A later
 Regression cases now cover malformed JSON, non-200 discovery responses and a
 missing token endpoint. Discovery cache hit/miss behavior and validation of
 the remaining required OpenID fields still need coverage.
+
+
+### Medium: authenticated event can report another guard's user
+
+The new guard regression case configures the default Auth facade with a user
+that differs from the user returned by this guard's provider. It expects the
+Authenticated event to carry the provider-resolved user held by this guard.
+The current implementation dispatches `Auth()->user()`, which reads the
+facade's default guard and therefore reports the other user in this scenario.
+The test is an expected-failure regression assertion and has not been run in a
+PHP runtime. The event's guard-name argument is still derived from
+`Auth::getDefaultDriver()`; validating the registered name of a non-default
+Keycloak guard requires a Laravel AuthManager integration test.
