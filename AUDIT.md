@@ -172,3 +172,16 @@ result. These tests exercise the guard class with doubles; they do not prove
 Laravel session persistence, provider integration or multi-guard manager
 registration. The failed-profile case expects stored credentials to be
 forgotten and no user to remain assigned.
+
+
+### High: provider miss can be treated as successful authentication
+
+A new Guard regression case supplies a profile while the user provider returns null. The expected contract is fail-closed: authentication must return false, leave no local user and dispatch no Authenticated event. This assertion has not yet been executed in a PHP runtime.
+
+### High: stale local identity can survive credential loss
+
+Two new Guard regression cases first authenticate a user, then simulate missing stored credentials or a failed profile lookup. Both expect the local user to be cleared; the profile-failure path also expects stored credentials to be forgotten. Retaining a previously authenticated user after its credentials are invalid risks stale authorization state. These assertions have not yet been executed in a PHP runtime.
+
+### Test harness isolation improvement
+
+The Guard runner now resets the profile fixture, default Auth facade driver/user and event log before each case, in addition to the stored token. This prevents cross-case fixture leakage. The runner still uses doubles and does not replace Laravel integration tests.
