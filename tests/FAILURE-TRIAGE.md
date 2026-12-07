@@ -69,7 +69,7 @@ state on every callback path.
 | Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
 | A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
 | Invalid scalar role shape causes `array_merge()` type error | Confirmed malformed-claims robustness gap. |
-| Non-string role entries can satisfy a role check | Fail-closed role validation gap; keep strict. |
+| Numeric role entries are coerced to strings by role comparison and can satisfy a string role check (for example, integer `123` matching requested role `'123'`) | Confirmed type-coercion authorization gap; the isolated regression assertion remains strict. |
 
 The empty-role requirement for an authenticated user is a separate vacuous
 truth case and is currently passing. It is not counted as a failure.
