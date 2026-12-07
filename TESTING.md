@@ -250,9 +250,24 @@ The production service currently calls `Cache::put($cacheKey, $configuration)` w
 
 ## Framework compatibility inventory
 
-The README advertises testing with Laravel 5.8 and Laravel 7, 8, 9, 10 and 11. The package metadata currently requires Guzzle `^6.5|^7.0`, but declares neither a PHP platform requirement nor Illuminate/Laravel version constraints. This means Composer does not enforce the advertised framework matrix or a minimum PHP version. The source uses nullable parameter types (at least PHP 7.1 syntax), while the test runners use PHP 7+ features such as `Throwable` and scalar/return type declarations. These observations are a source inventory, not a verified compatibility claim.
+The README advertises Laravel 5.8 and Laravel 7, 8, 9, 10 and 11. The package requires Guzzle `^6.5|^7.0`, but declares neither a PHP platform requirement nor Illuminate/Laravel version constraints. Composer therefore does not enforce the advertised framework matrix.
 
-The current dependency-free runners do not boot Laravel and cannot prove service-provider auto-discovery, Auth provider/driver registration, facade resolution, middleware aliases, route registration, session middleware ordering, or Guzzle 6/7 integration. Those require a real Laravel application for each supported major version, with Composer resolving the actual framework and PHP constraints.
+The framework release requirements give this source-level PHP floor by Laravel major:
+
+| Laravel | Framework minimum PHP | Evidence / qualification |
+|---|---:|---|
+| 5.8 | 7.1.3 | Laravel 5.8 release requirements |
+| 7 | 7.2.5 | Laravel 7 upgrade guide |
+| 8 | 7.3.0 | Laravel 8 upgrade guide |
+| 9 | 8.0.2 | Laravel 9 release requirements |
+| 10 | 8.1.0 | Laravel 10 upgrade guide |
+| 11 | 8.2.0 | Laravel 11 release requirements |
+
+These are framework minimums, not proof that this package works on every listed combination. The package source itself uses nullable parameter syntax (PHP 7.1+). Its `KeycloakWebUserProvider` also declares `rehashPasswordIfRequired()`, which Laravel added to the `UserProvider` contract in Laravel 11; declaring an additional public method does not break the older interface, while the implementation's signature matches the Laravel 11 contract. The Guzzle constraint permits either major, but the actual selected version depends on Composer's PHP/platform resolution. The package's use of both Guzzle majors still needs runtime verification.
+
+The dependency-free runners use PHP features such as `Throwable` and scalar/return type declarations, so the test harness itself must also be checked against the oldest PHP runtime intended for the package. Do not equate the source syntax floor with a supported runtime matrix.
+
+The current runners do not boot Laravel and cannot prove service-provider auto-discovery, Auth provider/driver registration, facade resolution, middleware aliases, route registration, session middleware ordering, or Guzzle integration. Those require real Laravel applications for selected version/PHP combinations.
 
 
 ### 7. Service provider wiring — `tests/provider-run.php`
