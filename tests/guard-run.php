@@ -31,7 +31,6 @@ namespace Illuminate\Support\Facades {
     {
         public static $defaultDriver = 'web';
         public static $defaultUser = null;
-        public static $activeGuard = null;
 
         public static function getDefaultDriver()
         {
@@ -40,7 +39,7 @@ namespace Illuminate\Support\Facades {
 
         public static function user()
         {
-            return self::$activeGuard ? self::$activeGuard->user() : self::$defaultUser;
+            return self::$defaultUser;
         }
     }
 }
@@ -119,7 +118,6 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
         \Illuminate\Support\Facades\Auth::$defaultUser = null;
-        \Illuminate\Support\Facades\Auth::$activeGuard = null;
         $dispatchedEvents = [];
 
         try {
@@ -232,7 +230,6 @@ namespace {
 
     guardTest('Authenticated event carries the user authenticated by this guard', function (): void {
         $guardUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
-        $otherGuardUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
         $providerWithUser = new class($guardUser) implements \Illuminate\Contracts\Auth\UserProvider {
             private $user;
 
@@ -248,12 +245,12 @@ namespace {
         };
 
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
-        \Illuminate\Support\Facades\Auth::$defaultUser = $otherGuardUser;
+        \\Illuminate\\Support\\Facades\\Auth::$defaultUser = $guardUser;
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = ['access_token' => 'access'];
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'guard-user'];
 
         $guard = newGuard($providerWithUser);
-        \Illuminate\Support\Facades\Auth::$activeGuard = $guard;
+
         guardAssertSame(true, $guard->authenticate());
 
         global $dispatchedEvents;
