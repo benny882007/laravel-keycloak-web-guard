@@ -36,13 +36,27 @@ namespace Illuminate\Support\Facades {
 
     class Cache
     {
+        public static $values = [];
+        public static $gets = [];
+        public static $puts = [];
+
         public static function get($key, $default = null)
         {
-            return $default;
+            self::$gets[] = $key;
+            return array_key_exists($key, self::$values) ? self::$values[$key] : $default;
         }
 
         public static function put($key, $value)
         {
+            self::$puts[] = [$key, $value];
+            self::$values[$key] = $value;
+        }
+
+        public static function reset()
+        {
+            self::$values = [];
+            self::$gets = [];
+            self::$puts = [];
         }
     }
 
