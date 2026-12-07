@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **69 test cases**. They exercise package classes using
+they currently define **73 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (21 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (25 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
 5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -125,6 +125,10 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 | Malformed token JSON | Invalid JSON must produce a safe empty result rather than `null` or a scalar. |
 | Empty refresh token | Refresh is skipped and no HTTP request is sent if no refresh token is supplied. |
 | Refresh exchange | The refresh-token grant and old refresh token are sent; the returned token data is surfaced. |
+| Malformed refresh JSON | Invalid JSON must produce an empty result, not `null`. |
+| Non-object refresh JSON | A JSON scalar must be rejected instead of escaping the array contract. |
+| Incomplete refresh response | A response without a replacement `access_token` must be rejected. |
+| Refresh transport exception | A Guzzle exception during refresh returns an empty result. |
 | Expired-token refresh lifecycle | An expired access token is refreshed, replacement credentials are saved to session, and the new access token is used for UserInfo. |
 | Failed refresh cleanup | A rejected refresh response clears the previously stored session token and stops before UserInfo. |
 | Rejected refresh invalidation | A response other than HTTP 204 returns `false`. |
@@ -163,10 +167,11 @@ list for an authenticated user makes `array_diff([], ...)` empty, so
 `hasRole([])` returns true. The tests record safe-denial expectations; they do
 not alter production code.
 
-The malformed token-JSON and UserInfo-JSON cases are expected to expose the
-current implementation's unchecked `json_decode()` result. The mismatched
-UserInfo subject case is expected to expose that the return value of
-`validateSub()` is ignored. Similar shape validation is still required for
+The malformed token-JSON, refresh-JSON and UserInfo-JSON cases are expected to
+expose unchecked `json_decode()` results. Refresh responses also need an
+associative-object shape and a non-empty replacement `access_token`. The
+mismatched UserInfo subject case is expected to expose that the return value
+of `validateSub()` is ignored. Similar shape validation is required for
 discovery documents.
 
 ## Known gaps
@@ -176,8 +181,8 @@ The following areas are not covered yet:
 - Cryptographic JWT signature verification, trusted JWKS retrieval, key
   rotation and algorithm allow-list enforcement.
 - UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
-- Discovery JSON, status and required token-endpoint checks now have regression cases; cache hit/miss behavior still needs coverage.
-- Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
+- Discovery JSON, status and required token-endpoint checks have regression cases; cache miss storage and cache hit reuse are also covered.
+- Refresh-token success persistence, failed-refresh cleanup, malformed/scalar/incomplete responses and transport failures have regression cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
 - Authenticated role extraction and guard authentication events with multiple active guards; current guard tests cover only guest role checks.
 - Middleware route-pipeline integration, guard selection and Laravel exception rendering; the current isolated tests cover any/all role decisions and guest denial.
