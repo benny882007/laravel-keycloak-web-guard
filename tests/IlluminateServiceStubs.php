@@ -102,6 +102,11 @@ namespace {
         public function save()
         {
         }
+
+        public function reset()
+        {
+            $this->values = [];
+        }
     }
 
     function session()
