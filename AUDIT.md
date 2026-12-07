@@ -115,9 +115,10 @@ changed. The upstream `master` branch is not modified.
 but does not clear it when Keycloak returns an authorization error, when a
 valid callback completes successfully, when token validation fails, or when
 the callback has no authorization code. The challenge can therefore remain
-reusable in the session after these terminal paths. The callback regression
-runner now asserts state consumption for each path. This is a static finding;
-the runner has not yet been executed in a PHP runtime.
+reusable in the session after these terminal paths. The callback regression runner asserts state consumption for each path.
+Actions run 47906340567 executed the runner on PHP 7.4, 8.2 and 8.4; it
+reported 3 passed and 6 failed on each version, consistent with the controller
+paths described above.
 
 ### Medium: OpenID discovery data is not validated before use
 
@@ -247,7 +248,7 @@ The controller currently checks the provider `error` parameter before validating
 
 ### High: callback state is not consumed on all terminal paths
 
-The callback controller calls `forgetState()` for missing or mismatched state, but not after a provider error, successful authentication, failed token validation or missing authorization code. The new replay case models a one-time state value and requires a second callback using the same state to be rejected. The current successful path does not consume it and is expected to fail this assertion. The fake now resets state availability and validation-call counters before every test.
+The callback controller calls `forgetState()` for missing or mismatched state, but not after a provider error, successful authentication, failed token validation or missing authorization code. The replay case models a one-time state value and requires a second callback using the same state to be rejected. Actions run 47906340567 confirmed the callback runner's 3 passed / 6 failed result on all three PHP versions, including the missing state-consumption and replay assertions. The fake resets state availability and validation-call counters before every test.
 
 
 ### High: Discovery document shape and endpoint values are not validated

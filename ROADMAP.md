@@ -107,7 +107,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
 
-The complete Actions run 47905807747 executed all seven runners on PHP 7.4, 8.2 and 8.4. Each version passed lint and reported 67 passed / 49 failed (116 total); the per-runner breakdown is in TESTING.md. Two test-harness defects found during review (callback fake state leakage and a hard-coded provider config path expectation) were corrected in the current branch after that run. Those corrections and the remaining failures await a fresh CI run. These are execution results, not proof that every failing assertion is a production defect. Expected-failure and security assertions remain documented in TESTING.md and AUDIT.md.
+The complete Actions run 47906340567 executed all seven runners on PHP 7.4, 8.2 and 8.4 after two test-only corrections. Each version passed lint and reported 68 passed / 48 failed (116 total); see TESTING.md for the per-runner breakdown. The provider runner is now 9/9. Callback tests still report six failures that confirm state validation/consumption gaps in the controller. The remaining failures require contract-aware triage; they are not all automatically confirmed production defects. Expected-failure and security assertions remain documented in TESTING.md and AUDIT.md.
 
 ### Contract compatibility follow-up
 

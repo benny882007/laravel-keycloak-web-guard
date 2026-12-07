@@ -256,10 +256,10 @@ and the user authentication identifier), not PHP-version-specific behavior.
 The Composer test script stops at that first failing runner, so the remaining
 six runners were not executed in this run.
 
-The complete workflow run [47905807747](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905807747)
-executed all seven runners on PHP 7.4, 8.2 and 8.4. On each PHP version,
-lint passed and the suite reported 67 passing / 49 failing cases (116 total).
-Runner totals were:
+The complete workflow run [47906340567](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47906340567)
+ran the full matrix on PHP 7.4, 8.2 and 8.4 after two test-only corrections.
+Lint passed on all versions. Each version reported 68 passed / 48 failed
+(116 total), with identical runner totals:
 
 | Runner | Passed | Failed |
 |---|---:|---:|
@@ -269,21 +269,26 @@ Runner totals were:
 | `tests/callback-run.php` | 3 | 6 |
 | `tests/guard-run.php` | 10 | 10 |
 | `tests/middleware-run.php` | 6 | 0 |
-| `tests/provider-run.php` | 8 | 1 |
-| **Total** | **67** | **49** |
+| `tests/provider-run.php` | 9 | 0 |
+| **Total** | **68** | **48** |
 
-The three PHP versions produced the same per-runner counts. The log therefore
-does not indicate a PHP-version-specific failure pattern. However, a failing
-assertion is not automatically a confirmed production defect: review exposed
-two test-fixture defects in this run. The callback fake did not restore its
-state-available flag between scenarios, and the provider test expected a
-hard-coded config path that did not match the provider's source-relative path.
-Both test-only issues have been corrected on the current branch after run
-47905807747; those corrections have not yet been re-run. The remaining
-failures still require triage against production behavior and the intended
-contract. Do not weaken security assertions merely to obtain a green run.
+The earlier complete run [47905807747](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905807747)
+reported 67 passed / 49 failed. Reviewing it identified two test-only issues:
+the callback fake leaked its one-time-state flag between cases, and the
+provider test expected an incorrect absolute config path. Both were corrected.
+The follow-up run confirms the provider runner is now 9/9. Callback remains
+3/6, but its failures now reflect the controller's actual behavior: provider
+error callbacks bypass state validation, and valid states are not consumed on
+success, failed authentication or missing-code paths. The replay case also
+demonstrates that the same state can be reused.
 
-Run 47905807747 uploaded one log artifact per PHP matrix job (14-day retention).
+The remaining failures in JWT validation, discovery/token/UserInfo response
+validation, URL construction and guard fail-closed behavior require production
+triage. These results are not all automatically confirmed defects: compare
+each assertion with the intended package contract. Do not weaken security
+assertions merely to obtain a green run.
+
+Run 47906340567 uploaded one log artifact per PHP matrix job (14-day retention).
 The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and
 are not test-suite passes.
 
