@@ -107,7 +107,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
 
-The first complete-run attempt executed only `tests/run.php` on PHP 7.4, 8.2 and 8.4 because Composer stopped at that runner's non-zero exit status. Each version reported 15 passed and 9 failed. The remaining six runners have not yet been executed in Actions. The workflow was subsequently changed to execute each runner independently and retain the complete log; that revision is awaiting its first run. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The complete Actions run 47905807747 executed all seven runners on PHP 7.4, 8.2 and 8.4. Each version passed lint and reported 67 passed / 49 failed (116 total); the per-runner breakdown is in TESTING.md. Two test-harness defects found during review (callback fake state leakage and a hard-coded provider config path expectation) were corrected in the current branch after that run. Those corrections and the remaining failures await a fresh CI run. These are execution results, not proof that every failing assertion is a production defect. Expected-failure and security assertions remain documented in TESTING.md and AUDIT.md.
 
 ### Contract compatibility follow-up
 
