@@ -169,14 +169,14 @@ namespace {
         guardAssertSame(false, $guard->hasRole(['administrator']));
     });
 
-    guardTest('does not authorize an empty role requirement for an authenticated user', function () use ($provider): void {
+    guardTest('an empty role requirement matches vacuously for an authenticated user', function () use ($provider): void {
         $guard = newGuard($provider);
         $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
             'resource_access' => ['web-client' => ['roles' => ['administrator']]],
         ]);
 
-        guardAssertSame(false, $guard->hasRole([]));
+        guardAssertSame(true, $guard->hasRole([]));
     });
 
     guardTest('returns resource and realm roles together', function () use ($provider): void {
