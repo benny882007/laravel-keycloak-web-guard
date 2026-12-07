@@ -37,7 +37,7 @@ jobs:
         with:
           php-version: ${{ matrix.php }}
           tools: composer:v2
-          coverage: none
+          coverage: xdebug
 
       - name: Run all regression runners
         shell: bash
@@ -46,6 +46,8 @@ jobs:
           log="test-results-php-${{ matrix.php }}.log"
           : > "$log"
           failed=0
+          coverage_dir="${RUNNER_TEMP}/coverage-data"
+          mkdir -p "$coverage_dir"
 
           composer lint >> "$log" 2>&1
           lint_status=$?
@@ -65,13 +67,25 @@ jobs:
           do
             echo "" >> "$log"
             echo "=== $test_file ===" >> "$log"
-            php "$test_file" >> "$log" 2>&1
+            snapshot="$coverage_dir/$(basename "$test_file" .php).ser"
+            COVERAGE_OUTPUT="$snapshot" php \\
+              -d auto_prepend_file=tests/coverage-bootstrap.php \\
+              "$test_file" >> "$log" 2>&1
             test_status=$?
             echo "RUNNER_EXIT ($test_file): $test_status" >> "$log"
             if [ "$test_status" -ne 0 ]; then
               failed=1
             fi
           done
+
+          echo "" >> "$log"
+          echo "=== Combined source line coverage ===" >> "$log"
+          php tests/coverage-report.php "$coverage_dir" >> "$log" 2>&1
+          coverage_status=$?
+          echo "COVERAGE_REPORT_EXIT: $coverage_status" >> "$log"
+          if [ "$coverage_status" -ne 0 ]; then
+            failed=1
+          fi
 
           cat "$log"
           exit "$failed"
