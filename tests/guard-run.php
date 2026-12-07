@@ -174,6 +174,44 @@ namespace {
         guardAssertSame(['administrator', 'reader'], $guard->roles());
     });
 
+    guardTest('check and guest report unauthenticated state without stored credentials', function () use ($provider): void {
+        $guard = newGuard($provider);
+
+        guardAssertSame(false, $guard->check());
+        guardAssertSame(true, $guard->guest());
+    });
+
+    guardTest('hasUser reflects only the locally assigned user', function () use ($provider): void {
+        $guard = newGuard($provider);
+
+        guardAssertSame(false, $guard->hasUser());
+        $user = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {};
+        $guard->setUser($user);
+        guardAssertSame(true, $guard->hasUser());
+        $guard->setUser(null);
+        guardAssertSame(false, $guard->hasUser());
+    });
+
+    guardTest('id returns the authenticated user identifier', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $user = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {
+            public $id = 731;
+        };
+        $guard->setUser($user);
+
+        guardAssertSame(731, $guard->id());
+    });
+
+    guardTest('failed profile lookup clears stored credentials and denies authentication', function () use ($provider): void {
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = ['access_token' => 'access'];
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = [];
+
+        $guard = newGuard($provider);
+        guardAssertSame(false, $guard->authenticate());
+        guardAssertSame(null, \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken);
+        guardAssertSame(false, $guard->hasUser());
+    });
+
     guardTest('Authenticated event carries the user authenticated by this guard', function (): void {
         $guardUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
         $otherGuardUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
