@@ -3,6 +3,7 @@
 require __DIR__ . '/IlluminateAuthStub.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
 require __DIR__ . '/../src/Models/KeycloakUser.php';
+require __DIR__ . '/../src/Auth/KeycloakWebUserProvider.php';
 
 use Vizir\KeycloakWebGuard\Auth\KeycloakAccessToken;
 
@@ -267,6 +268,22 @@ test('treats a token without exp as expired', function (): void {
     ]);
 
     assertSameValue(true, $token->hasExpired());
+});
+
+
+test('user provider creates the configured Keycloak user model', function (): void {
+    $provider = new \\Vizir\\KeycloakWebGuard\\Auth\\KeycloakWebUserProvider(
+        \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser::class
+    );
+
+    $user = $provider->retrieveByCredentials([
+        'name' => 'Example User',
+        'email' => 'user@example.test',
+        'preferred_username' => 'ignored',
+    ]);
+
+    assertSameValue('Example User', $user->name);
+    assertSameValue(null, $user->preferred_username);
 });
 
 echo "\nResult: {$passed} passed, {$failed} failed\n";
