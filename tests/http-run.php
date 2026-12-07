@@ -83,6 +83,8 @@ function httpTest(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
+        \\Illuminate\\Support\\Facades\\Cache::reset();
+        session()->reset();
         $callback();
         $passed++;
         echo "PASS: {$name}\n";
@@ -512,6 +514,46 @@ httpTest('returns an empty profile when the UserInfo request throws a Guzzle exc
     ]);
 
     httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+
+httpTest('rejects a scalar OpenID discovery document', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, 'true'),
+        new FakeKeycloakResponse(200, '{"access_token":"unexpected"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
+httpTest('rejects a discovery document with a non-string token endpoint', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => ['https://identity.example/token'],
+            'issuer' => 'https://identity.example/realms/test',
+        ])),
+        new FakeKeycloakResponse(200, '{"access_token":"unexpected"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
+httpTest('does not trust a malformed cached discovery value', function (): void {
+    $cacheKey = 'keycloak_web_guard_openid-test-' . md5('https://identity.example');
+    \\Illuminate\\Support\\Facades\\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"fresh-discovery-access"}'),
+    ]);
+
+    $token = (new CachedKeycloakService($client))->getAccessToken('auth-code');
+
+    httpAssertSame('fresh-discovery-access', $token['access_token'] ?? null);
+    httpAssertSame('GET', $client->requests[0][0]);
+    httpAssertSame('POST', $client->requests[1][0]);
 });
 
 echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
