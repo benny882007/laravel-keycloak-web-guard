@@ -1,7 +1,7 @@
 # Regression tests
 
-This branch contains three dependency-free PHP regression runners. Together
-they currently define **52 test cases**. They exercise package classes using
+This branch contains four dependency-free PHP regression runners. Together
+they currently define **53 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -76,6 +76,7 @@ Laravel's real session middleware or container integration.
 | Rejects mismatched state | A callback with a state value that does not match the saved challenge throws a callback exception, clears state and does not exchange the code. |
 | Rejects missing state | A callback without state is rejected and clears the saved challenge. |
 | Keycloak authorization error | The provider's error description is surfaced as a callback exception and state is expected to be consumed. |
+| Error-code fallback | When no error description is supplied, the provider error code is used as the exception message. |
 | Successful callback | The authorization code is exchanged, Auth validation succeeds and the user is redirected to the intended destination; state must be consumed. |
 | Failed token validation | An invalid token result redirects back to the login route and consumes state. |
 | Missing authorization code | A valid state without a code redirects to login and consumes state. |
