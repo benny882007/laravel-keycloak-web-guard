@@ -100,10 +100,13 @@ namespace {
 
     function newGuard(\Illuminate\Contracts\Auth\UserProvider $provider)
     {
-        return new \Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard(
+        $guard = new \Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard(
             $provider,
             new \Illuminate\Http\Request()
         );
+        \Illuminate\Support\Facades\Auth::$activeGuard = $guard;
+
+        return $guard;
     }
 
     $passed = 0;
@@ -119,6 +122,7 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = [];
         \Illuminate\Support\Facades\Auth::$defaultDriver = 'web';
         \Illuminate\Support\Facades\Auth::$defaultUser = null;
+        \Illuminate\Support\Facades\Auth::$activeGuard = null;
         $dispatchedEvents = [];
 
         try {
