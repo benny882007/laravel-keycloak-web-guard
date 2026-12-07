@@ -67,7 +67,7 @@ algorithm policy before the test can pass.
 | Forgets state | The state key is removed from the session. |
 | Builds absolute URL | Query parameters are appended to an absolute endpoint. |
 | Merges existing query | Existing query values survive, while explicitly supplied values override collisions. |
-| Handles scheme-less host | A host-like URL without a scheme is expected to receive HTTPS. |
+| Preserves explicit port | A non-default port remains in the absolute endpoint after query parameters are added. |
 
 The final URL case verifies that an explicit non-default port is preserved when query parameters are added. The URL helper runner passes all nine cases on the latest observed PHP 8.2 and 8.4 runs.
 
