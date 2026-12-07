@@ -58,7 +58,9 @@ the implementation.
 
 - Verify JWT signatures using the OpenID discovery JWKS endpoint and enforce
   issuer, audience, expiry, allowed algorithms and key rotation.
-- Reject userinfo when its `sub` differs from the ID token `sub`.
+- UserInfo regression cases now cover scalar JSON and missing, empty and
+  non-string `sub` values, as well as subject mismatch; execute these cases
+  and add broader validation of required profile claims.
 - Refresh-token regression cases now cover malformed JSON, scalar JSON,
   missing replacement access token and transport failure; execute them in a
   PHP runtime and add coverage for invalid field types and session cleanup.
@@ -100,7 +102,8 @@ array-oriented contracts. Refresh-token responses also need a non-empty
 replacement `access_token`; otherwise the caller must not treat a partial
 response as usable credentials. The userinfo path should require an
 object/associative array and a non-empty string `sub` before using it as a
-profile.
+profile. New HTTP regression cases cover scalar JSON, missing, empty and
+non-string `sub` values; these assertions have not yet been executed.
 
 ### Medium: scheme-less absolute URLs are treated as relative paths
 
