@@ -205,5 +205,84 @@ httpTest('returns false when refresh-token invalidation receives a Guzzle except
     httpAssertSame(false, httpService($client)->invalidateRefreshToken('refresh-value'));
 });
 
+
+function httpJwt(array $claims): string
+{
+    $encode = function (array $value): string {
+        return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
+    };
+
+    return $encode(['alg' => 'none']) . '.' . $encode($claims) . '.unverified-signature';
+}
+
+function userInfoToken(string $subject): array
+{
+    return [
+        'access_token' => 'access-value',
+        'id_token' => httpJwt([
+            'exp' => time() + 300,
+            'iss' => 'https://identity.example/realms/test',
+            'aud' => 'web-client',
+            'sub' => $subject,
+        ]),
+    ];
+}
+
+httpTest('returns UserInfo when its subject matches the ID token subject', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'user@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile(userInfoToken('user-123'));
+
+    httpAssertSame('user-123', $profile['sub'] ?? null);
+    httpAssertSame('user@example.test', $profile['email'] ?? null);
+    httpAssertSame('GET', $client->requests[1][0]);
+    httpAssertSame('Bearer access-value', $client->requests[1][2]['headers']['Authorization'] ?? null);
+});
+
+httpTest('rejects UserInfo when its subject differs from the ID token subject', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'attacker-controlled-subject',
+            'email' => 'attacker@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('expected-user')));
+});
+
+httpTest('rejects a non-200 UserInfo response', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(401, '{"error":"invalid_token"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+httpTest('returns an empty profile for malformed UserInfo JSON', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'not-json'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+httpTest('returns an empty profile when the UserInfo request throws a Guzzle exception', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpException('userinfo connection failed'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
 echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
