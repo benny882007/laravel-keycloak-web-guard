@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **135 test cases**. They exercise package classes using
+they currently define **139 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -89,10 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The regression outcome in the same run is **90 passed / 45 failed** on
-each PHP version. The latest guard additions for guest `id()`, missing role
-credentials, successful `validate()` and debug-mode callback exception
-handling pass on all three runtimes. Lint and
+The latest full matrix run [47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723) reports **93 passed / 46 failed** on each PHP version. The isolated KeycloakUser tests now separately exercise the public email accessor, `getKey()`, and `getAuthIdentifier()`; the latter two remain failing regression expectations. Guard coverage additions and strict role-coercion checks run on all three runtimes. Lint and
 coverage-report generation also succeed; the workflow remains red because
 strict regression assertions continue to expose known implementation gaps. Lint and coverage-report generation both succeeded; the
 workflow is red because the existing strict regression assertions still
@@ -344,14 +341,14 @@ The strict regression results from both available runtime logs are:
 
 | Runner | Passed | Failed |
 |---|---:|---:|
-| `tests/run.php` | 15 | 9 |
+| `tests/run.php` | 25 | 10 |
 | `tests/service-run.php` | 9 | 0 |
 | `tests/http-run.php` | 18 | 21 |
-| `tests/callback-run.php` | 3 | 6 |
-| `tests/guard-run.php` | 11 | 9 |
+| `tests/callback-run.php` | 6 | 6 |
+| `tests/guard-run.php` | 18 | 9 |
 | `tests/middleware-run.php` | 6 | 0 |
-| `tests/provider-run.php` | 9 | 0 |
-| **Total** | **71** | **45** |
+| `tests/provider-run.php` | 11 | 0 |
+| **Total** | **93** | **46** |
 
 The Service runner now passes all nine cases, including preservation of an explicit URL port and existing query parameters. The Guard event regression deliberately uses different users for the package guard and Laravel's default guard; it remains failing because the event currently reads the default facade user. This assertion was kept strict rather than changed to make the test pass.
 
@@ -494,10 +491,9 @@ reported 15 passing and 9 failing cases. The remaining six runners were
 skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
 after failures. The latest full matrix run for the expanded KeycloakUser and
-KeycloakWebGuard tests is [47922442064](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922442064),
-on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 90 passed /
-45 failed. Added model coverage verifies email identifier behavior, filtering,
-missing-email behavior and role-check delegation. The three guard tests for
-`viaRemember()`, incomplete credential rejection and explicit resource
-selection pass on all three runtimes. The detailed classification of the 45 failures is in
-[`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
+KeycloakWebGuard tests is [47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723),
+on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 93 passed /
+46 failed. Added model coverage verifies the public email accessor, identifier
+methods, filtering, missing-email behavior and role-check delegation. The Guard
+runner reports 18 passed / 9 failed on each runtime. The detailed classification
+of the 46 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
