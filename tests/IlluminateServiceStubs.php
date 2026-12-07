@@ -62,8 +62,14 @@ namespace Illuminate\Support\Facades {
 
     class Config
     {
+        public static $debug = false;
+
         public static function get($key, $default = null)
         {
+            if ($key === 'app.debug') {
+                return self::$debug;
+            }
+
             $values = [
                 'keycloak-web.base_url' => 'https://identity.example/',
                 'keycloak-web.realm' => 'test',
