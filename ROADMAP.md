@@ -36,6 +36,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [ ] Verify and fix model/provider/Guard identifier consistency (static audit found `KeycloakUser` returns an uninitialized email property).
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
+- [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
 - [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -104,7 +105,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 115 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
 
 ### Contract compatibility follow-up
 
