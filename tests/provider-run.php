@@ -1,7 +1,7 @@
 <?php
 
 namespace Illuminate\Auth {
-    class AuthenticationException extends \\Exception
+    class AuthenticationException extends \Exception
     {
     }
 }
@@ -390,9 +390,9 @@ namespace {
     });
 
     providerTest('KeycloakCanException remains catchable as an authentication exception', function () {
-        $exception = new \\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCanException('Access denied');
+        $exception = new \Vizir\KeycloakWebGuard\Exceptions\KeycloakCanException('Access denied');
 
-        providerAssertSame(true, $exception instanceof \\Illuminate\\Auth\\AuthenticationException);
+        providerAssertSame(true, $exception instanceof \Illuminate\Auth\AuthenticationException);
         providerAssertSame('Access denied', $exception->getMessage());
     });
 
