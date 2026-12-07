@@ -4,15 +4,15 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Baseline: test commit `37719897373652b1d7111889b38a3ea5708a70a7`, Actions run
-[47922982119](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922982119).
-PHP 7.4, 8.2 and 8.4 produce the same runner results: lint succeeds and the
-seven runners report 90 passed / 45 failed. The later documentation-only
-commit does not change the test inputs.
+Latest baseline: test commit `a8a0c663d4db834b21f34adf7d82fa70a68db545`, Actions run
+[47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723).
+PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
+seven runners report 93 passed / 46 failed. This is a completed red regression
+matrix; failures are retained as documented findings, not treated as CI setup errors.
 
 ## Classification
 
-### JWT and KeycloakUser — 9 failures
+### JWT and KeycloakUser — 10 failures
 
 | Finding | Assessment |
 |---|---|
@@ -22,7 +22,7 @@ commit does not change the test inputs.
 | Extra compact-token segments are accepted | Confirmed malformed-token acceptance; keep strict. |
 | ID-token signature is not verified | Critical security gap. The fixture intentionally has no valid cryptographic signature; keep strict. |
 | ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The test now directly requires `validateIdToken()` to reject a missing `sub`; it remains a failing regression expectation until the implementation is corrected. |
-| KeycloakUser authentication identifier resolves to null despite the model declaring email as its identifier | Confirmed inconsistency when an email is supplied; preserve as a regression finding. A separate passing test confirms that a profile without email does not silently fall back to `sub`. |
+| `KeycloakUser::getKey()` and `getAuthIdentifier()` return null even when the profile contains email | Confirmed model defect: the constructor stores email in `$attributes`, but these methods read the separate declared protected `$email` property, which is never assigned. The public magic email accessor does return the profile value; separate tests now isolate both failing identifier methods. |
 
 The tests do not establish that the package's access-token claims are
 cryptographically trustworthy. Parsing a JWT payload is not signature
@@ -85,9 +85,10 @@ truth case and is currently passing. It is not counted as a failure.
 - The JWT fixtures are intentionally unsigned. They are suitable for proving
   that unverified claims must not be trusted, but they are not positive
   cryptographic verification fixtures.
-- The KeycloakUser test's `getKey()` assertion should be treated as an
-  implementation-consistency expectation, not as a method required by
-  Laravel's `Authenticatable` contract.
+- `getKey()` is a package-level model method, not a method required by
+  Laravel's `Authenticatable` contract. `getAuthIdentifier()` is part of that
+  contract; because `getAuthIdentifierName()` returns `email`, the model must
+  return the corresponding profile identifier rather than `null`.
 - No failing assertion is removed or weakened merely to obtain a green CI run.
   If a future contract review shows an assertion is invalid, document the
   rationale and replace it with a better test rather than silently deleting it.
