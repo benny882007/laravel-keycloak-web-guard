@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **82 test cases**. They exercise package classes using
+they currently define **85 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks and authentication event payload (10 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (13 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
@@ -107,9 +107,14 @@ missing cleanup paths in the current implementation.
 | Local user state | `hasUser()` reflects the user assigned to this guard and changes after clearing it. |
 | User identifier | `id()` returns the identifier exposed by the authenticated user. |
 | Failed profile lookup | A missing profile denies authentication, clears stored credentials and does not leave a local user. |
+| Provider returns no user | A profile that cannot be resolved by the provider must not authenticate or dispatch an Authenticated event. |
+| Credentials disappear after login | A previously authenticated guard must clear its local identity when stored credentials disappear. |
+| Profile lookup fails after login | A failed profile lookup must clear both stored credentials and the previously assigned local user. |
 
 The guard runner uses the real guard class with minimal provider, request,
-facade and event doubles. It covers local user state, the guest/check contract,
+facade and event doubles. Its wrapper resets token/profile state, default Auth
+facade state and the dispatched-event log before every case to prevent
+cross-test contamination. It covers local user state, the guest/check contract,
 identifier access, failed-profile cleanup, role extraction and the event
 payload against a simulated different default-guard user. It does not yet test
 the complete Laravel authentication flow, guard-name registration or
