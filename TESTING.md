@@ -1,7 +1,7 @@
 # Regression tests
 
-This branch contains four dependency-free PHP regression runners. Together
-they currently define **53 test cases**. They exercise package classes using
+This branch contains five dependency-free PHP regression runners. Together
+they currently define **55 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -19,7 +19,8 @@ Composer executes the runners in this order:
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
-4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (6 cases).
+4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
+5. `tests/guard-run.php` — guest role checks (2 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -116,6 +117,17 @@ The HTTP runner uses a queue-backed fake Guzzle client and small response/body
 objects. It checks request method, endpoint sequencing and selected form
 fields. It does not open sockets or contact a Keycloak server.
 
+### 5. Guard role checks — `tests/guard-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Empty role requirement for a guest | A guest is not implicitly authorized when the required role list is empty. |
+| Named role requirement for a guest | A guest without a token is not granted a named role. |
+
+This runner loads the real guard class and uses small auth/request/facade
+doubles. It covers guest role decisions only; authenticated role extraction,
+multiple guards and event payload behavior remain untested.
+
 The malformed token-JSON and UserInfo-JSON cases are expected to expose the
 current implementation's unchecked `json_decode()` result. The mismatched
 UserInfo subject case is expected to expose that the return value of
@@ -132,9 +144,8 @@ The following areas are not covered yet:
 - Discovery response validation and cache hit/miss behavior.
 - Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
-- Guard authentication events with multiple active guards.
-- Middleware authorization for guests, empty role lists and any/all role
-  semantics.
+- Guard authentication events with multiple active guards; current guard tests cover only guest role checks.
+- Middleware authorization for authenticated users, role matching and any/all role semantics.
 - Service-provider registration across supported Laravel versions.
 
 These should be added in focused groups. Framework integration should use a
