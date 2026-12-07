@@ -263,7 +263,7 @@ test('KeycloakUser does not expose unapproved profile fields', function (): void
 
 test('KeycloakUser delegates role checks to the Auth facade', function (): void {
     Auth::$roleCalls = [];
-    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
         'email' => 'user@example.test',
     ]);
 
