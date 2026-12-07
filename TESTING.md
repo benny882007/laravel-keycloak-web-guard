@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **123 test cases**. They exercise package classes using
+they currently define **126 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,7 +23,7 @@ Composer executes the runners in this order:
 1. `tests/run.php` — token, model and provider tests (29 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
-4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
+4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (20 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (11 cases).
