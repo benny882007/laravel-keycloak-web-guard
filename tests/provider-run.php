@@ -362,7 +362,7 @@ namespace {
         $provider->boot();
 
         providerAssertSame('config', TestProviderState::$published[1]);
-        providerAssertSame('/application/config/keycloak-web.php', array_keys(TestProviderState::$published[0])[0]);
+        providerAssertSame(dirname(__DIR__) . '/src/../config/keycloak-web.php', array_keys(TestProviderState::$published[0])[0]);
         providerAssertSame('keycloak-web', TestProviderState::$merged[1]);
     });
 
