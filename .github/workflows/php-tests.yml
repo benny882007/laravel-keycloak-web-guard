@@ -4,6 +4,7 @@ on:
   push:
     branches:
       - test/unit-baseline
+      - master
   pull_request:
     branches:
       - master
@@ -19,7 +20,8 @@ concurrency:
 jobs:
   regression:
     name: PHP ${{ matrix.php }} regression suite
-    runs-on: ubuntu-latest
+    # Ubuntu 22.04 keeps the legacy PHP 7.4 runner available.
+    runs-on: ubuntu-22.04
     timeout-minutes: 10
     strategy:
       fail-fast: false
