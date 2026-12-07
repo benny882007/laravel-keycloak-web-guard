@@ -49,7 +49,7 @@ the implementation.
 - Reject userinfo when its `sub` differs from the ID token `sub`.
 - Test refresh-token failure, malformed JSON, non-200 responses and network
   exceptions.
-- Test one-time state consumption and callback error paths.
+- Callback regression assertions now cover state consumption on provider errors, successful and unsuccessful authentication, and missing code; run them and add Laravel-level replay/CSRF coverage.
 - Test guest role checks, empty role arguments and middleware any/all behavior.
 - Test event payloads when a non-default guard is active.
 
@@ -59,14 +59,15 @@ No production implementation fixes are included in this branch. Tests and
 fixes should remain separate so each defect is demonstrated before it is
 changed. The upstream `master` branch is not modified.
 
-### Medium: successful callback does not consume state
+### Medium: callback state is not consumed on terminal paths
 
-`AuthController::callback()` validates the state value but does not call
-`forgetState()` after a successful validation or token exchange. The same
-session state therefore remains valid for subsequent callback requests until
-another flow replaces it or the session ends. Authorization codes are normally
-single-use at the identity provider, but the application should still consume
-its state challenge after validation and test all success/error paths.
+`AuthController::callback()` clears state when the supplied state is invalid,
+but does not clear it when Keycloak returns an authorization error, when a
+valid callback completes successfully, when token validation fails, or when
+the callback has no authorization code. The challenge can therefore remain
+reusable in the session after these terminal paths. The callback regression
+runner now asserts state consumption for each path. This is a static finding;
+the runner has not yet been executed in a PHP runtime.
 
 ### Medium: HTTP JSON responses are not shape-checked
 
