@@ -80,6 +80,16 @@ reusable in the session after these terminal paths. The callback regression
 runner now asserts state consumption for each path. This is a static finding;
 the runner has not yet been executed in a PHP runtime.
 
+### Medium: OpenID discovery data is not validated before use
+
+`getOpenIdConfiguration()` returns decoded discovery content without checking
+that it is an array or that required endpoint fields are present. A malformed
+document, a non-200 response, or a missing `token_endpoint` can therefore
+leave subsequent service methods attempting requests with a null endpoint.
+The HTTP regression runner now covers malformed JSON, non-200 responses and
+missing token endpoint as expected-failure cases, and separately checks cache
+miss and cache hit behavior.
+
 ### Medium: HTTP JSON responses are not shape-checked
 
 Token and userinfo methods decode response bodies directly with
