@@ -9,8 +9,13 @@ namespace Illuminate\Contracts\Auth {
 namespace Illuminate\Auth\Events {
     class Authenticated
     {
+        public $guard;
+        public $user;
+
         public function __construct($guard, $user)
         {
+            $this->guard = $guard;
+            $this->user = $user;
         }
     }
 }
@@ -24,14 +29,17 @@ namespace Illuminate\Http {
 namespace Illuminate\Support\Facades {
     class Auth
     {
+        public static $defaultDriver = 'web';
+        public static $defaultUser = null;
+
         public static function getDefaultDriver()
         {
-            return 'web';
+            return self::$defaultDriver;
         }
 
         public static function user()
         {
-            return null;
+            return self::$defaultUser;
         }
     }
 }
@@ -40,6 +48,12 @@ namespace Vizir\KeycloakWebGuard\Facades {
     class KeycloakWeb
     {
         public static $storedToken = null;
+        public static $profile = [];
+
+        public static function getUserProfile($credentials)
+        {
+            return self::$profile;
+        }
 
         public static function retrieveToken()
         {
@@ -59,8 +73,12 @@ namespace {
     require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
     require __DIR__ . '/../src/Auth/Guard/KeycloakWebGuard.php';
 
+    $dispatchedEvents = [];
+
     function event($event)
     {
+        global $dispatchedEvents;
+        $dispatchedEvents[] = $event;
     }
 
     function Auth()
