@@ -5,6 +5,15 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 ## Confirmed from source inspection
 
+### Critical: authorization trusts unsigned access-token role claims
+
+`KeycloakWebGuard::roles()` decodes the session's access token and reads
+`resource_access` / `realm_access` directly. It does not authenticate the
+JWT signature or verify its issuer before using the claims for authorization.
+A crafted token payload can therefore supply roles to `hasRole()` without
+being cryptographically trusted. A new expected-failure Guard regression
+requires an unsigned token to be denied. Production code remains unchanged.
+
 ### High: JWT parser accepts malformed payload shapes and extra segments
 
 `KeycloakAccessToken::parseToken()` decodes the payload without requiring an
