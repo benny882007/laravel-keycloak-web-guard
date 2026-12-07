@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **115 test cases**. They exercise package classes using
+they currently define **116 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,7 +21,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (20 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing and Gate/Auth extension registration and callback behavior (9 cases).
 
@@ -104,6 +104,7 @@ missing cleanup paths in the current implementation.
 | Guest with empty role requirement | A guest must not satisfy an empty role requirement. |
 | Guest with named role | A guest cannot satisfy a named role requirement. |
 | All requested roles | Every requested role must be present across resource and realm roles. |
+| Unverified access-token roles | Role claims from an unsigned token must not authorize access. |
 | Empty requirement for authenticated user | An empty role list must not authorize access even when the user is authenticated. |
 | Combined role extraction | Resource roles and realm roles are returned together. |
 | Authenticated event payload | The event must carry the user authenticated by this guard, not a different user from the default facade guard. |
