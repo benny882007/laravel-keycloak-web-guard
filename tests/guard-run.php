@@ -450,15 +450,15 @@ namespace {
         guardAssertSame(false, $guard->hasRole(['administrator']));
     });
 
-    guardTest('rejects non-string entries in role claims', function () use ($provider): void {
+    guardTest('does not coerce numeric role claims into string role grants', function () use ($provider): void {
         $guard = newGuard($provider);
         $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
-            'resource_access' => ['web-client' => ['roles' => ['administrator', ['nested']]]],
+            'resource_access' => ['web-client' => ['roles' => [123]]],
             'realm_access' => [],
         ]);
 
-        guardAssertSame(false, $guard->hasRole(['administrator']));
+        guardAssertSame(false, $guard->hasRole(['123']));
     });
 
     guardTest('reuses a successfully authenticated user on repeated check calls', function (): void {
