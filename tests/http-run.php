@@ -83,7 +83,7 @@ function httpTest(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
-        \\Illuminate\\Support\\Facades\\Cache::reset();
+        \Illuminate\\Support\\Facades\\Cache::reset();
         session()->reset();
         $callback();
         $passed++;
@@ -542,7 +542,7 @@ httpTest('rejects a discovery document with a non-string token endpoint', functi
 
 httpTest('does not trust a malformed cached discovery value', function (): void {
     $cacheKey = 'keycloak_web_guard_openid-test-' . md5('https://identity.example');
-    \\Illuminate\\Support\\Facades\\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
+    \Illuminate\\Support\\Facades\\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
 
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -576,6 +576,34 @@ httpTest('rejects an authorization token response without an access token', func
     ]);
 
     httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+
+httpTest('does not request UserInfo when Discovery omits userinfo endpoint', function (): void {
+    $expiredOrValid = userInfoToken('user-123');
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => 'https://identity.example/token',
+            'issuer' => 'https://identity.example/realms/test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile($expiredOrValid));
+    httpAssertSame(1, count($client->requests));
+    httpAssertSame('GET', $client->requests[0][0]);
+});
+
+httpTest('rejects a Discovery document whose UserInfo endpoint is not a URL string', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => 'https://identity.example/token',
+            'issuer' => 'https://identity.example/realms/test',
+            'userinfo_endpoint' => ['https://identity.example/userinfo'],
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+    httpAssertSame(1, count($client->requests));
 });
 
 echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
