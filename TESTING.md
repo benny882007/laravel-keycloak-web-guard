@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains three dependency-free PHP regression runners. Together
-they currently define **46 test cases**. They exercise package classes using
+they currently define **52 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -19,6 +19,7 @@ Composer executes the runners in this order:
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
+4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -68,7 +69,28 @@ HTTPS, so this assertion is expected to fail until the URL builder is fixed.
 These tests use a minimal session and Config facade stub. They do not validate
 Laravel's real session middleware or container integration.
 
-### 3. HTTP token and UserInfo flows — `tests/http-run.php`
+### 3. Callback lifecycle — `tests/callback-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Rejects mismatched state | A callback with a state value that does not match the saved challenge throws a callback exception, clears state and does not exchange the code. |
+| Rejects missing state | A callback without state is rejected and clears the saved challenge. |
+| Keycloak authorization error | The provider's error description is surfaced as a callback exception and state is expected to be consumed. |
+| Successful callback | The authorization code is exchanged, Auth validation succeeds and the user is redirected to the intended destination; state must be consumed. |
+| Failed token validation | An invalid token result redirects back to the login route and consumes state. |
+| Missing authorization code | A valid state without a code redirects to login and consumes state. |
+
+The callback runner loads the real `AuthController` and exception class but
+replaces Laravel request, facade, redirect and response dependencies with
+small deterministic doubles. It verifies controller branching and expected
+state lifecycle; it is not a full HTTP/kernel or Laravel integration test.
+
+The current controller clears state only for invalid/missing state. The
+provider-error, successful callback, failed-authentication and missing-code
+cases deliberately assert one-time state consumption and therefore expose
+missing cleanup paths in the current implementation.
+
+### 4. HTTP token and UserInfo flows — `tests/http-run.php`
 
 | Test | What it verifies |
 |---|---|
@@ -108,8 +130,7 @@ The following areas are not covered yet:
 - UserInfo response structural validation and a non-empty string `sub` check; current coverage checks matching/mismatching subject values and common HTTP failures.
 - Discovery response validation and cache hit/miss behavior.
 - Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
-- Callback success/error paths, state consumption after callback, replay and
-  CSRF scenarios.
+- Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
 - Guard authentication events with multiple active guards.
 - Middleware authorization for guests, empty role lists and any/all role
   semantics.
