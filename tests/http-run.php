@@ -556,5 +556,27 @@ httpTest('does not trust a malformed cached discovery value', function (): void 
     httpAssertSame('POST', $client->requests[1][0]);
 });
 
+
+httpTest('rejects a scalar authorization token response', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'true'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+httpTest('rejects an authorization token response without an access token', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'refresh_token' => 'refresh-without-access',
+            'expires_in' => 300,
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
 echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
