@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **87 test cases**. They exercise package classes using
+they currently define **91 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,7 +21,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (29 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (15 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
@@ -65,7 +65,7 @@ algorithm policy before the test can pass.
 | Merges existing query | Existing query values survive, while explicitly supplied values override collisions. |
 | Handles scheme-less host | A host-like URL without a scheme is expected to receive HTTPS. |
 
-The last case currently exposes a defect: `parse_url()` treats a host-like
+The final URL case currently exposes a defect: `parse_url()` treats a host-like
 string without a scheme as a path. The current implementation does not add
 HTTPS, so this assertion is expected to fail until the URL builder is fixed.
 
@@ -113,6 +113,10 @@ missing cleanup paths in the current implementation.
 | Profile lookup fails after login | A failed profile lookup must clear both stored credentials and the previously assigned local user. |
 | Missing role claims | A valid token with no role claims returns an empty role list and cannot satisfy a named role check. |
 | Malformed role claims | A scalar role claim must fail closed instead of causing an exception or granting access. |
+| Malformed resource container | A scalar `resource_access` claim must be denied safely. |
+| Malformed realm container | A scalar `realm_access` claim must be denied safely. |
+| Non-string role entries | Nested/non-string role entries must not be accepted as valid roles. |
+| Repeated check | After successful lazy authentication, a second `check()` must reuse the resolved user rather than query the provider again. |
 
 The guard runner uses the real guard class with minimal provider, request,
 facade and event doubles. Its wrapper resets token/profile state, default Auth
