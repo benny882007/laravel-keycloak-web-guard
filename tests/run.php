@@ -192,7 +192,7 @@ test('rejects ID tokens with an empty payload', function (): void {
 
 
 test('KeycloakUser exposes email as its authentication identifier', function (): void {
-    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
         'sub' => 'subject-123',
         'name' => 'Example User',
         'email' => 'user@example.test',
@@ -206,7 +206,7 @@ test('KeycloakUser exposes email as its authentication identifier', function ():
 });
 
 test('KeycloakUser does not expose unapproved profile fields', function (): void {
-    $user = new \\Vizir\\KeycloakWebGuard\\Models\\KeycloakUser([
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
         'name' => 'Example User',
         'email' => 'user@example.test',
         'preferred_username' => 'must-not-be-exposed',
