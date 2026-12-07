@@ -251,13 +251,15 @@ function userInfoToken(string $subject): array
 
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
     $expired['id_token'] = httpJwt([
-        'exp' => time() - 60,
+        'exp' => time() + 300,
         'iss' => 'https://identity.example/realms/test',
         'aud' => 'web-client',
         'sub' => 'user-123',
     ]);
     $replacement = userInfoToken('user-123');
+    $replacement['access_token'] = 'new-access';
     $replacement['refresh_token'] = 'rotated-refresh';
 
     $client = new FakeKeycloakHttpClient([
@@ -277,7 +279,7 @@ httpTest('refreshes an expired session token, persists the replacement and uses 
     httpAssertSame('refresh_token', $client->requests[1][2]['form_params']['grant_type'] ?? null);
     httpAssertSame('rotated-refresh', session()->get(KeycloakService::KEYCLOAK_SESSION)['refresh_token'] ?? null);
     httpAssertSame('GET', $client->requests[2][0]);
-    httpAssertSame('Bearer access-value', $client->requests[2][2]['headers']['Authorization'] ?? null);
+    httpAssertSame('Bearer new-access', $client->requests[2][2]['headers']['Authorization'] ?? null);
 });
 
 httpTest('clears the stored session token when refresh fails', function (): void {
