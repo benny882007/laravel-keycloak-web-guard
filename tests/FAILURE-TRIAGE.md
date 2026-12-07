@@ -20,7 +20,7 @@ runners report 71 passed / 45 failed.
 | Missing payload, invalid JSON and scalar JSON are not normalized to an empty claims object | Confirmed parser shape/robustness gaps; keep strict. |
 | Extra compact-token segments are accepted | Confirmed malformed-token acceptance; keep strict. |
 | ID-token signature is not verified | Critical security gap. The fixture intentionally has no valid cryptographic signature; keep strict. |
-| ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The current `validateSub('')` assertion is weaker than a direct `validateIdToken()` required-claim assertion and should be refined in a later test-only edit. |
+| ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The test now directly requires `validateIdToken()` to reject a missing `sub`; it remains a failing regression expectation until the implementation is corrected. |
 | KeycloakUser authentication identifier resolves to null despite the model declaring email as its identifier | Confirmed inconsistency in the current model implementation; preserve as a regression finding. |
 
 The tests do not establish that the package's access-token claims are
