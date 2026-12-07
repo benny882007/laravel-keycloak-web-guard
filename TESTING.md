@@ -49,14 +49,14 @@ percentage. Branch coverage is not measured. The report is diagnostic and
 does not change regression assertions or production source.
 
 The first complete instrumented matrix is run
-[47918189494](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47918189494).
+[47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306).
 It produced these observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
-| 7.4 | 337 / 392 | 85.97% | 13 / 13 |
-| 8.2 | 342 / 400 | 85.50% | 13 / 13 |
-| 8.4 | 342 / 400 | 85.50% | 13 / 13 |
+| 7.4 | 342 / 392 | 87.24% | 13 / 13 |
+| 8.2 | 347 / 400 | 86.75% | 13 / 13 |
+| 8.4 | 347 / 400 | 86.75% | 13 / 13 |
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -66,7 +66,7 @@ The PHP 8.2/8.4 per-file report:
 
 | Source file | Covered / executable lines | Coverage |
 |---|---:|---:|
-| `Auth/Guard/KeycloakWebGuard.php` | 42 / 50 | 84.00% |
+| `Auth/Guard/KeycloakWebGuard.php` | 45 / 50 | 90.00% |
 | `Auth/KeycloakAccessToken.php` | 45 / 46 | 97.83% |
 | `Auth/KeycloakWebUserProvider.php` | 11 / 11 | 100.00% |
 | `Controllers/AuthController.php` | 25 / 25 | 100.00% |
@@ -77,7 +77,7 @@ The PHP 8.2/8.4 per-file report:
 | `Middleware/KeycloakAuthenticated.php` | 1 / 2 | 50.00% |
 | `Middleware/KeycloakCan.php` | 7 / 7 | 100.00% |
 | `Middleware/KeycloakCanOne.php` | 7 / 8 | 87.50% |
-| `Models/KeycloakUser.php` | 9 / 17 | 52.94% |
+| `Models/KeycloakUser.php` | 11 / 17 | 64.71% |
 | `Services/KeycloakService.php` | 153 / 186 | 82.26% |
 
 All 13 production PHP files are now loaded by at least one runner.
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The regression outcome in the same run is **81 passed / 45 failed** on
+The regression outcome in the same run is **85 passed / 45 failed** on
 each PHP version; the added facade, exception-type, five unsupported-provider operation,
 and three controller login/logout/register cases pass on all three PHP
 versions. Lint and coverage-report generation both succeeded; the
@@ -487,4 +487,4 @@ executed lint and the first regression runner on PHP 7.4, 8.2 and 8.4. Each
 reported 15 passing and 9 failing cases. The remaining six runners were
 skipped because Composer stops after the first failed script. The workflow
 has now been updated to execute every runner independently and continue
-after failures. The latest full matrix run for the JWT test refinement is [47912296683](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47912296683), on PHP 7.4, 8.2 and 8.4. All three versions report lint success and the unchanged total of 71 passed / 45 failed. The ID-token missing-subject case now calls `validateIdToken()` directly instead of comparing two empty subject values; the stricter assertion correctly remains a failure until production validation is fixed. The detailed classification of the 45 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
+after failures. The latest full matrix run for the JWT test refinement is [47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306), on PHP 7.4, 8.2 and 8.4. All three versions report lint success and the unchanged total of 71 passed / 45 failed. The ID-token missing-subject case now calls `validateIdToken()` directly instead of comparing two empty subject values; the stricter assertion correctly remains a failure until production validation is fixed. The detailed classification of the 45 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
