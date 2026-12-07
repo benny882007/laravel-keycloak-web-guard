@@ -1,7 +1,7 @@
 # Regression tests
 
-This branch contains five dependency-free PHP regression runners. Together
-they currently define **55 test cases**. They exercise package classes using
+This branch contains six dependency-free PHP regression runners. Together
+they currently define **61 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,6 +21,7 @@ Composer executes the runners in this order:
 3. `tests/http-run.php` — discovery-backed token exchange, refresh, UserInfo and HTTP failure tests (16 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
 5. `tests/guard-run.php` — guest role checks (2 cases).
+6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -128,6 +129,22 @@ This runner loads the real guard class and uses small auth/request/facade
 doubles. It covers guest role decisions only; authenticated role extraction,
 multiple guards and event payload behavior remain untested.
 
+### 6. Role middleware — `tests/middleware-run.php`
+
+| Test | What it verifies |
+|---|---|
+| All-role middleware success | `KeycloakCan` receives the complete role list and permits access when every role is present. |
+| All-role middleware denial | `KeycloakCan` denies access when at least one requested role is missing. |
+| Any-role middleware success | `KeycloakCanOne` checks roles individually and permits access when one matches. |
+| Any-role middleware denial | `KeycloakCanOne` denies access when none of the requested roles match. |
+| Authenticated request without role arguments | `KeycloakCan` allows an authenticated request when no role arguments are supplied. |
+| Guest request without role arguments | `KeycloakCanOne` denies a guest when no role arguments are supplied. |
+
+The middleware runner loads the real middleware classes and substitutes the
+Laravel Auth facade, request, base Authenticate middleware and authorization
+exception. It verifies the any/all decision contract, not Laravel's route
+pipeline, guard selection or exception rendering.
+
 The current guard returns `false` from `roles()` for a guest, then passes that
 boolean into `array_diff()` in `hasRole()`. Since `array_diff()` requires array
 arguments, both guest cases expose a type error rather than a predictable
@@ -151,7 +168,7 @@ The following areas are not covered yet:
 - Refresh-token success persistence and failed-refresh session cleanup are covered; partial/malformed refresh responses and transport failures still need cases.
 - Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
 - Authenticated role extraction and guard authentication events with multiple active guards; current guard tests cover only guest role checks.
-- Middleware authorization for authenticated users, role matching and any/all role semantics.
+- Middleware route-pipeline integration, guard selection and Laravel exception rendering; the current isolated tests cover any/all role decisions and guest denial.
 - Service-provider registration across supported Laravel versions.
 
 These should be added in focused groups. Framework integration should use a
