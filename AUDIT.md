@@ -35,6 +35,15 @@ userinfo subject does not cause the profile to be rejected.
 the result of `json_decode()` without validating that it is an array. Malformed
 tokens can emit warnings or return null instead of a predictable empty result.
 
+### Medium: unauthenticated role checks pass a boolean to array_diff
+
+`KeycloakWebGuard::roles()` returns `false` when no user is authenticated or
+when no token is available. `hasRole()` passes that result directly as the
+second argument to `array_diff()`, whose arguments must be arrays. Guest role
+checks can therefore raise a type error instead of returning a safe boolean
+denial. The guard regression runner covers both empty and named role requests
+for a guest.
+
 ### Medium: guard event uses the default facade guard
 
 `KeycloakWebGuard::authenticate()` dispatches the Authenticated event using
@@ -50,7 +59,7 @@ the implementation.
 - Test refresh-token failure, malformed JSON, non-200 responses and network
   exceptions.
 - Callback regression assertions now cover state consumption on provider errors, successful and unsuccessful authentication, and missing code; run them and add Laravel-level replay/CSRF coverage.
-- Test guest role checks, empty role arguments and middleware any/all behavior.
+- Guard-level guest role checks now assert safe denial for empty and named role lists; authenticated role extraction, middleware any/all behavior and non-default guard event payloads still need tests.
 - Test event payloads when a non-default guard is active.
 
 ## Scope
