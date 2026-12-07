@@ -4,10 +4,11 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Baseline: commit `5259626dd5703c84497038a03a003a2bd33b4a61`, Actions run
-[47910679032](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910679032).
-PHP 7.4, 8.2 and 8.4 produce the same results: lint succeeds and the seven
-runners report 71 passed / 45 failed.
+Baseline: test commit `1103f42169886bbf4d87673d26b43bad0f827092`, Actions run
+[47920029306](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47920029306).
+PHP 7.4, 8.2 and 8.4 produce the same runner results: lint succeeds and the
+seven runners report 85 passed / 45 failed. The later documentation-only
+commit does not change the test inputs.
 
 ## Classification
 
@@ -21,7 +22,7 @@ runners report 71 passed / 45 failed.
 | Extra compact-token segments are accepted | Confirmed malformed-token acceptance; keep strict. |
 | ID-token signature is not verified | Critical security gap. The fixture intentionally has no valid cryptographic signature; keep strict. |
 | ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The test now directly requires `validateIdToken()` to reject a missing `sub`; it remains a failing regression expectation until the implementation is corrected. |
-| KeycloakUser authentication identifier resolves to null despite the model declaring email as its identifier | Confirmed inconsistency in the current model implementation; preserve as a regression finding. |
+| KeycloakUser authentication identifier resolves to null despite the model declaring email as its identifier | Confirmed inconsistency when an email is supplied; preserve as a regression finding. A separate passing test confirms that a profile without email does not silently fall back to `sub`. |
 
 The tests do not establish that the package's access-token claims are
 cryptographically trustworthy. Parsing a JWT payload is not signature
