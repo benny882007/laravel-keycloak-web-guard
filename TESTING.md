@@ -1,7 +1,7 @@
 # Regression tests
 
-This branch contains six dependency-free PHP regression runners. Together
-they currently define **103 test cases**. They exercise package classes using
+This branch contains seven dependency-free PHP regression runners. Together
+they currently define **110 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,6 +23,7 @@ Composer executes the runners in this order:
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure and stale-user cleanup (19 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
+7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing and Gate/Auth extension registration (7 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -252,3 +253,18 @@ The production service currently calls `Cache::put($cacheKey, $configuration)` w
 The README advertises testing with Laravel 5.8 and Laravel 7, 8, 9, 10 and 11. The package metadata currently requires Guzzle `^6.5|^7.0`, but declares neither a PHP platform requirement nor Illuminate/Laravel version constraints. This means Composer does not enforce the advertised framework matrix or a minimum PHP version. The source uses nullable parameter types (at least PHP 7.1 syntax), while the test runners use PHP 7+ features such as `Throwable` and scalar/return type declarations. These observations are a source inventory, not a verified compatibility claim.
 
 The current dependency-free runners do not boot Laravel and cannot prove service-provider auto-discovery, Auth provider/driver registration, facade resolution, middleware aliases, route registration, session middleware ordering, or Guzzle 6/7 integration. Those require a real Laravel application for each supported major version, with Composer resolving the actual framework and PHP constraints.
+
+
+### 7. Service provider wiring — `tests/provider-run.php`
+
+| Test | What it verifies |
+|---|---|
+| Custom guard extension | The provider registers the `keycloak-web` driver extension callback. |
+| Facade service binding | The `keycloak-web` container binding is registered. |
+| Middleware group | The `keycloak-web` group starts the session before the authentication middleware. |
+| Middleware aliases | Both role middleware aliases are registered. |
+| Route registration | Configured routes receive their expected names and the disabled route is omitted. |
+| Auth provider and Gate | The `keycloak-users` provider and `keycloak-web` Gate ability are registered. |
+| Config publishing | The package config is published and merged under `keycloak-web`. |
+
+These tests load the real package service-provider class but use minimal test doubles for Laravel's container, facades and router. They verify the provider's registration calls and route configuration in isolation. They do **not** boot Laravel, exercise Composer package auto-discovery, instantiate a real AuthManager guard, or prove framework-version compatibility.
