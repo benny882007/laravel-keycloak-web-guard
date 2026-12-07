@@ -463,6 +463,48 @@ httpTest('returns an empty profile for malformed UserInfo JSON', function (): vo
     httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
 });
 
+httpTest('rejects a scalar UserInfo JSON response', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, 'true'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+httpTest('rejects UserInfo responses without a subject', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode(['email' => 'user@example.test'])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+httpTest('rejects UserInfo responses with an empty subject', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => '',
+            'email' => 'user@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
+httpTest('rejects UserInfo responses with a non-string subject', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 123,
+            'email' => 'user@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+});
+
 httpTest('returns an empty profile when the UserInfo request throws a Guzzle exception', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
