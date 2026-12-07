@@ -12,12 +12,12 @@ namespace Illuminate\Support {
 
         protected function publishes($paths, $group = null)
         {
-            TestProviderState::$published = [$paths, $group];
+            \\TestProviderState::$published = [$paths, $group];
         }
 
         protected function mergeConfigFrom($path, $key)
         {
-            TestProviderState::$merged = [$path, $key];
+            \\TestProviderState::$merged = [$path, $key];
         }
     }
 }
