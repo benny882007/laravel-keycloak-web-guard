@@ -54,7 +54,9 @@
             "php -l tests/callback-run.php",
             "php -l tests/guard-run.php",
             "php -l tests/middleware-run.php",
-            "php -l tests/provider-run.php"
+            "php -l tests/provider-run.php",
+            "php -l tests/coverage-bootstrap.php",
+            "php -l tests/coverage-report.php"
         ]
     }
 }
