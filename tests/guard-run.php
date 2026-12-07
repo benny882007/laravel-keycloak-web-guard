@@ -100,13 +100,10 @@ namespace {
 
     function newGuard(\Illuminate\Contracts\Auth\UserProvider $provider)
     {
-        $guard = new \Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard(
+        return new \Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard(
             $provider,
             new \Illuminate\Http\Request()
         );
-        \Illuminate\Support\Facades\Auth::$activeGuard = $guard;
-
-        return $guard;
     }
 
     $passed = 0;
@@ -256,6 +253,7 @@ namespace {
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'guard-user'];
 
         $guard = newGuard($providerWithUser);
+        \Illuminate\Support\Facades\Auth::$activeGuard = $guard;
         guardAssertSame(true, $guard->authenticate());
 
         global $dispatchedEvents;
