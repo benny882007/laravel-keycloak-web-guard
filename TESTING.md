@@ -248,9 +248,18 @@ revealed a defect in the Composer script definition:
 - Therefore **none of the three jobs establishes a passing regression suite**.
 
 The Composer scripts have since been changed to arrays of individual
-commands. The next Actions run must confirm that all seven runners actually
-execute on PHP 7.4, 8.2 and 8.4. Until then, the regression suite remains
-unverified.
+commands. The next Actions run, [47905245606](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905245606),
+confirmed that all nine syntax checks and the first runner execute on all
+three PHP versions. The first runner reported **15 passed, 9 failed** on each
+version. Its failures concern existing implementation gaps (JWT validation
+and the user authentication identifier), not PHP-version-specific behavior.
+The Composer test script stops at that first failing runner, so the remaining
+six runners were not executed in this run.
+
+The workflow has now been changed to run lint and each of the seven runners
+independently, continuing after a failing runner and preserving the full log.
+This allows the next run to expose the complete failure inventory in every
+PHP matrix job. That workflow change has not yet been executed.
 
 
 ## Syntax validation
@@ -377,9 +386,14 @@ branch. Each matrix job uploads its console log as a 14-day artifact,
 including when the test command fails. The workflow has read-only repository
 permissions and does not install Laravel, PHPUnit or contact Keycloak.
 
-The workflow definition is active in GitHub and the first run was observed.
-That run exposed a Composer script portability/command-chaining issue rather
-than a production-code failure. The scripts have been corrected to use
-separate Composer commands; the correction itself still requires a fresh
-Actions run. Do not interpret the earlier green PHP 7.4/8.2 job statuses as
-test-suite passes, because only syntax checks ran in those jobs.
+The workflow definition is active in GitHub. The initial run
+[47904839497](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47904839497)
+exposed the Composer command-chaining issue. The corrected run
+[47905245606](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47905245606)
+executed lint and the first regression runner on PHP 7.4, 8.2 and 8.4. Each
+reported 15 passing and 9 failing cases. The remaining six runners were
+skipped because Composer stops after the first failed script. The workflow
+has now been updated to execute every runner independently and continue
+after failures; this latest workflow revision still needs a fresh Actions
+run. The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint
+only and are not test-suite passes.
