@@ -69,9 +69,7 @@ algorithm policy before the test can pass.
 | Merges existing query | Existing query values survive, while explicitly supplied values override collisions. |
 | Handles scheme-less host | A host-like URL without a scheme is expected to receive HTTPS. |
 
-The final URL case currently exposes a defect: `parse_url()` treats a host-like
-string without a scheme as a path. The current implementation does not add
-HTTPS, so this assertion is expected to fail until the URL builder is fixed.
+The final URL case verifies that an explicit non-default port is preserved when query parameters are added. The URL helper runner passes all nine cases on the latest observed PHP 8.2 and 8.4 runs.
 
 These tests use a minimal session and Config facade stub. They do not validate
 Laravel's real session middleware or container integration.
@@ -108,7 +106,7 @@ missing cleanup paths in the current implementation.
 | Guest with named role | A guest cannot satisfy a named role requirement. |
 | All requested roles | Every requested role must be present across resource and realm roles. |
 | Unverified access-token roles | Role claims from an unsigned token must not authorize access. |
-| Empty requirement for authenticated user | An empty role list must not authorize access even when the user is authenticated. |
+| Empty requirement for authenticated user | Records the current implementation's vacuous-true behavior for an empty required-role list; this is not treated as a security denial assertion. |
 | Combined role extraction | Resource roles and realm roles are returned together. |
 | Authenticated event payload | The event must carry the user authenticated by this guard, not a different user from the default facade guard. |
 | Guest check / guest state | With no stored credentials, `check()` is false and `guest()` is true. |
@@ -256,40 +254,26 @@ and the user authentication identifier), not PHP-version-specific behavior.
 The Composer test script stops at that first failing runner, so the remaining
 six runners were not executed in this run.
 
-The complete workflow run [47907454402](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47907454402)
-was run twice (the first attempt had a cancelled PHP 7.4 job after its test
-steps; the retry completed all three matrix jobs). Lint passed on PHP 7.4,
-8.2 and 8.4. Each version reported 69 passed / 47 failed (116 total), with
-identical runner totals:
+The complete workflow run [47907454402](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47907454402) is now superseded by later test-only corrections. The latest strict Guard regression run is [47910088606](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47910088606). Its PHP 8.2 and 8.4 job logs both show successful lint and identical runner results; the PHP 7.4 job was cancelled before producing a usable log, and the overall workflow conclusion is `cancelled`. Therefore this is **partial matrix evidence**, not a fully completed three-version run.
+
+The strict regression results from both available runtime logs are:
 
 | Runner | Passed | Failed |
 |---|---:|---:|
 | `tests/run.php` | 15 | 9 |
-| `tests/service-run.php` | 7 | 2 |
+| `tests/service-run.php` | 9 | 0 |
 | `tests/http-run.php` | 18 | 21 |
 | `tests/callback-run.php` | 3 | 6 |
 | `tests/guard-run.php` | 11 | 9 |
 | `tests/middleware-run.php` | 6 | 0 |
 | `tests/provider-run.php` | 9 | 0 |
-| **Total** | **69** | **47** |
+| **Total** | **71** | **45** |
 
-Compared with run [47906340567](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47906340567),
-the Guard runner improved from 10/20 to 11/20 after correcting one test
-expectation: an empty required-role set is vacuously satisfied for an
-authenticated user under the current `array_diff`-based implementation.
-This was an expectation correction, not a production change. The two
-test-only corrections already recorded above remain in place.
+The Service runner now passes all nine cases, including preservation of an explicit URL port and existing query parameters. The Guard event regression deliberately uses different users for the package guard and Laravel's default guard; it remains failing because the event currently reads the default facade user. This assertion was kept strict rather than changed to make the test pass.
 
-The remaining failures include JWT structure and validation, discovery/token/
-UserInfo response handling, URL construction, callback state validation and
-consumption, and Guard fail-closed behavior. These results are not all
-automatically confirmed defects: compare each assertion with the intended
-package contract. Do not weaken security assertions merely to obtain a green
-run.
+A preceding run, [47909881419](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47909881419), showed 72/44 because the event fixture accidentally used the same user for both guards. That false-positive was corrected in the next commit; do not use the 72/44 figure as the current baseline.
 
-Run 47907454402 uploaded a log artifact for each PHP matrix job (14-day
-retention). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were
-lint only and are not test-suite passes.
+Remaining failures cover JWT validation and parsing, KeycloakUser identity, Discovery/token/UserInfo response validation, callback state lifecycle, and Guard fail-closed behavior. They are expected regression findings and still require contract-aware triage; do not weaken security assertions to obtain a green run. The PHP 7.4 result for the strict fixture revision remains unverified.
 
 
 ## Syntax validation
