@@ -27,11 +27,13 @@ Exit: isolated, deterministic tests and one reliable suite command.
 
 ## Phase 2 — Authentication and authorization security (critical)
 
-- [ ] Complete Guard transitions: provider null, token loss, profile failure, repeated checks and re-authentication.
+- [x] Cover provider null, token loss, profile failure and repeated check caching.
+- [ ] Cover explicit re-authentication after a changed profile and token.
 - [x] Add isolated checks for absent and malformed role claims, alongside guest/empty/mixed resource and realm role cases.
-- [ ] Verify malformed nested resource/realm claim containers and non-string role entries.
+- [x] Add regression cases for scalar resource/realm containers and non-string role entries.
+- [ ] Verify malformed nested objects, mixed numeric/string role arrays and empty resource names.
 - [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
-- [ ] Verify model/provider/Guard identifier consistency.
+- [ ] Verify and fix model/provider/Guard identifier consistency (static audit found `KeycloakUser` returns an uninitialized email property).
 - [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -87,4 +89,4 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 87 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
+The inventory currently contains 91 defined cases across six runners. This is a source-level count, not a passing-test count. The full PHP suite has not been executed in a confirmed runtime. Expected-failure assertions remain documented in TESTING.md and AUDIT.md.
