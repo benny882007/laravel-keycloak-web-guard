@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **118 test cases**. They exercise package classes using
+they currently define **123 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (24 cases).
+1. `tests/run.php` — token, model and provider tests (29 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (9 cases).
@@ -123,7 +123,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 2 | Email authentication identifier and filtering of non-fillable profile fields. |
-| User provider | 1 | Configured model is instantiated from credentials. |
+| User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
 | JWT signature | 1 | An ID token with an unverified signature must be rejected. |
 | Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
 
