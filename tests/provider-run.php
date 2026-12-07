@@ -255,7 +255,7 @@ namespace {
         $provider->register();
 
         providerAssertSame(true, isset(\Illuminate\Support\Facades\Auth::$guards['keycloak-web']));
-        providerAssertSame('keycloak-web', array_key_first(\Illuminate\Support\Facades\Auth::$guards));
+        providerAssertSame('keycloak-web', array_keys(\Illuminate\Support\Facades\Auth::$guards)[0]);
     });
 
     providerTest('binds the Keycloak service facade accessor', function () {
