@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains six dependency-free PHP regression runners. Together
-they currently define **67 test cases**. They exercise package classes using
+they currently define **69 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -18,7 +18,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (21 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, token exchange, refresh, UserInfo and HTTP failure tests (19 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (21 cases).
 4. `tests/callback-run.php` — callback errors, state validation, code exchange and redirect lifecycle (7 cases).
 5. `tests/guard-run.php` — guest and authenticated role checks (5 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -113,6 +113,8 @@ returns true for an empty requested list because `array_diff([], ...)` is empty.
 
 | Test | What it verifies |
 |---|---|
+| Discovery cache miss | OpenID configuration is fetched and stored when the cache is empty. |
+| Discovery cache hit | A second service instance reuses cached configuration without another discovery request. |
 | Discovery transport failure | A discovery request exception is wrapped with context and prevents the token exchange request. |
 | Malformed discovery JSON | Invalid discovery JSON must stop processing before a token request is attempted. |
 | Non-200 discovery response | An unsuccessful discovery response must stop processing before a token request is attempted. |
