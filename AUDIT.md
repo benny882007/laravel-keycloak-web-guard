@@ -101,12 +101,12 @@ without breaking relative URL handling.
 
 `KeycloakWebGuard::hasRole()` returns the result of
 `empty(array_diff((array) $roles, $this->roles($resource)))`. When the
-requested role list is empty, `array_diff([], ...)` is empty and
-`empty([])` is true, including for a guest because the role lookup returns
-false and the empty requested list still has no differences. Callers that
-pass an empty role requirement can therefore receive an authorization
-success. The guard regression runner now covers both guest and authenticated
-empty-role calls. This is a static finding; the regression runner has not
+authenticated user's role lookup returns an array, an empty requested list
+makes `array_diff([], roles)` empty and `empty([])` true, so the guard
+authorizes an empty requirement. For a guest, `roles()` returns boolean
+`false`; passing that to `array_diff()` raises a PHP `TypeError` instead
+of returning a clean denial. The guard regression runner now covers both
+guest and authenticated empty-role calls. This is a static finding; the regression runner has not
 been executed in a PHP runtime.
 
 ### Role middleware behavior still needs dedicated coverage
