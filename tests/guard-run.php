@@ -300,7 +300,7 @@ namespace {
         try {
             $guard->authenticate();
         } catch (\Vizir\KeycloakWebGuard\Exceptions\KeycloakCallbackException $exception) {
-            guardAssertSame('User cannot be authenticated.', $exception->getMessage());
+            guardAssertSame('[Keycloak Error] User cannot be authenticated.', $exception->getMessage());
             guardAssertSame(null, \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken);
             return;
         }
