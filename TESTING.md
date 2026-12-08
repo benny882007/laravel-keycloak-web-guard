@@ -26,9 +26,10 @@ CI run [47988556788](https://github.com/benny882007/laravel-keycloak-web-guard/a
 197 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 64 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
 15/1, HTTP 35/25, callback 6/6, Guard 20/11, middleware 7/0 and provider
-12/0 (passed/failed). The four additions since the previous 191-case matrix
+12/0 (passed/failed). The six additions since the previous 191-case matrix
 cover percent-encoded URL query keys, Discovery cache isolation by realm and
-base URL, and an expired access token without a refresh token.
+base URL, an expired access token without a refresh token, and malformed nested
+role-claim containers.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. Path coverage is 38.98% (168/431) on PHP 7.4
