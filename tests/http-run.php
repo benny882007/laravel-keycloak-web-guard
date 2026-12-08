@@ -398,7 +398,7 @@ httpTest('reuses cached discovery configuration without another discovery reques
 });
 
 httpTest('does not reuse cached Discovery data across different realms', function (): void {
-    \\Illuminate\\Support\\Facades\\Cache::reset();
+    \Illuminate\Support\Facades\Cache::reset();
 
     $firstClient = new FakeKeycloakHttpClient([
         discoveryResponse(),
