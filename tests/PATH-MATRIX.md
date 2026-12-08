@@ -1,0 +1,73 @@
+# Feasible source-level path matrix
+
+This matrix records meaningful, finite combinations of inputs and outcomes. It is intentionally not a Cartesian product of every field: many combinations are mutually exclusive, redundant, or unbounded. Each row represents a distinct control-flow path or a security-relevant transition.
+
+## KeycloakService — Discovery and cache
+
+| Dimension | Feasible outcomes | Evidence / status |
+|---|---|---|
+| Shared cache disabled | No cache read/write; each new service loads Discovery | Disabled-cache test — PASS |
+| Cache enabled | Miss then store; hit and reuse; malformed cached value rejected/reloaded | Three named cache tests — PASS or strict expected-failure for malformed value |
+| Discovery transport | HTTP 200; non-200; Guzzle transport exception | Positive, non-200 and exception cases |
+| Discovery body | Object; malformed JSON; scalar JSON | Named malformed/scalar tests — strict regressions |
+| Trust and endpoints | Matching issuer; substituted issuer; missing/wrong-type token endpoint; missing/wrong-type UserInfo endpoint; HTTP and relative endpoints | Named endpoint/issuer tests — strict regressions where current source is unsafe |
+| Cache expiry | No TTL contract is currently defined by production code | Blocked: agree a cache lifetime policy before adding clock/expiry expectations |
+
+## KeycloakService — token exchange, refresh and invalidation
+
+| Flow | Finite dimensions | Evidence / status |
+|---|---|---|
+| Authorization-code exchange | Client secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing-access body × transport exception | Existing named cases cover the meaningful combinations |
+| Refresh exchange | Refresh token absent/present × secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing/non-string access token × transport exception | Existing named cases cover the meaningful combinations |
+| Refresh decision | Non-array credentials; access token absent; refresh token absent; token unexpired; token expired with successful/failed refresh | Existing cases cover the decision outcomes; expired success and failure include session persistence/cleanup assertions |
+| Refresh invalidation | HTTP 204 accepted; other status rejected; transport exception; client secret absent/present | HTTP 204, non-204 and exception tests — PASS |
+| Guzzle error logging | Exception without response; response without request accessor; response and request accessor | Three named cases — PASS |
+
+## KeycloakService — UserInfo
+
+| Dimension | Feasible outcomes | Evidence / status |
+|---|---|---|
+| Access token and ID token | Valid; absent/invalid; expired access token requiring refresh | Existing token/profile and refresh-path cases |
+| UserInfo endpoint | Valid HTTPS URL; missing; non-string; insecure HTTP URL | Named endpoint cases; unsafe endpoint outcomes remain strict regressions |
+| HTTP response | 200; non-200; transport exception | Named positive, non-200 and exception cases |
+| Body | Valid object; malformed JSON; scalar JSON | Named positive/malformed/scalar cases |
+| Subject binding | Matching; mismatching; missing; empty; non-string | Named subject cases; mismatches and invalid forms remain strict regressions |
+
+## Guard — authentication and roles
+
+| Dimension | Feasible outcomes | Evidence / status |
+|---|---|---|
+| Credentials | Absent; incomplete; complete | Named Guard cases |
+| Profile resolution | Valid profile; null provider; empty profile; lookup failure | Named cases; several fail-closed expectations remain strict regressions |
+| Debug behavior | Debug disabled returns false; debug enabled throws callback exception | Named cases |
+| Repeated authentication | Cached authenticated user; missing credentials after prior success; failed profile after prior success | Named repeated-check/stale-user cases |
+| Role claims | No claims; valid resource roles; valid realm roles; both; malformed scalar containers; numeric role values; unsigned access token | Named cases; malformed and unsigned-token outcomes remain strict regressions |
+| Role selection | Default client resource; explicit resource; empty role list; named role; guest vs authenticated | Named cases |
+| Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit authentication | GAP: add a test proving stale identity is replaced and old identity is not retained |
+
+## Callback — OAuth state/code/error transitions
+
+| Dimension | Feasible outcomes | Evidence / status |
+|---|---|---|
+| Provider error | Error with description; error without description; provider error with invalid state | Named cases |
+| State | Missing; mismatch; valid; replay after successful callback | Named cases; replay/state-consumption strict regressions remain |
+| Authorization code | Missing; present | Named cases |
+| Token validation | Accepted; rejected | Named success/failure cases |
+| Terminal cleanup | Provider error, invalid state, token-exchange failure, validation failure, success | State consumption and cleanup are strict regression expectations; current controller does not consume state on every terminal path |
+
+## Guard and callback integration gaps
+
+These are not Xdebug-only edges. They require either additional test doubles with a faithful contract or the optional Laravel integration layer:
+
+1. Re-authenticate the same Guard instance after credentials/profile change and verify the new user replaces the old user.
+2. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
+3. Exercise malformed nested role structures and mixed role arrays; assert fail-closed behavior without warnings or type errors.
+4. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
+5. Exercise the real session and route middleware pipeline only in the optional integration layer, not by making the dependency-free suite depend on Laravel.
+
+## Interpretation
+
+- A row marked GAP is an actionable missing scenario, not an instruction to alter production code on this branch.
+- Strict expected-failure tests remain valid evidence even while the CI matrix is red.
+- Add a test when it provides a new source-level path or a meaningful security transition; do not add one solely to raise an Xdebug path percentage.
+- Mark a gap complete only after the new named case is run on PHP 7.4, 8.2 and 8.4 and its result is documented.

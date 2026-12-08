@@ -35,7 +35,7 @@ This file maps meaningful source conditions to existing named regression scenari
 | URL parser branches | relative URL; scheme-less authority; HTTPS URL; host-only URL; explicit port; query absent/present; fragment without equals; embedded equals; caller values override existing query |
 | Authorization token exchange | successful 200; non-200; malformed JSON; Guzzle exception; client secret absent/present |
 | Refresh exchange | missing refresh token; successful 200; non-200; malformed/scalar JSON; missing replacement access token; transport exception; client secret absent/present |
-| Refresh invalidation | 204 success; non-204 rejection; Guzzle exception; client secret present |
+| Refresh invalidation | HTTP 204 success; non-204 rejection; Guzzle exception; client secret present; separate test asserts the successful request is POST with the refresh token |
 | Discovery and cache | cache disabled (no shared cache read/write, fresh request per service); cache miss/hit; malformed cached value; malformed/scalar/non-200 Discovery; issuer mismatch; invalid/missing endpoint; transport exception |
 | UserInfo retrieval | valid profile; non-200; malformed/scalar JSON; missing/empty/non-string/mismatched subject; missing/invalid endpoint; transport exception |
 | refreshTokenIfNeeded | non-array credentials; missing access token; missing refresh token; unexpired token; expired token with successful/failed refresh |

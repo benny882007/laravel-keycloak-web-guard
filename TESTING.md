@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **186 test cases**: token/model/provider 58, service 15,
-HTTP/OIDC 55, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **188 test cases**: token/model/provider 58, service 15,
+HTTP/OIDC 57, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,7 +23,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (58 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (15 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (55 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (57 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
@@ -79,7 +79,7 @@ All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
 `KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
-Current full matrix [47972467759](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972467759), commit `cb59e34f68f648de53c1b69ab0cb6361a14b1173`, reports **125 passed / 61 failed** on each PHP version (186 cases total). All 30 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47973580411](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47973580411), commit `c092f8bcac55ec284d3e1d02a354bdeccbb257f1`, reports **127 passed / 61 failed** on each PHP version (188 cases total). All 32 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:
