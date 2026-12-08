@@ -270,3 +270,14 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - Changed paths are limited to `tests/**`, `composer.json`, `ROADMAP.md`, `TESTING.md`, `AUDIT.md`, and `.github/workflows/php-tests.yml`. No `src/` or other production files appear in the comparison.
 - No pull request exists for this branch. No merge was performed. The default branch was not changed.
 - This scope check does not close the remaining timing/order-dependence items or replace the final repeatable performance comparison.
+### O2 execution note — in-process order/state audit
+
+- Audited all seven runner wrappers and mutable fixture declarations. No runner permutation was claimed as an in-process test: the seven runners are intentionally separate PHP processes because they define overlapping global classes and functions.
+- tests/run.php: per-case objects are constructed locally; the two temporary error handlers are restored in finally; the shared Auth::$roleCalls observation is explicitly reset before its assertion. No cross-case mutable fixture leak was found.
+- tests/guard-run.php: guardTest() resets Keycloak token/profile/saved-token state, default Auth driver/user, debug config and dispatched events before every case.
+- tests/callback-run.php: callbackTest() calls resetCallbackFakes() before every case, including callback state, token, Auth result and event history.
+- tests/http-run.php and tests/service-run.php: cache and session fakes are reset before each case; HTTP clients/responses are created by case-local fixtures.
+- tests/middleware-run.php: authentication state, allowed roles and recorded calls are reset before each case.
+- tests/provider-run.php: each stateful case calls providerFixture(), which resets Auth provider/guard registries, config, Gate abilities and provider publication/merge observations before constructing a fresh container/provider. The facade-accessor reflection and exception-type cases do not mutate that fixture.
+- No confirmed in-process order leak was found in the current 156-case harness. This is a source-level reset audit, not a randomized execution proof. The runners execute cases immediately rather than registering callbacks, and permuting runner processes cannot reveal shared PHP state; a full registration/reordering rewrite is not justified solely to simulate that.
+- Outcome: order/state audit complete; retain process isolation and per-case reset checks. Reopen only if a future test adds mutable shared state without a matching reset or demonstrates an order-sensitive failure.
