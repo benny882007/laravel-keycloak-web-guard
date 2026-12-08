@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestReporter.php';
 require_once __DIR__ . '/TestFixtures.php';
 
 require __DIR__ . '/IlluminateServiceStubs.php';
@@ -90,10 +91,10 @@ function httpTest(string $name, callable $callback): void
         session()->reset();
         $callback();
         $passed++;
-        echo "PASS: {$name}\n";
+        \TestReporter::passed($name);
     } catch (Throwable $exception) {
         $failed++;
-        echo "FAIL: {$name} — {$exception->getMessage()}\n";
+        \TestReporter::failed($name, $exception);
     }
 }
 
@@ -726,5 +727,5 @@ httpTest('does not use a refreshed token with a non-string access token', functi
     httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
 });
 
-echo "\nHTTP result: {$passed} passed, {$failed} failed\n";
+\TestReporter::summary('HTTP', $passed, $failed);
 exit($failed === 0 ? 0 : 1);

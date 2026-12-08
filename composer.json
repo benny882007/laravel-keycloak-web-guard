@@ -48,6 +48,7 @@
         "lint": [
             "php -l tests/TestFixtures.php",
             "php -l tests/TestAssertions.php",
+            "php -l tests/TestReporter.php",
             "php -l tests/IlluminateAuthStub.php",
             "php -l tests/IlluminateServiceStubs.php",
             "php -l tests/run.php",

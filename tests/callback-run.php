@@ -123,6 +123,7 @@ namespace Vizir\KeycloakWebGuard\Facades {
 
 namespace {
     require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestReporter.php';
 
     require __DIR__ . '/../src/Exceptions/KeycloakCallbackException.php';
     require __DIR__ . '/../src/Controllers/AuthController.php';
@@ -192,10 +193,10 @@ namespace {
         try {
             $callback();
             $passed++;
-            echo "PASS: {$name}\n";
+            \TestReporter::passed($name);
         } catch (\Throwable $exception) {
             $failed++;
-            echo "FAIL: {$name} — {$exception->getMessage()}\n";
+            \TestReporter::failed($name, $exception);
         }
     }
 
@@ -339,6 +340,6 @@ namespace {
         }, 'Invalid state');
     });
 
-    echo "\nCallback result: {$passed} passed, {$failed} failed\n";
+    \TestReporter::summary('Callback', $passed, $failed);
     exit($failed === 0 ? 0 : 1);
 }

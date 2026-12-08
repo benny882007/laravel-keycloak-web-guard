@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestReporter.php';
 require_once __DIR__ . '/TestFixtures.php';
 
 require __DIR__ . '/IlluminateAuthStub.php';
@@ -31,10 +32,10 @@ function test(string $name, callable $callback): void
     try {
         $callback();
         $passed++;
-        echo "PASS: {$name}\n";
+        \TestReporter::passed($name);
     } catch (Throwable $exception) {
         $failed++;
-        echo "FAIL: {$name} — {$exception->getMessage()}\n";
+        \TestReporter::failed($name, $exception);
     }
 }
 
@@ -732,5 +733,5 @@ test('rejects an empty authorized-party claim even with a single audience', func
     }, 'A present but empty azp claim must not be treated as if it were absent');
 });
 
-echo "\nResult: {$passed} passed, {$failed} failed\n";
+\TestReporter::summary('Token/Model/Provider', $passed, $failed);
 exit($failed === 0 ? 0 : 1);

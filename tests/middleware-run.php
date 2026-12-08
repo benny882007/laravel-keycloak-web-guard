@@ -45,6 +45,7 @@ namespace Illuminate\Support\Facades {
 
 namespace {
     require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestReporter.php';
 
     require __DIR__ . '/../src/Middleware/KeycloakAuthenticated.php';
     require __DIR__ . '/../src/Middleware/KeycloakCan.php';
@@ -64,10 +65,10 @@ namespace {
         try {
             $callback();
             $passed++;
-            echo "PASS: {$name}\n";
+            \TestReporter::passed($name);
         } catch (\Throwable $exception) {
             $failed++;
-            echo "FAIL: {$name} — {$exception->getMessage()}\n";
+            \TestReporter::failed($name, $exception);
         }
     }
 
@@ -137,6 +138,6 @@ namespace {
         });
     });
 
-    echo "\nMiddleware result: {$passed} passed, {$failed} failed\n";
+    \TestReporter::summary('Middleware', $passed, $failed);
     exit($failed === 0 ? 0 : 1);
 }

@@ -82,6 +82,7 @@ namespace Illuminate\Session\Middleware {
 
 namespace {
     require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestReporter.php';
 
     use Vizir\KeycloakWebGuard\KeycloakWebGuardServiceProvider;
 
@@ -256,10 +257,10 @@ namespace {
         try {
             $callback();
             $passed++;
-            echo "PASS: {$name}\n";
+            \TestReporter::passed($name);
         } catch (Throwable $exception) {
             $failed++;
-            echo "FAIL: {$name} — {$exception->getMessage()}\n";
+            \TestReporter::failed($name, $exception);
         }
     }
 
@@ -396,6 +397,6 @@ namespace {
         providerAssertSame('Access denied', $exception->getMessage());
     });
 
-    echo "\nProvider result: {$passed} passed, {$failed} failed\n";
+    \TestReporter::summary('Provider', $passed, $failed);
     exit($failed === 0 ? 0 : 1);
 }
