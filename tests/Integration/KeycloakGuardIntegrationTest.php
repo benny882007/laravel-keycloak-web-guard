@@ -174,6 +174,19 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertNull(session()->get('_keycloak_state'));
     }
 
+    public function test_provider_error_is_not_processed_before_state_validation(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->withoutExceptionHandling();
+
+        try {
+            $this->get('/callback?error=access_denied&error_description=Cancelled');
+            $this->fail('A provider error without a valid state must be rejected as invalid state.');
+        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+            $this->assertSame('[Keycloak Error] Invalid state', $exception->getMessage());
+        }
+    }
+
     public function test_callback_consumes_state_when_authorization_code_is_missing(): void
     {
         $this->bindSessionBackedCallbackService();
