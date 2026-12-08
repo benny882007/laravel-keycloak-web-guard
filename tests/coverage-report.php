@@ -154,16 +154,20 @@ $decisionTotal = 0;
 $decisionCovered = 0;
 $nonDecisionEdges = 0;
 foreach ($branchCombined as $branch) {
-    if (count($branch['out']) < 2) {
+    $isDecision = count($branch['out']) >= 2;
+    if (!$isDecision) {
         $nonDecisionEdges += count($branch['out']);
-        continue;
     }
     foreach ($branch['out'] as $edgeIndex => $target) {
-        $decisionTotal++;
         $branchTotal++;
+        if ($isDecision) {
+            $decisionTotal++;
+        }
         if (!empty($branch['hits'][$edgeIndex])) {
             $branchCovered++;
-            $decisionCovered++;
+            if ($isDecision) {
+                $decisionCovered++;
+            }
         }
     }
 }
