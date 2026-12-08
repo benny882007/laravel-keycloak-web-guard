@@ -30,7 +30,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Inventory repeated runner/assertion helpers and namespace/global-state dependencies.
 - [x] Introduce a small shared PHP 7.4-compatible strict-assertion implementation while retaining runner-local wrappers and isolated processes.
 - [ ] Standardize PASS/FAIL output, exception reporting and runner summaries.
-- [ ] Verify every runner exits non-zero on assertion failure and restores modified error handlers/state.
+- [x] Verify every runner exits non-zero on assertion failure and resets its mutable fixtures/state between cases; verify temporary error handlers are restored with `finally`.
 - [ ] Compare case names and outcomes before/after; no case may silently disappear.
 
 **O3 — Test quality and fixture efficiency**
@@ -185,4 +185,13 @@ Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-ke
 - Seven runners retain their local assertion function names and call the shared implementation; this avoids broad call-site churn and preserves runner-specific exception/forbidden assertions.
 - Added the shared helper to Composer lint. Runner processes remain separate because their framework doubles define overlapping global classes.
 - Verification on PHP 7.4, 8.2 and 8.4: lint exit 0; all seven runner summaries unchanged at 95 passed / 61 failed across 156 cases. Coverage remained 88.78% (348/392) on PHP 7.4 and 88.25% (353/400) on PHP 8.2/8.4. The matrix remains red only because strict regression expectations still expose existing production defects.
-- Remaining O2 work: standardize runner summary/exception output, verify non-zero exit and state restoration systematically, and compare case names/outcomes mechanically.
+- Runner lifecycle audit: all seven runner exit codes were checked from CI logs on PHP 7.4/8.2/8.4. The four runners containing failures returned 1; the three clean runners returned 0. `tests/run.php` restores temporary error handlers in `finally`; service/HTTP/callback/Guard/middleware runners reset mutable state before each case; provider tests reset through `providerFixture()` (the final exception-only case does not use mutable fixture state). All 156 case names and their order match the pre-refactor baseline exactly, runner by runner.
+- Remaining O2 work: standardize PASS/FAIL output, exception reporting and runner summaries; run an explicit order-dependence check with runners invoked individually and in alternate sequences.
+
+
+### O2 execution note — runner lifecycle and scenario parity
+
+- Compared the seven runner files at baseline `db973ee` and post-refactor `44bded6` using their registered test names, in order: exact match in every file (48 + 9 + 43 + 12 + 27 + 6 + 11 = 156 cases; no additions, removals or reorderings).
+- Audited per-case resets: service and HTTP reset session/cache; callback resets facade/auth fakes and event state; Guard resets token/profile/auth/config/event state; middleware resets auth state; provider fixture resets provider/router/config state. Main runner's temporary error handlers are restored in `finally` blocks.
+- Verified actual `RUNNER_EXIT` values in CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856) on PHP 7.4, 8.2 and 8.4: run.php/http/callback/guard return 1 for failing assertions; service/middleware/provider return 0. Lint and coverage-report exit 0 on all three versions.
+- This confirms failure propagation and the existing isolation/reset design. It does not yet prove alternate-order independence; that remains an explicit O2 item.

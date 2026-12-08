@@ -117,3 +117,6 @@ truth case and is currently passing. It is not counted as a failure.
 All findings are recorded without changing `src/`, the default branch, or
 production behavior. The test branch remains test-only; no pull request or
 merge is created.
+
+
+Harness optimization verification (CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856)): all 156 registered scenario names and ordering are unchanged from baseline `db973ee`; per-runner exit statuses correctly reflect failing vs clean runners on PHP 7.4, 8.2 and 8.4. No production changes or assertion weakening.

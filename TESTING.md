@@ -498,3 +498,8 @@ of the 46 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). T
 ## Shared test support
 
 `tests/TestAssertions.php` contains the common strict identity assertion used by the seven isolated regression runners. Runner-local assertion names remain as thin wrappers so existing test intent and diagnostics stay readable. The helper is included in the Composer lint command. The runners remain separate processes because their Laravel test doubles define overlapping global classes.
+
+
+## Harness lifecycle and parity audit
+
+The shared assertion refactor was checked against the prior baseline (`db973ee`). Registered scenario names and order match exactly in all seven runners: 156/156 preserved (48 token/model/provider, 9 service, 43 HTTP/OIDC, 12 callback, 27 Guard, 6 middleware, 11 service-provider). CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856) confirms per-runner exit status on PHP 7.4, 8.2 and 8.4: runners with assertion failures return 1, clean runners return 0; lint and coverage report return 0. Mutable fake/session/cache state is reset by the corresponding runner before each test, provider state through `providerFixture()`, and temporary error handlers in the main runner are restored in `finally`. Alternate execution-order testing remains pending.
