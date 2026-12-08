@@ -74,8 +74,10 @@ guzzleContractTest('real Guzzle client performs Discovery and authorization-code
     TestAssertions::same('GET', $history[0]['request']->getMethod());
     TestAssertions::same('/realms/test/.well-known/openid-configuration', $history[0]['request']->getUri()->getPath());
     TestAssertions::same('POST', $history[1]['request']->getMethod());
-    TestAssertions::same('authorization_code', $history[1]['options']['form_params']['grant_type'] ?? null);
-    TestAssertions::same('authorization-code', $history[1]['options']['form_params']['code'] ?? null);
+    $form = [];
+    parse_str((string) $history[1]['request']->getBody(), $form);
+    TestAssertions::same('authorization_code', $form['grant_type'] ?? null);
+    TestAssertions::same('authorization-code', $form['code'] ?? null);
 });
 
 guzzleContractTest('real Guzzle client sends the bearer token to UserInfo', function (): void {
