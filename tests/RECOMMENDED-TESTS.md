@@ -112,3 +112,12 @@ Do not require arbitrary unknown extension fields to be persisted. Do not treat 
 - OpenID Foundation RP conformance testing: https://openid.net/certification/connect_rp_testing/
 - RFC 9700, OAuth 2.0 Security Best Current Practice: https://www.rfc-editor.org/rfc/rfc9700.html
 - OWASP Web Security Testing Guide, API authentication: https://wstg.owasp.org/latest/16-API_Testing/05-Testing_API_Authentication_Mechanisms/
+
+## Real Guzzle contract runner and dependency security finding
+
+A dedicated `tests/guzzle-contract-run.php` now exercises the package with the actual Guzzle client, MockHandler, middleware history, PSR-7 requests/responses and real exception classes. It checks Discovery followed by authorization-code exchange, UserInfo bearer-header behavior, an HTTP 503 at the token endpoint, and a connection exception during Discovery. The JWT fixtures in this runner are unsigned and are not signature-verification tests.
+
+The real-client runner is executed against Guzzle 7 on PHP 7.4. An attempted Guzzle 6.5 install was rejected by current Composer security-advisory blocking: the whole `^6.5` constraint resolved only to versions flagged by multiple advisories. The test workflow deliberately does not disable that protection or add advisory ignore entries. Therefore:
+- Guzzle 7 real-client compatibility is tested.
+- Guzzle 6.5 compatibility remains unverified and is a dependency-security concern, not a passing compatibility claim.
+- The package's production constraint still declares `^6.5|^7.0`; changing/removing Guzzle 6 support requires a separately authorized production-manifest change, outside this test-only branch.
