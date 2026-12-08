@@ -152,6 +152,36 @@ function httpService(FakeKeycloakHttpClient $client): KeycloakService
     return new KeycloakService($client);
 }
 
+function httpExpiredSessionCredentials(): array
+{
+    $credentials = userInfoToken('user-123');
+    $credentials['access_token'] = httpJwt(['exp' => time() - 60]);
+    $credentials['refresh_token'] = 'old-refresh';
+    $credentials['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+    session()->put(KeycloakService::KEYCLOAK_SESSION, $credentials);
+
+    return $credentials;
+}
+
+function httpReplacementTokenResponse(?string $idToken = null): array
+{
+    $replacement = userInfoToken('user-123');
+    $replacement['access_token'] = 'refreshed-access';
+    $replacement['refresh_token'] = 'rotated-refresh';
+    $replacement['token_type'] = 'Bearer';
+
+    if ($idToken !== null) {
+        $replacement['id_token'] = $idToken;
+    }
+
+    return $replacement;
+}
+
 function httpAssertRefreshRejectsChangedIdTokenClaims(array $originalClaims, array $refreshedClaims, string $refreshToken): void
 {
     $baseClaims = [
@@ -1110,27 +1140,13 @@ httpTest('clears the stored session token when refresh fails', function (): void
 });
 
 httpTest('clears refreshed session credentials when the replacement ID Token is invalid', function (): void {
-    $expired = userInfoToken('user-123');
-    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
-    $expired['refresh_token'] = 'old-refresh';
-    $expired['id_token'] = httpJwt([
-        'exp' => time() + 300,
-        'iss' => 'https://identity.example/realms/test',
-        'aud' => 'web-client',
-        'sub' => 'user-123',
-    ]);
-    session()->put(KeycloakService::KEYCLOAK_SESSION, $expired);
-
-    $replacement = userInfoToken('user-123');
-    $replacement['access_token'] = 'refreshed-access';
-    $replacement['refresh_token'] = 'rotated-refresh';
-    $replacement['token_type'] = 'Bearer';
-    $replacement['id_token'] = httpJwt([
+    $expired = httpExpiredSessionCredentials();
+    $replacement = httpReplacementTokenResponse(httpJwt([
         'exp' => time() + 300,
         'iss' => 'https://attacker.example/realms/other',
         'aud' => 'web-client',
         'sub' => 'user-123',
-    ]);
+    ]));
 
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -1143,21 +1159,8 @@ httpTest('clears refreshed session credentials when the replacement ID Token is 
 });
 
 httpTest('clears refreshed session credentials when UserInfo retrieval fails', function (): void {
-    $expired = userInfoToken('user-123');
-    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
-    $expired['refresh_token'] = 'old-refresh';
-    $expired['id_token'] = httpJwt([
-        'exp' => time() + 300,
-        'iss' => 'https://identity.example/realms/test',
-        'aud' => 'web-client',
-        'sub' => 'user-123',
-    ]);
-    session()->put(KeycloakService::KEYCLOAK_SESSION, $expired);
-
-    $replacement = userInfoToken('user-123');
-    $replacement['access_token'] = 'refreshed-access';
-    $replacement['refresh_token'] = 'rotated-refresh';
-    $replacement['token_type'] = 'Bearer';
+    $expired = httpExpiredSessionCredentials();
+    $replacement = httpReplacementTokenResponse();
 
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -1168,6 +1171,8 @@ httpTest('clears refreshed session credentials when UserInfo retrieval fails', f
     httpAssertSame([], httpService($client)->getUserProfile($expired));
     httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
     httpAssertSame(3, count($client->requests));
+    httpAssertSame('GET', $client->requests[2][0]);
+    httpAssertSame('Bearer refreshed-access', $client->requests[2][2]['headers']['Authorization'] ?? null);
 });
 
 httpTest('returns UserInfo when its subject matches the ID token subject', function (): void {
