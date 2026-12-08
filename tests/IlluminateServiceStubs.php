@@ -1,14 +1,18 @@
 <?php
 
 namespace GuzzleHttp {
-    interface ClientInterface
-    {
+    if (! interface_exists(ClientInterface::class)) {
+        interface ClientInterface
+        {
+        }
     }
 }
 
 namespace GuzzleHttp\Exception {
-    interface GuzzleException
-    {
+    if (! interface_exists(GuzzleException::class)) {
+        interface GuzzleException
+        {
+        }
     }
 }
 
