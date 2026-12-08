@@ -192,10 +192,10 @@ if ($branchTotal === 0 || $pathTotal === 0) {
     exit(2);
 }
 printf("Branch-edge coverage (all Xdebug edges): %.2f%% (%d/%d edges)\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
-printf("Decision-edge coverage (branches with multiple exits): %.2f%% (%d/%d edges)\n", $decisionTotal === 0 ? 100 : ($decisionCovered / $decisionTotal) * 100, $decisionCovered, $decisionTotal);
-printf("Non-decision edges excluded from decision metric: %d\n", $nonDecisionEdges);
+printf("Multi-exit branch-edge coverage (heuristic; 2+ outgoing edges): %.2f%% (%d/%d edges)\n", $decisionTotal === 0 ? 100 : ($decisionCovered / $decisionTotal) * 100, $decisionCovered, $decisionTotal);
+printf("Single-exit edges excluded from multi-exit metric: %d\n", $nonDecisionEdges);
 if ($decisionCovered < $decisionTotal) {
-    echo "Uncovered decision edges:\n";
+    echo "Uncovered multi-exit branch edges:\n";
     foreach ($branchCombined as $branchKey => $branch) {
         if (count($branch['out']) < 2) {
             continue;

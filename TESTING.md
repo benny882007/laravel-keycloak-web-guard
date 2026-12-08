@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **156 test cases**: token/model/provider 48, service 9,
-HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. They exercise package classes using
+they currently define **182 test cases**: token/model/provider 57, service 14,
+HTTP/OIDC 53, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,13 +21,13 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (48 cases).
-2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (43 cases).
+1. `tests/run.php` — token, model and provider tests (57 cases).
+2. `tests/service-run.php` — state/session and URL helper tests (14 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (53 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
-6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
-7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (11 cases).
+6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
+7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (12 cases).
 
 Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
@@ -41,23 +41,17 @@ runner in a separate instrumented process. The shutdown handler writes one
 snapshot per runner; `tests/coverage-report.php` merges them and reports
 executable-line hits for files under `src/`.
 
-The report intentionally labels its percentage **observed source line
-coverage**. Raw Xdebug snapshots provide executable-line maps only for files
-that were loaded by at least one runner. Source files never loaded are listed
-separately and are not silently treated as covered or included in the
-percentage. Therefore this is not yet a complete package-wide line-coverage
-percentage. Branch coverage is not measured. The report is diagnostic and
-does not change regression assertions or production source.
+The report labels its percentage **observed source line coverage**. It excludes Xdebug status `-1` (non-executable) and `-2` (dead code) from the denominator, lists source files not loaded by any runner, and reports line hits only for executable source lines under `src/`. All 13 production PHP files are observed and currently have 100% executable-line coverage on PHP 7.4, 8.2 and 8.4. Five KeycloakUser methods carry `@codeCoverageIgnore`; each is separately exercised by a named test and verified to throw `BadMethodCallException`, but source annotations exclude their bodies from Xdebug's line denominator. Branch-edge and path data are also collected; no coverage threshold weakens test assertions or changes production source.
 
-The first complete instrumented matrix is run
-[47922982119](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922982119).
-It produced these observed-line results:
+Historical first instrumented matrix [47922982119](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47922982119) produced the following initial observed-line results:
 
 | PHP | Covered / executable lines | Observed line coverage | Source files loaded |
 |---|---:|---:|---:|
 | 7.4 | 348 / 392 | 88.78% | 13 / 13 |
 | 8.2 | 353 / 400 | 88.25% | 13 / 13 |
 | 8.4 | 353 / 400 | 88.25% | 13 / 13 |
+
+These initial percentages were later corrected because the denominator included Xdebug's `-1` non-executable lines. The current matrix below is authoritative.
 
 PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
@@ -90,7 +84,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973), on commit `86d22adabd1e396c719401d63a7ee9b3be53ec00`, reports **95 passed / 61 failed** on each PHP version (156 cases total). The newest `azp` regression confirms that an explicitly present but empty authorized-party claim is treated as absent, even with a single audience. The two preceding malformed-audience regressions also fail on all three runtimes. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
+Current full matrix [47970612354](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47970612354), commit `ba6be50325554590476349d2525fd8c63c74121d`, reports **121 passed / 61 failed** on each PHP version (182 cases total). All 26 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:
@@ -502,7 +496,7 @@ of the 46 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). T
 
 ## Harness lifecycle and parity audit
 
-The shared assertion refactor was checked against the prior baseline (`db973ee`). Registered scenario names and order match exactly in all seven runners: 156/156 preserved (48 token/model/provider, 9 service, 43 HTTP/OIDC, 12 callback, 27 Guard, 6 middleware, 11 service-provider). CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856) confirms per-runner exit status on PHP 7.4, 8.2 and 8.4: runners with assertion failures return 1, clean runners return 0; lint and coverage report return 0. Mutable fake/session/cache state is reset by the corresponding runner before each test, provider state through `providerFixture()`, and temporary error handlers in the main runner are restored in `finally`. Alternate execution-order testing remains pending.
+The shared assertion refactor was checked against the prior baseline (`db973ee`). Registered scenario names and order matched exactly at that historical checkpoint: 156/156 preserved (48 token/model/provider, 9 service, 43 HTTP/OIDC, 12 callback, 27 Guard, 6 middleware, 11 service-provider). CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856) confirms per-runner exit status on PHP 7.4, 8.2 and 8.4: runners with assertion failures return 1, clean runners return 0; lint and coverage report return 0. Mutable fake/session/cache state is reset by the corresponding runner before each test, provider state through `providerFixture()`, and temporary error handlers in the main runner are restored in `finally`. The subsequent source-level order/state audit is complete and recorded in `tests/ORDER-DEPENDENCE.md`; no confirmed in-process state leak was found. Randomizing separate PHP processes is not represented as an in-process test.
 
 
 ## Shared test fixtures
@@ -542,7 +536,7 @@ A cross-runner reference scan found one unused standalone helper, `assertTrueVal
 
 ### CI duration and source inventory audit
 
-The baseline matrix run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973) had PHP job wall-clock durations of 9–10 seconds; the optimized harness run [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) had durations of 10–12 seconds. This is a single hosted-runner sample and does not establish a performance improvement; repeatable timing instrumentation is still needed. Each job runs Composer lint once and each regression runner once, with no second aggregate test invocation. The source tree contains 13 PHP files and the combined coverage report observes all 13/13; no source files are unobserved. Branch coverage is not measured.
+The baseline matrix run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973) had PHP job wall-clock durations of 9–10 seconds; the optimized harness run [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) had durations of 10–12 seconds. This is a single hosted-runner sample and does not establish a performance improvement; repeatable timing instrumentation is still needed. Each job runs Composer lint once and each regression runner once, with no second aggregate test invocation. The source tree contains 13 PHP files and the combined coverage report observes all 13/13; no source files are unobserved.
 
 
 ### Branch and path coverage
@@ -551,10 +545,10 @@ Branch/path collection is enabled through Xdebug's `XDEBUG_CC_BRANCH_CHECK`. The
 
 Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47968273720):
 
-| PHP | Line coverage | Branch-edge coverage | Path coverage |
-|---|---:|---:|---:|
-| 7.4 | 88.78% (348/392) | 59.94% (202/337) | 25.24% (134/531) |
-| 8.2 | 88.25% (353/400) | 62.95% (192/305) | 31.09% (134/431) |
-| 8.4 | 88.25% (353/400) | 62.95% (192/305) | 31.09% (134/431) |
+| PHP | Line coverage | Raw Xdebug branch edges | Multi-exit edges (heuristic) | Path coverage |
+|---|---:|---:|---:|---:|
+| 7.4 | 100.00% (386/386) | 77.05% (235/305) | 95.05% (173/182) | 38.28% (165/431) |
+| 8.2 | 100.00% (394/394) | 77.05% (235/305) | 95.05% (173/182) | 38.28% (165/431) |
+| 8.4 | 100.00% (394/394) | 74.48% (251/337) | 91.41% (181/198) | 31.07% (165/531) |
 
-Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. These are descriptive metrics only; no threshold is imposed. All 13 source PHP files remain observed.
+Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed.

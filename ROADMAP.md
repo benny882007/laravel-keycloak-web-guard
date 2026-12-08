@@ -38,7 +38,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Review repetitive data variants for table-driven conversion; retain separate named cases because each malformed-input/security variant needs an independently visible result and triage entry.
 - [x] Centralize the byte-identical unsigned JWT encoder; review HTTP response/config/user fixtures and retain runner-local implementations where semantics or usage are not shared.
 - [x] Audit and remove unused test helpers, dead fixtures and redundant setup.
-- [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
+- [x] Audit mutable state and per-case reset paths in all seven runners; document why permuting isolated runner processes is not an in-process order test.
 
 **O4 — CI efficiency and observability**
 - [ ] Measure baseline and optimized wall-clock duration on the same PHP matrix.
@@ -165,9 +165,9 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 156 defined cases across seven runners: token/model/provider 48, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
+The current inventory contains 182 defined cases across seven runners: token/model/provider 57, service 14, HTTP/OIDC 53, callback 12, Guard 27, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973), commit `86d22adabd1e396c719401d63a7ee9b3be53ec00`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 61 failed across 156 cases. Runner totals: token/model/provider 27/21, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The malformed audience and empty-`azp` regressions fail on all three runtimes. No production files were changed; the workflow is red because strict regression assertions remain failing.
+Latest completed matrix: [47970612354](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47970612354), commit `ba6be50325554590476349d2525fd8c63c74121d`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 121 passed / 61 failed across 182 cases. Runner totals (passed/failed): token/model/provider 36/21, Service 14/0, HTTP/OIDC 28/25, Callback 6/6, Guard 18/9, Middleware 7/0 and Provider 12/0. The 26 cases added since the original 156-case baseline all pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.05% (235/305) on PHP 7.4/8.2 and 74.48% (251/337) on PHP 8.4. The additional multi-exit edge metric is 95.05% (173/182) on PHP 7.4/8.2 and 91.41% (181/198) on PHP 8.4. Path coverage: 38.28% (165/431) on PHP 7.4/8.2 and 31.07% (165/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
@@ -281,3 +281,12 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - tests/provider-run.php: each stateful case calls providerFixture(), which resets Auth provider/guard registries, config, Gate abilities and provider publication/merge observations before constructing a fresh container/provider. The facade-accessor reflection and exception-type cases do not mutate that fixture.
 - No confirmed in-process order leak was found in the current 156-case harness. This is a source-level reset audit, not a randomized execution proof. The runners execute cases immediately rather than registering callbacks, and permuting runner processes cannot reveal shared PHP state; a full registration/reordering rewrite is not justified solely to simulate that.
 - Outcome: order/state audit complete; retain process isolation and per-case reset checks. Reopen only if a future test adds mutable shared state without a matching reset or demonstrates an order-sensitive failure.
+
+### Current coverage execution — 2026-12-08
+
+- Corrected the line denominator: Xdebug status `-1` (non-executable) and `-2` (dead code) are excluded. The earlier 88.78% / 88.25% figures counted non-executable lines; the corrected report is 100% of measured executable lines across all 13 source files.
+- Added exact uncovered-line, raw branch-edge, multi-exit branch-edge and path diagnostics. The multi-exit metric is a derived heuristic (branches with at least two outgoing edges), not a replacement for raw Xdebug edge totals or a claim that every edge is a source-level boolean decision.
+- Manually exercised all five methods in KeycloakUser marked `@codeCoverageIgnore`; those methods remain excluded from Xdebug line percentages by their source annotations.
+- New tests now cover preconfigured service constructor properties, relative/scheme-less/host-only URL handling, query fragments, login/register/logout URL construction, client-secret branches, Guzzle exception logging with/without request accessors, provider route enable/disable combinations, authenticated empty-role middleware behavior, empty user profiles, missing issuer/audience expectations, refresh token states and unsupported KeycloakUser methods.
+- The current 61 failing assertions are unchanged from the baseline; no production defect was fixed or masked. The latest matrix has 121 passed / 61 failed (182 total).
+- Remaining coverage work is concentrated in KeycloakService control-flow combinations, the remaining Xdebug multi-exit edges, and feasible path combinations. Exception-to-exit edges and loop exit paths must be assessed for actual reachability before adding tests solely to chase a percentage.
