@@ -96,7 +96,9 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
 - [x] Add expected-failure Guard regressions proving that unsigned and forged RS256-shaped access-token role claims cannot grant authorization.
 - [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, missing expected issuer/audience, unverified signatures, `alg: none`, forged RS256-shaped signatures, object-shaped `aud`, non-string audience-array entries, and empty `azp`.
-- [ ] Establish whether signing keys are intended to come from configured `realm_public_key` or Discovery `jwks_uri`; then test signature verification, algorithm policy, `kid` selection and rotation. Production currently implements neither JWKS retrieval nor static-key verification.
+- [x] Establish the documented signing-key contract from config/README: static Keycloak Realm public key via `KEYCLOAK_REALM_PUBLIC_KEY`, specifically RS256. The production code does not read it or verify signatures.
+- [ ] Confirm the exact accepted key encoding (Keycloak UI value versus PEM), then add signed-fixture tests for matching key, wrong key, forged signature and disallowed algorithm.
+- [ ] Keep JWKS discovery, `kid` selection and key rotation as optional future scope unless the package explicitly adopts a JWKS contract.
 - [ ] Ensure role claims are trusted only after signature verification.
 
 Exit: fail-closed authz/authn and cryptographic token trust demonstrated.
