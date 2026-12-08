@@ -167,7 +167,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The current inventory contains **198 defined cases** across seven runners: token/model/provider 59, service 16, HTTP/OIDC 60, callback 12, Guard 32, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47989255608](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989255608), test commit `b27a872e6dfb27027c640a5470070988f617e63e`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with **133 passed / 65 failed** across 198 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/1, HTTP/OIDC 35/25, Callback 6/6, Guard 20/12, Middleware 7/0 and Provider 12/0. The Guard additions cover malformed nested role containers and a repeated authentication attempt where the new profile cannot be resolved: the old local user is cleared, but authentication still returns true. The provider-null path also emits an `Authenticated` event with a null user. These remain strict regressions; no production fix or assertion weakening was made. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Path coverage: 38.98% (168/431) on PHP 7.4/8.2 and 31.64% (168/531) on PHP 8.4. The Laravel 12 integration job executed 15 tests / 63 assertions: 6 passed, 9 failed. No production files were changed; CI remains red because strict expectations expose existing defects.
+Latest completed matrix: [47989440955](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989440955), test commit `7b9ff1b88ef450de698bd12c0b061042795e5b9f`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with **133 passed / 65 failed** across 198 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/1, HTTP/OIDC 35/25, Callback 6/6, Guard 20/12, Middleware 7/0 and Provider 12/0. The Guard additions cover malformed nested role containers and a repeated authentication attempt where the new profile cannot be resolved: the old local user is cleared, but authentication still returns true. The provider-null path also emits an `Authenticated` event with a null user. These remain strict regressions; no production fix or assertion weakening was made. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Path coverage: 38.98% (168/431) on PHP 7.4/8.2 and 31.64% (168/531) on PHP 8.4. The Laravel 12 integration job executed 15 tests / 63 assertions: 6 passed, 9 failed. No production files were changed; CI remains red because strict expectations expose existing defects.
 ## Coverage completion roadmap — current workstream
 
 The test-only branch has reached 100% executable-line coverage. Completion now means closing every feasible source-level conditional outcome and documenting runtime-specific Xdebug paths that are not distinct business scenarios. Production source, master and PR/merge scope remain prohibited.
@@ -203,7 +203,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 ### C4 — Repeatable matrix validation
 
 - [x] Run all seven runners and lint on PHP 7.4, 8.2 and 8.4 after each logical test batch.
-- [x] Confirm every new test passes on all three runtimes and the existing 61 strict regression failures are unchanged unless a test-only harness defect is discovered.
+- [x] Confirm every new test passes on all three runtimes and the existing 65 strict regression failures are unchanged unless a test-only harness defect is discovered.
 - [x] Track line, raw branch-edge, multi-exit and path metrics independently; compare within each PHP runtime.
 - [ ] Add repeatable timing samples separately; hosted-runner single samples are not a performance result.
 
@@ -214,7 +214,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 191 cases, 129 passed / 62 strict regression failures; 100% executable lines; raw Xdebug edges 77.38% (PHP 7.4/8.2) and 74.78% (PHP 8.4); multi-exit heuristic 95.60% and 91.92%; path coverage 38.52% and 31.26%. Latest matrix: 47974719059.
+Current checkpoint: 198 cases, 133 passed / 65 strict regression failures; 100% executable-line coverage was reconfirmed in the preceding matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 198-case suite. Latest completed runner matrix: 47989440955.
 
 ### Contract compatibility follow-up
 
