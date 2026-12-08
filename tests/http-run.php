@@ -594,6 +594,12 @@ httpTest('does not attempt refresh when credentials have no access token', funct
     httpAssertSame(0, count($client->requests));
 });
 
+httpTest('rejects non-array user credentials before making an HTTP request', function (): void {
+    $client = new FakeKeycloakHttpClient();
+    httpAssertSame([], httpService($client)->getUserProfile('not-an-array'));
+    httpAssertSame(0, count($client->requests));
+});
+
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
