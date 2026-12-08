@@ -21,6 +21,12 @@ class KeycloakGuardIntegrationTest extends TestCase
 
         $this->app['config']->set('auth.defaults.guard', 'web');
         $this->app['config']->set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
+        $sessionPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'keycloak-guard-integration-' . uniqid('', true);
+        if (! is_dir($sessionPath)) {
+            mkdir($sessionPath, 0700, true);
+        }
+        $this->app['config']->set('session.driver', 'file');
+        $this->app['config']->set('session.files', $sessionPath);
         $this->app['config']->set('auth.guards.keycloak-integration', [
             'driver' => 'keycloak-web',
             'provider' => 'keycloak-integration-users',
