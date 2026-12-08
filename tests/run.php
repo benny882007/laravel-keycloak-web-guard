@@ -603,6 +603,52 @@ test('rejects ID tokens whose signature has not been verified', function (): voi
     }, 'An ID token with an unverified signature must not be trusted');
 });
 
+test('rejects ID tokens declaring the unsecured none algorithm', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => TestFixtures::compactJwt(
+            ['alg' => 'none', 'typ' => 'JWT'],
+            [
+                'exp' => time() + 300,
+                'iat' => time(),
+                'iss' => 'https://id.example/realms/demo',
+                'aud' => 'web-client',
+                'sub' => 'user-1',
+            ],
+            ''
+        ),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An unsecured ID Token must not be accepted');
+});
+
+test('rejects ID tokens with a forged signature despite a plausible JOSE header', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => TestFixtures::compactJwt(
+            ['alg' => 'RS256', 'typ' => 'JWT', 'kid' => 'trusted-key'],
+            [
+                'exp' => time() + 300,
+                'iat' => time(),
+                'iss' => 'https://id.example/realms/demo',
+                'aud' => 'web-client',
+                'sub' => 'user-1',
+            ],
+            'forged-signature'
+        ),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'A forged ID Token signature must not be accepted');
+});
+
 
 test('rejects an ID token when userinfo subject does not match', function (): void {
     $token = new KeycloakAccessToken([
