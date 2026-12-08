@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **190 test cases**: token/model/provider 59, service 15,
-HTTP/OIDC 57, callback 12, Guard 28, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **191 test cases**: token/model/provider 59, service 15,
+HTTP/OIDC 57, callback 12, Guard 29, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -25,7 +25,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (15 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (57 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication and debug-mode callback exception handling (28 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, mixed numeric/string role arrays and debug-mode callback exception handling (29 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (12 cases).
 
@@ -79,7 +79,7 @@ All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
 `KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
-Current full matrix [47974451659](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974451659), commit `922a080a16b6f32c8b4d3567d39c769dd177e23a`, reports **129 passed / 61 failed** on each PHP version (190 cases total). All 34 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47974719059](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974719059), commit `c204eebcf64e010585f60fc2f0ad2db5af1f7536`, reports **129 passed / 62 failed** on each PHP version (191 cases total). Of 35 cases added after the 156-case baseline, 34 pass and the mixed numeric/string role regression fails as expected against the current implementation. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:

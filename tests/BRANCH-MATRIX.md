@@ -20,7 +20,7 @@ This file maps meaningful source conditions to existing named regression scenari
 |---|---|
 | Guard credential presence and token validation | absent credentials; incomplete credentials; valid credentials; missing access token; missing ID token |
 | Guard provider/profile outcomes and debug mode | null provider; profile failure; stale-user cleanup; debug-mode callback exception; repeated authenticated check; explicit re-authentication after changed credentials/profile |
-| Guard role extraction | guest vs authenticated; empty vs named requirements; selected resource; resource plus realm roles; missing token; absent claims; scalar resource/realm containers; malformed role shape; numeric role non-coercion; unsigned-token denial |
+| Guard role extraction | guest vs authenticated; empty vs named requirements; selected resource; resource plus realm roles; missing token; absent claims; scalar resource/realm containers; malformed role shape; numeric-only and mixed numeric/string role non-coercion; unsigned-token denial |
 | Callback controller | provider error with/without description; missing/mismatched/valid state; missing/present code; successful authentication; failed token validation; replay |
 | Role middleware | all roles vs any role; matching vs no match; guest vs authenticated; empty role list |
 | Provider route booleans | default login/logout/callback with registration disabled; sparse configuration with login/logout/callback disabled and registration enabled |

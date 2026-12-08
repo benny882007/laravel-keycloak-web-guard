@@ -4,9 +4,9 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47974451659](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974451659), on test commit 922a080a16b6f32c8b4d3567d39c769dd177e23a.
+Latest completed test matrix: [47974719059](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974719059), on test commit c204eebcf64e010585f60fc2f0ad2db5af1f7536.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 129 passed / 61 failed (190 cases). The latest addition verifies that non-string compact access-token values return an empty claims array without parsing or warnings; it passes on all three runtimes. The 61 strict regression failures remain unchanged production findings, not CI setup errors.
+seven runners report 129 passed / 62 failed (191 cases). The latest mixed numeric/string role-array regression fails on all three runtimes: integer 123 inside a mixed role list satisfies a requested string role '123'. This is a separate strict case for the existing type-coercion authorization defect; no production code or prior assertion was changed.
 
 ## Classification
 
@@ -75,7 +75,7 @@ The service's isolated state validation tests pass. The failures are in the
 controller's callback flow: it does not consistently validate and consume
 state on every callback path.
 
-### Guard and role handling — 9 failures
+### Guard and role handling — 10 failures
 
 | Finding | Assessment |
 |---|---|
@@ -85,7 +85,7 @@ state on every callback path.
 | Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
 | A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
 | Invalid scalar role shape causes `array_merge()` type error | Confirmed malformed-claims robustness gap. |
-| Numeric role entries are coerced to strings by role comparison and can satisfy a string role check (for example, integer `123` matching requested role `'123'`) | Confirmed type-coercion authorization gap; the isolated regression assertion remains strict. |
+| Numeric role entries are coerced to strings by role comparison and can satisfy a string role check (for example, integer `123` matching requested role `'123'`), including when mixed with valid string roles | Confirmed type-coercion authorization gap; both numeric-only and mixed-array regression assertions remain strict. |
 
 The empty-role requirement for an authenticated user is a separate vacuous
 truth case and is currently passing. It is not counted as a failure.

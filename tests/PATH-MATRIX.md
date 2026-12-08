@@ -41,7 +41,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Profile resolution | Valid profile; null provider; empty profile; lookup failure | Named cases; several fail-closed expectations remain strict regressions |
 | Debug behavior | Debug disabled returns false; debug enabled throws callback exception | Named cases |
 | Repeated authentication | Cached authenticated user; missing credentials after prior success; failed profile after prior success | Named repeated-check/stale-user cases |
-| Role claims | No claims; valid resource roles; valid realm roles; both; malformed scalar containers; numeric role values; unsigned access token | Named cases; malformed and unsigned-token outcomes remain strict regressions |
+| Role claims | No claims; valid resource roles; valid realm roles; both; malformed scalar containers; numeric-only and mixed numeric/string role values; unsigned access token | Named cases; malformed, numeric-coercion and unsigned-token outcomes remain strict regressions |
 | Role selection | Default client resource; explicit resource; empty role list; named role; guest vs authenticated | Named cases |
 | Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit validation | Covered by re-authenticates the same Guard instance with changed credentials and replaces its user — PASS on PHP 7.4/8.2/8.4 |
 
@@ -60,7 +60,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 These are not Xdebug-only edges. They require either additional test doubles with a faithful contract or the optional Laravel integration layer:
 
 2. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
-3. Exercise malformed nested role structures and mixed role arrays; assert fail-closed behavior without warnings or type errors.
+3. Exercise malformed nested role structures and mixed role arrays; the mixed numeric/string case is now explicitly tested and fails against current type coercion, while nested scalar shapes remain strict expectations.
 4. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
 5. Exercise the real session and route middleware pipeline only in the optional integration layer, not by making the dependency-free suite depend on Laravel.
 

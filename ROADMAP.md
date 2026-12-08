@@ -88,7 +88,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [ ] Cover explicit re-authentication after a changed profile and token.
 - [x] Add isolated checks for absent and malformed role claims, alongside guest/empty/mixed resource and realm role cases.
 - [x] Add regression cases for scalar resource/realm containers and non-string role entries.
-- [ ] Verify malformed nested objects, mixed numeric/string role arrays and empty resource names.
+- [x] Verify malformed nested role shapes, mixed numeric/string role arrays and empty resource names; the mixed-array regression exposes the same PHP role-comparison coercion defect.
 - [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
 - [ ] Verify and fix model/provider/Guard identifier consistency (static audit found `KeycloakUser` returns an uninitialized email property).
 - [x] Cover incomplete Keycloak user profiles and verify that the configured user provider passes all profile fields unchanged to its model, including a leading namespace separator in the configured class name; the identifier defect remains a strict failing regression expectation.
@@ -165,9 +165,9 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The current inventory contains 190 defined cases across seven runners: token/model/provider 59, service 15, HTTP/OIDC 57, callback 12, Guard 28, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
+The current inventory contains 191 defined cases across seven runners: token/model/provider 59, service 15, HTTP/OIDC 57, callback 12, Guard 29, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47974451659](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974451659), commit `922a080a16b6f32c8b4d3567d39c769dd177e23a`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 129 passed / 61 failed across 190 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/0, HTTP/OIDC 32/25, Callback 6/6, Guard 19/9, Middleware 7/0 and Provider 12/0. All 34 cases added since the original 156-case baseline pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.38% (236/305) on PHP 7.4/8.2 and 74.78% (252/337) on PHP 8.4. The additional multi-exit edge metric is 95.60% (174/182) on PHP 7.4/8.2 and 91.92% (182/198) on PHP 8.4. Path coverage: 38.52% (166/431) on PHP 7.4/8.2 and 31.26% (166/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
+Latest completed matrix: [47974719059](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974719059), commit `c204eebcf64e010585f60fc2f0ad2db5af1f7536`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 129 passed / 62 failed across 191 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/0, HTTP/OIDC 32/25, Callback 6/6, Guard 19/10, Middleware 7/0 and Provider 12/0. Of 35 cases added since the original 156-case baseline, 34 pass and one new strict mixed-role regression fails; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.38% (236/305) on PHP 7.4/8.2 and 74.78% (252/337) on PHP 8.4. The additional multi-exit edge metric is 95.60% (174/182) on PHP 7.4/8.2 and 91.92% (182/198) on PHP 8.4. Path coverage: 38.52% (166/431) on PHP 7.4/8.2 and 31.26% (166/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
 ## Coverage completion roadmap — current workstream
 
 The test-only branch has reached 100% executable-line coverage. Completion now means closing every feasible source-level conditional outcome and documenting runtime-specific Xdebug paths that are not distinct business scenarios. Production source, master and PR/merge scope remain prohibited.
@@ -214,7 +214,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 190 cases, 129 passed / 61 strict regression failures; 100% executable lines; raw Xdebug edges 77.38% (PHP 7.4/8.2) and 74.78% (PHP 8.4); multi-exit heuristic 95.60% and 91.92%; path coverage 38.52% and 31.26%. Latest matrix: 47974451659.
+Current checkpoint: 191 cases, 129 passed / 62 strict regression failures; 100% executable lines; raw Xdebug edges 77.38% (PHP 7.4/8.2) and 74.78% (PHP 8.4); multi-exit heuristic 95.60% and 91.92%; path coverage 38.52% and 31.26%. Latest matrix: 47974719059.
 
 ### Contract compatibility follow-up
 
