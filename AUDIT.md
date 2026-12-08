@@ -3,7 +3,7 @@
 This document records static findings from the current `master` snapshot and
 the regression branch. Findings are not a substitute for runtime reproduction.
 
-**Execution update (2026-12-08):** all seven runners and lint were executed in GitHub Actions on PHP 7.4, 8.2 and 8.4. Latest completed runner matrix: [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), 214 cases with 134 passed / 80 strict regression failures on each runtime. Runner totals (passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. HTTP/OIDC contains 76 cases. The new empty-refresh-token and non-string-scope cases both fail on all three PHP versions: the refresh path persists malformed response data and proceeds to UserInfo. Earlier regressions also show acceptance of array-valued `refresh_token` and `token_type`, and five OIDC refresh ID Token continuity failures. No production source or security assertion was changed. The matrix reconfirmed 100% executable-line coverage across all 13 source files (386/386 on PHP 7.4; 394/394 on PHP 8.2/8.4). The Laravel 12 integration job completed with 15 tests / 63 assertions, 6 passing / 9 failing. Current per-finding status is in tests/FAILURE-TRIAGE.md.
+**Execution update (2026-12-08):** all seven runners and lint were executed in GitHub Actions on PHP 7.4, 8.2 and 8.4. Latest completed runner matrix: [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), 214 cases with 134 passed / 80 strict regression failures on each runtime. Runner totals (passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. HTTP/OIDC contains 76 cases. The new empty-refresh-token and non-string-scope cases both fail on all three PHP versions: the refresh path persists malformed response data and proceeds to UserInfo. Earlier regressions also show acceptance of array-valued `refresh_token` and `token_type`, and five OIDC refresh ID Token continuity failures. No production source or security assertion was changed. The matrix reconfirmed 100% executable-line coverage across all 13 source files (386/386 on PHP 7.4; 394/394 on PHP 8.2/8.4). The Laravel 12 integration job completed with 15 tests / 63 assertions, 6 passing / 9 failing. Current per-finding status is in tests/FAILURE-TRIAGE.md.
 
 ## Confirmed from source inspection
 
@@ -385,3 +385,15 @@ is to validate the full replacement credential set before committing it to the
 session, or to clear the newly committed credentials on any subsequent failure.
 The current branch remains test-only; no production implementation was
 modified.
+
+
+**Refresh/session test maintenance update (2026-12-08):** CI run
+[48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481)
+reconfirmed the 214-case matrix on PHP 7.4/8.2/8.4 (134/80 per runtime),
+with lint passing and 100% executable-line coverage. The two partial-refresh
+session regressions remain independently reproducible. Their shared fixture
+setup was extracted into focused HTTP-runner helpers; the UserInfo failure case
+now additionally verifies that the request was made with the rotated access
+token. This is test-only deduplication and stronger sequence evidence; no
+production source or expected security assertion changed. Laravel 12 remains
+15 tests / 63 assertions, 6 passing / 9 failing.
