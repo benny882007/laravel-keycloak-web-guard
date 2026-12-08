@@ -453,8 +453,8 @@ require_once __DIR__ . '/TestReporter.php';
 
     guardTest('rejects a scalar resource client role container safely', function () use ($provider): void {
         $guard = newGuard($provider);
-        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
             'resource_access' => ['web-client' => 'invalid'],
             'realm_access' => [],
         ]);
@@ -464,8 +464,8 @@ require_once __DIR__ . '/TestReporter.php';
 
     guardTest('rejects scalar realm roles safely', function () use ($provider): void {
         $guard = newGuard($provider);
-        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
             'resource_access' => [],
             'realm_access' => ['roles' => 'administrator'],
         ]);
