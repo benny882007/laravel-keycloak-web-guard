@@ -4,9 +4,14 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default matrix: [47979653673](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673), on test commit 5dc04f8d7e5328936f047bc9934873cef0a1bf95.
+Latest completed default matrix: [47989440955](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989440955), on test commit 7b9ff1b88ef450de698bd12c0b061042795e5b9f.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 129 passed / 62 failed (191 cases). The latest mixed numeric/string role-array regression fails on all three runtimes: integer 123 inside a mixed role list satisfies a requested string role '123'. This is a separate strict case for the existing type-coercion authorization defect; no production code or prior assertion was changed.
+seven runners report 133 passed / 65 failed (198 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/25,
+callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
+contains 32 named cases. The latest strict regressions include malformed
+nested role claims and unresolved-provider re-authentication; no production
+code or security assertion was changed.
 
 ## Classification
 
