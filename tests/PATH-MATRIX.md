@@ -50,7 +50,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Dimension | Feasible outcomes | Evidence / status |
 |---|---|---|
 | Provider error | Error with description; error without description; provider error with invalid state | Named cases |
-| State | Missing; mismatch; valid; replay after successful callback | Named cases; replay/state-consumption strict regressions remain |
+| State | Missing; mismatch; valid; replay after successful callback | Named cases; replay rejection passes independently; state-consumption remains a strict regression |
 | Authorization code | Missing; present | Named cases |
 | Token validation | Accepted; rejected | Named success/failure cases |
 | Terminal cleanup | Provider error, invalid state, token-exchange failure, validation failure, success | State consumption and cleanup are strict regression expectations; current controller does not consume state on every terminal path |
@@ -83,4 +83,4 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 | Cross-process OAuth session isolation | Two independent PHPUnit worker processes, shared file-session directory, distinct process/session IDs | PASS in run [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815): session A state is absent in B and B's callback is rejected |
 | Callback state consumed after successful callback | Laravel 12 / Testbench 10; real `/login` and `/callback` routes with session-backed service | FAIL expected: controller leaves state in session |
 | Callback state consumed after provider error | Laravel 12 / Testbench 10; provider error through real callback route | FAIL expected: error branch exits before state validation/cleanup |
-| Successful callback state replay rejected | Laravel 12 / Testbench 10; repeat same callback request through real session | FAIL expected: retained state permits replay |
+| Successful callback state replay rejected | Laravel 12 / Testbench 10; repeat same callback request through real session | PASS: second callback is not accepted as a successful /admin redirect; state cleanup remains a separate failing assertion |
