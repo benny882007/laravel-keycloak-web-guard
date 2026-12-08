@@ -41,10 +41,10 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Credentials | Absent; incomplete; complete | Named Guard cases |
 | Profile resolution | Valid profile; null provider; empty profile; lookup failure | Named cases; several fail-closed expectations remain strict regressions |
 | Debug behavior | Debug disabled returns false; debug enabled throws callback exception | Named cases |
-| Repeated authentication | Cached authenticated user; missing credentials after prior success; failed profile after prior success | Named repeated-check/stale-user cases |
+| Repeated authentication | Cached authenticated user; missing credentials after prior success; failed profile after prior success; changed credentials whose profile cannot be resolved by UserProvider | New transition test: previous user is cleared, but `validate()` incorrectly returns true; separate missing-credentials and profile-failure paths remain strict regressions |
 | Role claims | No claims; valid resource roles; valid realm roles; both; malformed top-level and nested scalar containers; numeric-only and mixed numeric/string role values; unsigned access token | Scalar resource-client container safely denied; scalar realm `roles` is a strict regression (PHP 7.4 grants; PHP 8.2/8.4 throw `TypeError`) |
 | Role selection | Default client resource; explicit resource; empty role list; named role; guest vs authenticated | Named cases |
-| Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit validation | Covered by re-authenticates the same Guard instance with changed credentials and replaces its user — PASS on PHP 7.4/8.2/8.4 |
+| Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit validation; provider returns null for the new subject | Known user replacement passes; unresolved new subject clears local user but `validate()` still returns true — FAIL on PHP 7.4/8.2/8.4 |
 
 ## Callback — OAuth state/code/error transitions
 
