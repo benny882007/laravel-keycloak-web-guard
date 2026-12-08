@@ -167,7 +167,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The current inventory contains **214 defined cases** across seven runners: token/model/provider 59, service 16, HTTP/OIDC 76, callback 12, Guard 32, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), test commit `7011e3879d22295173cc0e2fe7671c8037fa23ff`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with **134 passed / 80 failed** across 214 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/1, HTTP/OIDC 36/40, Callback 6/6, Guard 20/12, Middleware 7/0 and Provider 12/0. New regressions confirm that empty `refresh_token` and array-valued `scope` are accepted and UserInfo is still requested; both fail on all three PHP versions. Earlier array-valued refresh_token/token_type and five OIDC Core §12.2 refresh ID Token continuity regressions also remain failing. Explicit scope replacement passes. Contract expectations are grounded in OAuth 2.0 §§5.1, 6 and 7.1 and OpenID Connect Core §12.2. Line coverage remains 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions: 6 passed, 9 failed. No production files were changed; CI remains red because strict expectations expose existing defects.
+Latest completed matrix: [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), test commit `7011e3879d22295173cc0e2fe7671c8037fa23ff`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with **134 passed / 80 failed** across 214 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/1, HTTP/OIDC 36/40, Callback 6/6, Guard 20/12, Middleware 7/0 and Provider 12/0. New regressions confirm that empty `refresh_token` and array-valued `scope` are accepted and UserInfo is still requested; both fail on all three PHP versions. Earlier array-valued refresh_token/token_type and five OIDC Core §12.2 refresh ID Token continuity regressions also remain failing. Explicit scope replacement passes. Contract expectations are grounded in OAuth 2.0 §§5.1, 6 and 7.1 and OpenID Connect Core §12.2. Line coverage remains 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions: 6 passed, 9 failed. No production files were changed; CI remains red because strict expectations expose existing defects.
 ## Coverage completion roadmap — current workstream
 
 The test-only branch has reached 100% executable-line coverage. Completion now means closing every feasible source-level conditional outcome and documenting runtime-specific Xdebug paths that are not distinct business scenarios. Production source, master and PR/merge scope remain prohibited.
@@ -214,7 +214,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 214 cases, 134 passed / 80 strict regression failures; 100% executable-line coverage was reconfirmed in the latest matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 214-case suite. Latest completed runner matrix: 47996915412.
+Current checkpoint: 214 cases, 134 passed / 80 strict regression failures; 100% executable-line coverage was reconfirmed in the latest matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 214-case suite. Latest completed runner matrix: 48002650481.
 
 ### Contract compatibility follow-up
 
@@ -375,3 +375,12 @@ requirements or production source.
 - [x] Record exact Laravel integration results: 14 tests / 60 assertions,
       6 passed / 8 failed in run
       [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815).
+
+
+### Refresh/session test maintenance — 2026-12-08
+
+- [x] Add separate regressions for a replacement ID Token rejected after refresh and a UserInfo HTTP 503 after refresh; both assert that the session does not retain partially accepted replacement credentials.
+- [x] Deduplicate the shared expired-session and replacement-token fixtures without hiding scenario-specific behavior.
+- [x] Strengthen the UserInfo failure test to assert the third HTTP request uses the rotated access token, proving refresh succeeded and the failure occurred after the session update.
+- [x] Re-run all seven runners on PHP 7.4, 8.2 and 8.4. CI [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481): 214 cases, 134 passed / 80 strict failures on each runtime; lint passes and executable-line coverage remains 100%.
+- [ ] Production session commit/rollback behavior remains unmodified and requires separate authorization before any fix.
