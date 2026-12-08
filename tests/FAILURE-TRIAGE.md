@@ -234,3 +234,18 @@ failure path already clears the session; the newly demonstrated gap is the
 post-refresh validation/UserInfo phase. Test lint passes and executable-line
 coverage remains 100% on all three PHP versions. No production source was
 changed.
+
+
+### Test fixture optimization and re-verification — 2026-12-08
+
+The two partial-refresh session tests now share
+`httpExpiredSessionCredentials()` and `httpReplacementTokenResponse()`.
+The shared setup preserves the key distinction: the invalid-ID-Token case
+stops after the token response (two requests), while the UserInfo failure case
+makes a third GET with `Bearer refreshed-access` before returning an empty
+profile. This verifies the failure is post-refresh rather than a failed token
+exchange. CI run [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481)
+reproduces both expected session-retention failures on PHP 7.4, 8.2 and 8.4;
+lint passes and executable-line coverage remains 100%. The default suite
+remains 214 cases / 134 passed / 80 failed per runtime; Laravel 12 integration
+remains 15 tests / 63 assertions / 6 passed / 9 failed.
