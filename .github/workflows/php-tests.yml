@@ -135,3 +135,30 @@ jobs:
 
       - name: Run real Laravel integration tests
         run: vendor/bin/phpunit tests/Integration/KeycloakGuardIntegrationTest.php
+  guzzle-contract:
+    name: Guzzle ${{ matrix.guzzle }} contract (PHP 7.4)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        guzzle: ['^6.5', '^7.0']
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '7.4'
+          tools: composer:v2
+          coverage: none
+
+      - name: Install selected Guzzle major
+        run: composer require --no-interaction --no-progress "guzzlehttp/guzzle:${{ matrix.guzzle }}"
+
+      - name: Record resolved Guzzle version
+        run: composer show guzzlehttp/guzzle
+
+      - name: Run real-client contract tests
+        run: php tests/guzzle-contract-run.php
