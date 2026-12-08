@@ -151,7 +151,7 @@ jobs:
           coverage: none
 
       - name: Install Guzzle 7 with compatible transitive dependencies
-        run: composer require --no-interaction --no-progress --with-all-dependencies "guzzlehttp/guzzle:^7.0"
+        run: composer require --no-interaction --no-progress --prefer-stable --with-all-dependencies "guzzlehttp/guzzle:^7.0"
 
       - name: Record resolved Guzzle version
         run: composer show guzzlehttp/guzzle
