@@ -153,13 +153,29 @@ The independent replay test passes in Laravel 12 integration CI: the second
 callback request is executed separately from the state-cleanup assertion and
 is not accepted as a successful /admin redirect.
 
-The attempted two-session test was removed after the in-process Testbench
-client exposed state written in session A through a request carrying a
-different session ID for session B. Since the harness reuses one application
-and session manager across simulated requests, this is ambiguous evidence and
-must not be classified as a package cross-session defect. A valid integration
-test requires two independently booted Laravel application instances or a
-separate-process HTTP harness.
+The attempted in-process two-session test was removed after Testbench
+exposed state written in session A through a request carrying a different
+session ID for session B. That result is ambiguous and is not classified as a
+package cross-session defect.
+
+The Testbench 10 source was inspected before choosing the replacement harness.
+Its `createApplication()` method creates a fresh Laravel application, but
+`resolveApplicationFacades()` assigns it to Laravel's process-global Facade
+application. A Testbench test case itself refreshes and retains one
+`$this->app` per test. Consequently, concurrently driving two facade-backed
+applications inside one PHP process would still share process-global facade
+state. The relevant upstream implementation is documented in
+[Testbench Core CreatesApplication](https://github.com/orchestral/testbench-core/blob/10.x/src/Concerns/CreatesApplication.php)
+and [Testbench Core TestCase](https://github.com/orchestral/testbench-core/blob/10.x/src/TestCase.php).
+
+A process-isolated replacement has now been added. The parent integration test
+starts two independent PHPUnit worker processes sequentially, both using the
+same file-session directory: the first creates OAuth state through the real
+login route; the second submits a callback with its own fresh session. The
+assertions require different process IDs and session IDs, no state in the
+second process, and rejection of the callback. This is a test-harness check,
+not a claim that the earlier ambiguous observation proved a product defect.
+The new case is awaiting CI execution.
 
 Latest confirmed integration run
 [47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029):
