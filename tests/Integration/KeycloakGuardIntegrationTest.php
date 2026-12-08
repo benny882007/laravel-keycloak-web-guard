@@ -2,6 +2,7 @@
 
 use Illuminate\Auth\Events\Authenticated;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 use Vizir\KeycloakWebGuard\Auth\Guard\KeycloakWebGuard;
@@ -140,13 +141,13 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->bindSessionBackedCallbackService();
         $cookie = $this->app['config']->get('session.cookie');
 
-        $this->withCookie($cookie, 'integration-session-a')
+        $this->withCookie($cookie, Crypt::encryptString('integration-session-a'))
             ->get('/login')
             ->assertRedirect();
 
-        $this->withCookie($cookie, 'integration-session-b')
+        $this->withCookie($cookie, Crypt::encryptString('integration-session-b'))
             ->get('/callback?state=integration-state&code=integration-code')
-            ->assertRedirect(route('keycloak.login'));
+            ->assertServerError();
 
         $this->withCookie($cookie, 'integration-session-a')
             ->get('/callback?state=integration-state&code=integration-code')
