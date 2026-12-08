@@ -94,8 +94,8 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [x] Cover incomplete Keycloak user profiles and verify that the configured user provider passes all profile fields unchanged to its model, including a leading namespace separator in the configured class name; the identifier defect remains a strict failing regression expectation.
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
-- [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
-- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, missing expected issuer/audience, unverified signatures, object-shaped `aud`, non-string audience-array entries, and empty `azp`.
+- [x] Add expected-failure Guard regressions proving that unsigned and forged RS256-shaped access-token role claims cannot grant authorization.
+- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, missing expected issuer/audience, unverified signatures, `alg: none`, forged RS256-shaped signatures, object-shaped `aud`, non-string audience-array entries, and empty `azp`.
 - [ ] Establish whether signing keys are intended to come from configured `realm_public_key` or Discovery `jwks_uri`; then test signature verification, algorithm policy, `kid` selection and rotation. Production currently implements neither JWKS retrieval nor static-key verification.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -214,7 +214,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 214 cases, 134 passed / 80 strict regression failures; 100% executable-line coverage was reconfirmed in the latest matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 214-case suite. Latest completed runner matrix: 48002650481.
+Current checkpoint: 218 cases, 134 passed / 84 strict regression failures; 100% executable-line coverage was reconfirmed in CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646). Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 218-case suite. Latest completed runner matrix: 48116186646.
 
 ### Contract compatibility follow-up
 
@@ -393,7 +393,9 @@ Detailed recommendation matrix: [tests/RECOMMENDED-TESTS.md](tests/RECOMMENDED-T
 - [x] Compare HTTP test names and order before/after: 76/76 identical; no scenario removed or renamed.
 - [x] Re-run PHP 7.4/8.2/8.4 CI; HTTP result remained 36 passed / 40 failed, with no change in expected regression outcomes.
 - [x] Compare the test plan with PHPUnit, Orchestra Testbench, OpenID Connect Core, RFC 9700, OWASP WSTG and OpenID Foundation RP conformance guidance.
-- [ ] Add signed ID Token fixtures and cryptographic/JWKS verification tests only with a separately authorized production implementation.
+- [x] Add expected-failure regressions for unsecured `alg: none` and forged RS256-shaped ID Token signatures, plus a forged RS256-shaped access-token role claim; all fail closed only after a cryptographic verifier is implemented.
+- [x] Add an explicit missing-`sub` ID Token regression; it fails because the current validator does not require the OIDC subject claim.
+- [ ] Add valid signed ID Token fixtures and cryptographic/JWKS verification tests only with a separately authorized production implementation.
 - [ ] Add PKCE S256 flow tests only with a separately authorized PKCE implementation; the current authorization URL does not send a code challenge.
 - [ ] Expand real Laravel/Testbench and real Guzzle contract coverage after confirming the package's supported version matrix.
 - [ ] Run OpenID Foundation RP conformance tests against a disposable Keycloak realm/test client.
