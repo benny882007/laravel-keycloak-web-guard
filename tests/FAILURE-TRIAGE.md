@@ -78,14 +78,14 @@ failures are in the controller's callback flow: it does not consistently
 validate and consume state on every callback path. Replay rejection is covered
 by an independent test and passes; it is not part of the confirmed failure set.
 
-### Guard and role handling — 11 failures
+### Guard and role handling — 12 failures
 
 | Finding | Assessment |
 |---|---|
 | Guest role checks pass boolean `false` into `array_diff()` | Confirmed fail-closed gap with PHP-version-dependent behavior: PHP 7.4's loose scalar comparison can make a guest appear to have a requested role (and an empty requirement passes vacuously); PHP 8.2/8.4 throw `TypeError`. The strict guest-denial assertions are retained. |
 | Roles parsed from an unsigned access token authorize access | Critical trust-boundary gap; keep strict. |
 | Authenticated event carries the default facade user rather than this guard's user | Confirmed multi-guard event payload mismatch. |
-| Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
+| Authentication returns true when the user provider returns null | Confirmed authentication-state gap on both fresh authentication and re-authentication: the previous local user is cleared, but `authenticate()`/`validate()` still return true; an `Authenticated` event is also dispatched with a null user. Strict regression assertions retained. |
 | A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
 | Invalid scalar role shape causes `array_merge()` type error | Confirmed malformed-claims robustness gap. |
 | Scalar `realm_access.roles` is accepted inconsistently | Confirmed cross-runtime authorization defect: PHP 7.4 treats scalar `administrator` as a role and grants access; PHP 8.2/8.4 throw `TypeError` from `array_merge()`. Strict fail-closed regression retained. |
