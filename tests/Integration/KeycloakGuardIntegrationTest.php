@@ -172,11 +172,17 @@ class KeycloakGuardIntegrationTest extends TestCase
             ->get('/login')
             ->assertRedirect();
 
+        $sessionA = $this->withUnencryptedCookie($cookie, 'integration-session-a')
+            ->get('/integration/session-state')
+            ->assertOk()
+            ->json();
+
         $sessionB = $this->withUnencryptedCookie($cookie, 'integration-session-b')
             ->get('/integration/session-state')
             ->assertOk()
             ->json();
 
+        $this->assertNotSame($sessionA['id'], $sessionB['id'], 'The callback test must use distinct session IDs.');
         $this->assertNull($sessionB['state'], 'Session B must not inherit OAuth state created in session A.');
 
         $this->withUnencryptedCookie($cookie, 'integration-session-b')
