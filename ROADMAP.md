@@ -34,6 +34,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [ ] Verify malformed nested objects, mixed numeric/string role arrays and empty resource names.
 - [ ] Verify Authenticated event user and guard name with default and non-default guards using Laravel AuthManager.
 - [ ] Verify and fix model/provider/Guard identifier consistency (static audit found `KeycloakUser` returns an uninitialized email property).
+- [x] Cover incomplete Keycloak user profiles and verify that the configured user provider passes all profile fields unchanged to its model; the identifier defect remains a strict failing regression expectation.
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
 - [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
