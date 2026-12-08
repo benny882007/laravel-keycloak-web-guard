@@ -802,6 +802,12 @@ A strict `composer validate --strict` check in run
 returned non-zero because Composer warns about the deliberately exact
 framework/tool versions and the local branch dependency. These are intentional
 test-environment constraints, not malformed lock data. The workflow now uses
-normal `composer validate` (which still checks the manifest and lock but does
-not fail on those publishability warnings). That adjusted check is pending in
-the next CI run.
+normal `composer validate`. In run
+[48106378861](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48106378861)
+the manifest/lock validation completed successfully (with the same
+publishability warnings), then Composer verified the committed lock against
+the PHP platform and installed 118 packages with 0 updates and 0 removals.
+The full Laravel integration suite ran: 15 tests / 63 assertions, 6 passed /
+9 strict regression failures. The three Guzzle 7 matrix jobs also passed
+again; all three dependency-free regression jobs remain red on documented
+strict expectations.
