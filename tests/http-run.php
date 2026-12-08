@@ -397,6 +397,29 @@ httpTest('reuses cached discovery configuration without another discovery reques
     httpAssertSame(1, count(\Illuminate\Support\Facades\Cache::$puts));
 });
 
+httpTest('does not read or write shared discovery cache when caching is disabled', function (): void {
+    \Illuminate\Support\Facades\Cache::reset();
+
+    $firstClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"first-access"}'),
+    ]);
+    $firstToken = httpService($firstClient)->getAccessToken('first-code');
+
+    $secondClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"second-access"}'),
+    ]);
+    $secondToken = httpService($secondClient)->getAccessToken('second-code');
+
+    httpAssertSame('first-access', $firstToken['access_token'] ?? null);
+    httpAssertSame('second-access', $secondToken['access_token'] ?? null);
+    httpAssertSame(['GET', 'POST'], array_column($firstClient->requests, 0));
+    httpAssertSame(['GET', 'POST'], array_column($secondClient->requests, 0));
+    httpAssertSame([], \Illuminate\Support\Facades\Cache::$gets);
+    httpAssertSame([], \Illuminate\Support\Facades\Cache::$puts);
+});
+
 httpTest('wraps discovery transport failures and stops before token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([
         new FakeKeycloakHttpException('discovery connection failed'),
