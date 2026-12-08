@@ -676,5 +676,44 @@ test('rejects ID token with an azp different from the client ID', function (): v
     });
 });
 
+
+test('rejects object-shaped ID token audience claims', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => (object) ['client' => 'web-client'],
+            'azp' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An object-shaped aud claim must not be accepted as an audience array');
+});
+
+test('rejects ID token audience arrays containing non-string entries', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => ['web-client', 123],
+            'azp' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'Every entry in an aud array must be a string');
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
