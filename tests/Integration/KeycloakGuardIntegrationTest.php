@@ -182,7 +182,7 @@ class KeycloakGuardIntegrationTest extends TestCase
         try {
             $this->get('/callback?error=access_denied&error_description=Cancelled');
             $this->fail('A provider error without a valid state must be rejected as invalid state.');
-        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+        } catch (\Vizir\KeycloakWebGuard\Exceptions\KeycloakCallbackException $exception) {
             $this->assertSame('[Keycloak Error] Invalid state', $exception->getMessage());
         }
     }
