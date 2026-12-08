@@ -309,6 +309,14 @@ test('KeycloakUser keeps email as the identifier when email is absent', function
     assertSameValue(null, $user->getKey());
 });
 
+test('KeycloakUser returns null for allowlisted attributes absent from an incomplete profile', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+
+    assertSameValue(null, $user->name);
+    assertSameValue(null, $user->email);
+    assertSameValue(null, $user->getAuthIdentifier());
+});
+
 test('rejects ID tokens whose signature has not been verified', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
@@ -381,6 +389,29 @@ test('user provider creates the configured Keycloak user model', function (): vo
 
     assertSameValue('Example User', $user->name);
     assertSameValue(null, $user->preferred_username);
+});
+
+test('user provider passes the complete profile to its configured model', function (): void {
+    $model = new class ([]) {
+        public $profile;
+
+        public function __construct(array $profile)
+        {
+            $this->profile = $profile;
+        }
+    };
+    $modelClass = get_class($model);
+    $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider($modelClass);
+    $profile = [
+        'sub' => 'subject-123',
+        'email' => 'user@example.test',
+        'custom_claim' => ['scope' => 'reports'],
+    ];
+
+    $user = $provider->retrieveByCredentials($profile);
+
+    assertSameValue($profile, $user->profile);
+    assertSameValue($modelClass, get_class($user));
 });
 
 
