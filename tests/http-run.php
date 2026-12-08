@@ -243,21 +243,21 @@ httpTest('uses a configured post-logout redirect with a stored ID token', functi
 httpTest('includes the configured client secret in authorization token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
-        new FakeKeycloakResponse(200, json_encode(['access_token' => 'secret-client-access'])),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'secret-client-access', 'token_type' => 'Bearer'])),
     ]);
     $service = new ClientSecretKeycloakService($client);
 
-    httpAssertSame(['access_token' => 'secret-client-access'], $service->getAccessToken('authorization-code'));
+    httpAssertSame(['access_token' => 'secret-client-access', 'token_type' => 'Bearer'], $service->getAccessToken('authorization-code'));
     httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
 });
 
 httpTest('includes the configured client secret in refresh and invalidation requests', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
-        new FakeKeycloakResponse(200, json_encode(['access_token' => 'refreshed-access'])),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'refreshed-access', 'token_type' => 'Bearer'])),
     ]);
     $service = new ClientSecretKeycloakService($client);
-    httpAssertSame(['access_token' => 'refreshed-access'], $service->refreshAccessToken(['refresh_token' => 'refresh-value']));
+    httpAssertSame(['access_token' => 'refreshed-access', 'token_type' => 'Bearer'], $service->refreshAccessToken(['refresh_token' => 'refresh-value']));
     httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
 
     $client = new FakeKeycloakHttpClient([
@@ -503,6 +503,7 @@ httpTest('exchanges an authorization code and sends expected form fields', funct
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'access_token' => 'access-value',
+            'token_type' => 'Bearer',
             'refresh_token' => 'refresh-value',
             'id_token' => 'id-value',
             'expires_in' => 300,
@@ -560,6 +561,7 @@ httpTest('refreshes an access token and sends refresh grant fields', function ()
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'access_token' => 'new-access',
+            'token_type' => 'Bearer',
             'refresh_token' => 'new-refresh',
             'expires_in' => 600,
         ])),
@@ -733,6 +735,7 @@ httpTest('preserves the existing refresh token when a successful refresh respons
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'access_token' => 'replacement-access',
+            'token_type' => 'Bearer',
             'id_token' => $expired['id_token'],
         ])),
         new FakeKeycloakResponse(200, json_encode([
@@ -859,6 +862,7 @@ httpTest('refreshes an expired session token, persists the replacement and uses 
     ]);
     $replacement = userInfoToken('user-123');
     $replacement['access_token'] = 'new-access';
+    $replacement['token_type'] = 'Bearer';
     $replacement['refresh_token'] = 'rotated-refresh';
 
     $client = new FakeKeycloakHttpClient([
@@ -1068,6 +1072,17 @@ httpTest('rejects a scalar authorization token response', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
         new FakeKeycloakResponse(200, 'true'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+httpTest('rejects an authorization token response without the required token type', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'missing-type-authorization-access',
+        ])),
     ]);
 
     httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
