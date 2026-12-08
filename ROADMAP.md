@@ -34,8 +34,8 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [ ] Compare case names and outcomes before/after; no case may silently disappear.
 
 **O3 — Test quality and fixture efficiency**
-- [ ] Identify genuinely duplicate cases by behavior, not merely similar names.
-- [ ] Consolidate repetitive data variants into table-driven cases only when each variant remains individually visible in output and triage.
+- [x] Identify genuinely duplicate cases by behavior, not merely similar names; the cross-runner audit found no exact duplicates.
+- [x] Review repetitive data variants for table-driven conversion; retain separate named cases because each malformed-input/security variant needs an independently visible result and triage entry.
 - [x] Centralize the byte-identical unsigned JWT encoder; review HTTP response/config/user fixtures and retain runner-local implementations where semantics or usage are not shared.
 - [ ] Remove unused test helpers, dead fixtures and redundant setup.
 - [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
@@ -214,3 +214,11 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - The service configuration stub exposes fixed package defaults, while the provider runner's config fake is mutable and supports package-provider registration/config-merge scenarios. Their contracts differ, so combining them would obscure or change test behavior.
 - User/provider fixtures are scenario-specific anonymous implementations with intentionally different capabilities (credential lookup, counters, null resolution, and event identity). No common factory can replace them without adding indirection or hiding scenario setup.
 - No code changes were made for these candidates. This is a deliberate no-op based on usage/semantic review, not an unfinished extraction. The shared JWT encoder remains the only confirmed safe fixture consolidation in this pass.
+
+
+### O3 execution note — behavioral scenario audit
+
+- Compared the action and asserted outcome, not just test names, across all seven runners (156 cases).
+- No exact duplicate scenario was found. Similar-looking groups cover different contracts or layers: service state helpers versus callback-controller state lifecycle; Guard role authorization versus middleware delegation; direct user-provider behavior versus service-provider factory registration; and distinct malformed JWT/Discovery/UserInfo variants.
+- Kept the malformed-input variants as separately named cases. Their individual failure identity is useful for security triage, and folding them into opaque loops would reduce diagnostic clarity without removing meaningful duplication.
+- No test cases, runner code, fixtures, or production files were changed in this audit. Case inventory remains 156; baseline outcomes are unchanged.

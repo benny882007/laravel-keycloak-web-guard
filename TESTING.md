@@ -516,3 +516,8 @@ Latest fixture-helper verification: CI run [47966362179](https://github.com/benn
 ### Fixture reuse review — HTTP, configuration and users
 
 The O3 review found no additional safe shared extraction beyond the unsigned JWT encoder. HTTP response/body doubles are local to the HTTP runner. The service and service-provider runners use configuration fakes with different contracts (fixed defaults versus mutable registration/merge state). User/provider fixtures are intentionally scenario-specific anonymous implementations. Keeping these local preserves setup visibility and avoids introducing a generic test factory that would conceal the behavior under test.
+
+
+### Behavioral duplicate and table-driven review
+
+All 156 cases across the seven runners were reviewed by setup, operation, and asserted result. No exact duplicate was found. Similar scenarios intentionally exercise different layers/contracts (service helper vs callback controller, Guard vs middleware, direct provider vs provider registration), or distinct malformed-input classes. JWT, Discovery, UserInfo and callback security variants remain individually named so a failure identifies the exact rejected input and remains easy to triage. No scenario was removed or folded into a loop; this review made no test-code changes.
