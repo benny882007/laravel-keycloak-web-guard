@@ -1,6 +1,6 @@
 # Residual Xdebug branch/path reachability audit
 
-Audit run: [47971229687](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971229687), commit d8afb952b33b76ee68070a3d43d3185fb712a735.
+Audit run: [47971868591](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971868591), commit 2c36e115867ecbee69acb697affb08ad4882eee5.
 
 ## Current measured coverage
 

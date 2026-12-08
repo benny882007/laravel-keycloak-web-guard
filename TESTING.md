@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **185 test cases**: token/model/provider 58, service 15,
-HTTP/OIDC 54, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **186 test cases**: token/model/provider 58, service 15,
+HTTP/OIDC 55, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,7 +23,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (58 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (15 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (54 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (55 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
@@ -79,7 +79,7 @@ All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
 `KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
-Current full matrix [47971229687](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971229687), commit `d8afb952b33b76ee68070a3d43d3185fb712a735`, reports **124 passed / 61 failed** on each PHP version (185 cases total). All 29 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47971868591](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971868591), commit `2c36e115867ecbee69acb697affb08ad4882eee5`, reports **125 passed / 61 failed** on each PHP version (186 cases total). All 30 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:
@@ -546,4 +546,4 @@ Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak
 | 8.2 | 100.00% (394/394) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (166/431) |
 | 8.4 | 100.00% (394/394) | 74.78% (252/337) | 91.92% (182/198) | 31.26% (166/531) |
 
-Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed. The latest residual multi-exit edges and their reachability classification are tracked in tests/COVERAGE-REACHABILITY.md.
+Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed. The latest residual multi-exit edges and their reachability classification are tracked in tests/COVERAGE-REACHABILITY.md; source-level branch outcomes are mapped in tests/BRANCH-MATRIX.md.
