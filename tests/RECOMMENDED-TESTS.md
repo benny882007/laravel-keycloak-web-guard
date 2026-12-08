@@ -44,10 +44,12 @@ implemented.
 
 When signature verification is introduced or separately authorized, add real signed fixtures and test:
 
-- valid signature using a trusted JWKS key;
-- invalid signature, wrong key, unknown `kid`, missing `kid`, malformed JWS and altered payload;
-- reject `alg=none` and algorithms outside an explicit allow-list;
-- JWKS refresh and key rotation, including an unknown `kid` after a key rollover;
+- valid RS256 signature using the configured Realm public key;
+- invalid/forged signature, a different public key, malformed JWS and altered payload;
+- reject `alg=none` and algorithms outside the documented RS256 policy;
+- confirm and test the accepted public-key encoding (the raw value copied from Keycloak Realm Settings versus PEM) before fixing fixture format.
+
+JWKS discovery, `kid`-based key selection and key rotation are not part of the currently documented static-key contract. Add those tests only if a JWKS feature is explicitly adopted.
 - issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
 - expired token, future `nbf` where applicable, and bounded clock-skew behavior;
 - nonce match/mismatch when nonce is part of the authorization transaction;
