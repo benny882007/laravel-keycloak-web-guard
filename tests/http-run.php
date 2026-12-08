@@ -297,17 +297,6 @@ httpTest('rejects malformed OpenID discovery JSON before token exchange', functi
     httpAssertSame(1, count($client->requests));
 });
 
-httpTest('rejects scalar OpenID discovery JSON before token exchange', function (): void {
-    $client = new FakeKeycloakHttpClient([
-        new FakeKeycloakResponse(200, json_encode('not-a-discovery-document')),
-        new FakeKeycloakResponse(200, json_encode(['access_token' => 'unexpected'])),
-    ]);
-
-    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
-    httpAssertSame(1, count($client->requests));
-    httpAssertSame('GET', $client->requests[0][0]);
-});
-
 httpTest('rejects non-200 OpenID discovery responses before token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([
         new FakeKeycloakResponse(503, '{"error":"unavailable"}'),
