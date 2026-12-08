@@ -2,7 +2,7 @@
 
 This branch contains seven dependency-free PHP regression runners. Together
 they currently define **198 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 60, callback 12, Guard 31, middleware 7 and service-provider 12. They exercise package classes using
+HTTP/OIDC 60, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,8 +21,8 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47988556788](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47988556788), commit
-[`bc77db6`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/bc77db6be61258c6a690e8e6219172dbbc190923), executed all
+CI run [47989440955](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989440955), commit
+[`7b9ff1b`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7b9ff1b88ef450de698bd12c0b061042795e5b9f), executed all
 198 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 65 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
 15/1, HTTP 35/25, callback 6/6, Guard 20/12, middleware 7/0 and provider
