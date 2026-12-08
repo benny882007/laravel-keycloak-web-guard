@@ -376,9 +376,9 @@ test('treats a token without exp as expired', function (): void {
 });
 
 
-test('user provider creates the configured Keycloak user model', function (): void {
+test('user provider resolves a configured model class with a leading namespace separator', function (): void {
     $provider = new \Vizir\KeycloakWebGuard\Auth\KeycloakWebUserProvider(
-        \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
+        '\\' . \Vizir\KeycloakWebGuard\Models\KeycloakUser::class
     );
 
     $user = $provider->retrieveByCredentials([
