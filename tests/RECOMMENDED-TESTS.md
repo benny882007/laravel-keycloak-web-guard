@@ -1,0 +1,114 @@
+# Recommended test strategy for a Laravel Keycloak / OIDC guard
+
+This document maps established testing guidance to this package's actual responsibilities. It is a test plan, not a claim that every item is already implemented. The branch `test/unit-baseline` remains test-only: do not modify `src/`, `master`, or weaken an expected security result.
+
+## Reference guidance
+
+- **PHPUnit:** tests should verify observable outcomes, exceptions and side effects. Data providers are appropriate when cases share the same test logic and assertions; keep separate test methods when the cases need different assertions or structures. The current dependency-light runners are not PHPUnit test cases, so keep individually named cases rather than introducing a data-provider abstraction solely to shorten the file.
+- **Laravel packages:** Orchestra Testbench is the established package-testing helper. Use it for tests that need a real Laravel application, service container, AuthManager, middleware, routes, facades and events. Keep fast isolated runners for protocol and value-object cases.
+- **OpenID Connect:** use the Core specification's Authorization Code Flow, token response, ID Token validation, UserInfo and refresh-token sections as the protocol test oracle. The OpenID Foundation publishes RP conformance test plans; use the Basic RP profile as an external interoperability check for the Authorization Code Flow, and logout profiles only if the package claims logout support.
+- **OAuth security:** RFC 9700 is the current OAuth 2.0 Security Best Current Practice. Its PKCE and authorization-code protections should inform the roadmap, but do not write tests that imply the package already supports a feature it does not implement.
+- **OWASP:** the Web Security Testing Guide specifically recommends JWT signature/claim/header testing, OAuth token leakage and scope checks, token revocation/reuse, CSRF defenses for cookie-backed requests, and authentication checks across HTTP methods.
+
+## Test layers recommended for this package
+
+| Layer | What to verify | Current state / next action |
+|---|---|---|
+| Pure unit | JWT parsing, claim handling, role extraction, user model identifiers, URL construction | Existing runners cover many branches. Add boundary-focused cases where a distinct outcome is currently untested. |
+| HTTP contract | Discovery, authorization-code exchange, refresh, UserInfo, revocation; exact methods, URLs, headers, form fields and request order | The HTTP runner covers the main success/error paths. Keep transport failures distinct from HTTP error responses and malformed successful responses. |
+| OIDC protocol | Issuer, audience, azp, exp, iat, sub, nonce, UserInfo subject, refresh ID Token continuity | Several strict regressions exist. Major gap: current JWT fixtures are unsigned and do not prove signature verification. |
+| Callback / browser flow | State generation, binding, validation, replay, provider errors, missing code, intended redirect and session behavior | Real Laravel integration tests cover callback state and named guard events; keep replay and cross-session cases independent. |
+| Laravel integration | Package auto-discovery, provider boot, container/facade resolution, AuthManager guard creation, named guards, events, middleware and routes | Testbench integration exists for Laravel 12. Verify each Laravel major that the package actually claims to support. |
+| Dependency compatibility | Real Guzzle 6 and 7 interfaces; supported PHP/Laravel combinations | Current fake transport does not prove real-client compatibility. Add a small contract suite using actual supported dependency versions. |
+| Security / adversarial | Forged tokens, algorithm confusion, malformed claims, role coercion, stale identity, token leakage, session cleanup and replay | Many negative cases exist. Prioritize cryptographic verification and state/session boundaries. |
+| External conformance | Interoperability with an independent OpenID Provider test suite | Not yet run. Use OpenID Foundation RP tests against a disposable test client/realm; do not use production credentials. |
+
+## Priority test matrix
+
+### P0 — Identity-token authenticity and validation
+
+The current test JWTs are deliberately unsigned. They are useful for parsing and claim-continuity regressions only. They must not be described as proof that the implementation authenticates token signatures.
+
+When signature verification is introduced or separately authorized, add real signed fixtures and test:
+
+- valid signature using a trusted JWKS key;
+- invalid signature, wrong key, unknown `kid`, missing `kid`, malformed JWS and altered payload;
+- reject `alg=none` and algorithms outside an explicit allow-list;
+- JWKS refresh and key rotation, including an unknown `kid` after a key rollover;
+- issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
+- expired token, future `nbf` where applicable, and bounded clock-skew behavior;
+- nonce match/mismatch when nonce is part of the authorization transaction;
+- UserInfo `sub` must exactly match the validated ID Token subject.
+
+Do not add tests for `jku`/`x5u` behavior as if the package supports remote-key headers. If a JOSE/JWKS verifier is adopted, explicitly reject untrusted key URLs or constrain them to trusted metadata.
+
+### P0 — Authorization callback and session integrity
+
+- state is unpredictable, tied to the initiating browser session, and checked before trusting either success or provider-error parameters;
+- missing, mismatched, replayed and cross-session state is rejected;
+- state is consumed on every terminal callback path (success, provider error, missing code, token-exchange failure and failed authentication);
+- callback failure never leaves an authenticated user or stale credentials behind;
+- a failed refresh or failed validation of replacement credentials cannot leave a partially updated session;
+- logout clears local credentials and exercises the intended refresh-token revocation behavior;
+- authentication events identify the actual named guard and its user, not the default guard.
+
+PKCE S256 deserves a separate feature/security item: RFC 9700 recommends it for confidential clients and requires it for public clients. The inspected login flow currently sends Authorization Code parameters and state but no `code_challenge`; do not mark PKCE as covered. Add PKCE tests only alongside an explicitly authorized implementation, including verifier binding, wrong/missing verifier, downgrade and one-time use.
+
+### P1 — Discovery and HTTP boundaries
+
+- Discovery success, non-200, transport exception, malformed JSON, scalar JSON and structurally invalid object;
+- required issuer and endpoint fields, issuer mismatch, endpoint type, absolute URI and HTTPS policy;
+- malformed cached metadata is rejected and refreshed; cache keys do not collide across base URLs or realms;
+- invalid Discovery stops the flow before token exchange or UserInfo;
+- test endpoints on a different HTTPS host as valid when metadata and issuer are trusted: OAuth/OIDC does not imply every endpoint must share the issuer host;
+- distinguish HTTP error status, transport exception and HTTP 200 with invalid payload.
+
+### P1 — Token endpoint response contracts
+
+Keep authorization-code and refresh responses separate because their semantics differ. Test:
+
+- exact grant type and required form parameters, redirect URI and client authentication;
+- non-200 and transport failure;
+- malformed JSON, scalar JSON, missing/empty/non-string access token and missing/non-string token type;
+- refresh-token rotation, omitted refresh token, invalid empty/non-string replacement;
+- scope omission preserves the previously granted scope; an explicitly returned scope replaces it;
+- no UserInfo request after an invalid token response;
+- optional OIDC refresh ID Token behavior and continuity with the original authentication.
+
+Do not require arbitrary unknown extension fields to be persisted. Do not treat `expires_in` as a reusable absolute timestamp: it is a relative lifetime.
+
+### P1 — UserInfo and role authorization
+
+- HTTP error, transport error, malformed/scalar JSON, missing/empty/non-string `sub`, and mismatched `sub`;
+- bearer token is sent only in the Authorization header, never in the URL or logs;
+- malformed nested role claims (scalar containers, missing arrays, non-string elements and numeric/string coercion);
+- resource roles vs realm roles, resource selection, empty role requirements, all-of vs any-of middleware semantics;
+- guest and stale-user denial, provider miss, repeated guard checks, and named-guard event behavior.
+
+### P2 — Framework and operational compatibility
+
+- establish the actual supported PHP and Laravel versions before expanding the matrix;
+- run Testbench integration against each claimed Laravel major, especially contract transitions in Auth Guard, UserProvider and Authenticatable;
+- run real Guzzle 6 and Guzzle 7 contract tests rather than relying only on a fake client;
+- verify package auto-discovery, config publishing/merging, route registration and middleware order in a booted Laravel app;
+- add deterministic tests for timeouts, redirects and cache expiry only after the package defines those policies;
+- consider mutation testing for selected high-risk validators after the current regression baseline is stable. Mutation score is supplementary; it must not replace explicit security assertions.
+
+## Optimization rules for the current harness
+
+1. Share only fixture construction that is semantically identical; keep each protocol/security scenario independently named.
+2. Use table-driven tests only when the action and assertions are genuinely the same. Keep changed-subject, changed-audience, changed-nonce and other distinct OIDC violations separately reported.
+3. Assert request count and order at trust boundaries, not only the final return value.
+4. Reset session, cache, Auth facade, events and fake transport state between cases; verify cleanup in a test's own body where persistence is the behavior under test.
+5. Keep unsigned JWT tests clearly labeled as parser/claim fixtures. Add separate signed fixtures for cryptographic tests.
+6. Treat red regression tests as evidence of defects; never change expected results merely to obtain a green CI run.
+
+## Primary references
+
+- PHPUnit writing tests and data-provider guidance: https://docs.phpunit.de/en/13.4/writing-tests-for-phpunit.html
+- Orchestra Testbench: https://github.com/orchestral/testbench
+- Testbench / Laravel version compatibility: https://packages.tools/getting-started.html
+- OpenID Connect Core 1.0, especially §§3.1.3.5–3.1.3.8 and §12.2: https://openid.net/specs/openid-connect-core-1_0.html
+- OpenID Foundation RP conformance testing: https://openid.net/certification/connect_rp_testing/
+- RFC 9700, OAuth 2.0 Security Best Current Practice: https://www.rfc-editor.org/rfc/rfc9700.html
+- OWASP Web Security Testing Guide, API authentication: https://wstg.owasp.org/latest/16-API_Testing/05-Testing_API_Authentication_Mechanisms/
