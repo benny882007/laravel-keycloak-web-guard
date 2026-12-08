@@ -20,6 +20,7 @@ class KeycloakGuardIntegrationTest extends TestCase
         parent::setUp();
 
         $this->app['config']->set('auth.defaults.guard', 'web');
+        $this->app['config']->set('app.key', 'base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=');
         $this->app['config']->set('auth.guards.keycloak-integration', [
             'driver' => 'keycloak-web',
             'provider' => 'keycloak-integration-users',
