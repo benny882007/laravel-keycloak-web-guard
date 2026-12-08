@@ -5,10 +5,8 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47959895238](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47959895238),
-reports 95 passed / 50 failed (145 cases) on each runtime. The latest additions verify incomplete user-profile accessors, unchanged
-profile hydration into a configured provider model, and resolution of a
-fully qualified model name with a leading namespace separator; all pass. Discovery issuer substitution and insecure/relative endpoint validation regressions fail on all three runtimes. References below saying a test
+[47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312),
+reports 95 passed / 52 failed (147 cases) on each runtime. The two latest ID-token `iat` regressions fail on all three runtimes, as do the existing signature, `nbf`, and missing-`sub` expectations. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -35,19 +33,27 @@ change production parsing code.
 ### High: ID-token not-before claim is not validated
 
 `KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
-but does not reject a token whose `nbf` (not-before) claim is in the future.
-A token presented before its validity window can therefore pass the current
-claim-validation method when its other checked claims match. The regression
-runner includes an expected-failure case for a future `nbf`; no production
-code was changed on this branch.
+but does not validate `nbf` or the required `iat` claim. A token with a future
+`iat`, a missing `iat`, or a future `nbf` can therefore pass when its other
+checked claims match. Three expected-failure regressions cover these cases;
+no production code was changed on this branch.
 
 ### Critical: JWT signatures are not verified
 
 `KeycloakAccessToken::validateIdToken()` decodes the JWT payload and checks
 expiration, issuer and audience. It does not verify the JWT signature, inspect
 the signing algorithm against an allow-list, or use the configured realm public
-key. A token with forged claims can therefore pass this method if its payload
+key. The `realm_public_key` setting is documented in `config/keycloak-web.php`,
+but there is no corresponding read of that setting in the production source.
+A token with forged claims can therefore pass this method if its payload
 contains the expected values.
+
+The production source also contains no `jwks_uri` retrieval, `kid` matching,
+trusted-key cache, or key-rotation handling. The package therefore has no
+implemented JWKS lifecycle to exercise. Do not invent rotation behavior or
+pretend that a `kid` test proves support: first establish whether the intended
+contract is static configured realm keys or OIDC JWKS discovery. The current
+regression suite retains the unsigned/`alg: none` rejection requirement.
 
 The access-token parser is also used to read role claims. Those claims are
 decoded, not cryptographically authenticated by this class.
@@ -102,11 +108,8 @@ the implementation.
 
 ## Further tests required
 
-- Verify JWT signatures using the OpenID discovery JWKS endpoint and enforce
-  issuer, audience, expiry, allowed algorithms and key rotation.
-- UserInfo regression cases now cover scalar JSON and missing, empty and
-  non-string `sub` values, as well as subject mismatch; execute these cases
-  and add broader validation of required profile claims.
+- Establish the intended signing-key contract (the documented static `realm_public_key` setting versus OIDC `jwks_uri` discovery); then test trusted-key selection, signature verification, algorithm policy, `kid` handling and rotation. Current production code implements none of these.
+- UserInfo regression cases cover scalar JSON and missing, empty and non-string `sub` values, as well as subject mismatch; broader validation of required profile claims remains open.
 - Refresh-token regression cases now cover malformed JSON, scalar JSON,
   missing replacement access token and transport failure; execute them in a
   PHP runtime and add coverage for invalid field types and session cleanup.

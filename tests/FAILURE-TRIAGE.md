@@ -4,19 +4,21 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47959895238](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47959895238), on test commit `01344e2c08377ceb9860a217e1a873d43f8eecc3`.
+Latest completed test matrix: [47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312), on test commit `6ba83dc4bb623b049dbe1e1702695552c8ab0af5`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 95 passed / 50 failed (145 cases). The latest additions
+seven runners report 95 passed / 52 failed (147 cases). The latest additions
 cover incomplete Keycloak user profiles and full profile hydration through a
 configured user model; the profile hydration and leading-separator cases pass on all three runtimes. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
 
 ## Classification
 
-### JWT and KeycloakUser — 10 failures
+### JWT and KeycloakUser — 12 failures
 
 | Finding | Assessment |
 |---|---|
+| ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
+| ID-token `iat` is in the future | The validator currently accepts a future issued-at timestamp. The expected-failure regression remains strict. |
 | ID-token `nbf` is ignored | Confirmed validation gap; keep strict. |
 | Compact JWT with missing segments emits an undefined-index warning | Confirmed parser robustness gap; keep strict. |
 | Missing payload, invalid JSON and scalar JSON are not normalized to an empty claims object | Confirmed parser shape/robustness gaps; keep strict. |
@@ -27,7 +29,11 @@ matrix; failures are retained as documented findings, not treated as CI setup er
 
 The tests do not establish that the package's access-token claims are
 cryptographically trustworthy. Parsing a JWT payload is not signature
-verification.
+verification. Static source review found no `jwks_uri` retrieval, `kid`
+selection, key cache/rotation, or use of the documented `realm_public_key`
+setting. JWKS behavior is therefore not a feature currently implemented by
+the package; key-discovery expectations must be defined before writing
+misleading rotation tests.
 
 ### HTTP and OIDC service — 25 failures
 

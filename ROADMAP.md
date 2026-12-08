@@ -38,7 +38,8 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
 - [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
-- [ ] Add cryptographic JWT signature, algorithm allow-list, issuer, audience, expiry, nbf, key ID and JWKS rotation tests.
+- [x] Add expected-failure ID-token regressions for missing/future `iat`, future `nbf`, missing `sub`, and unverified signatures.
+- [ ] Establish whether signing keys are intended to come from configured `realm_public_key` or Discovery `jwks_uri`; then test signature verification, algorithm policy, `kid` selection and rotation. Production currently implements neither JWKS retrieval nor static-key verification.
 - [ ] Ensure role claims are trusted only after signature verification.
 
 Exit: fail-closed authz/authn and cryptographic token trust demonstrated.
@@ -107,10 +108,9 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 116 defined cases across seven runners, including nine isolated service-provider cases. This is a source-level count, not a passing-test count.
+The inventory currently contains 147 defined cases across seven runners: token/model/provider 39, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
 
-Latest strict-fixture evidence is Actions run 47910516357: PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners, each reporting 71 passed / 45 failed across 116 cases. The workflow conclusion is failure because expected regression assertions remain failing. Service passes 9/9, Middleware 6/6 and Provider 9/9. Callback remains 3/9; Guard is 11/20 with the distinct-default-user event regression retained as a failure. The preceding 72/44 result was a false positive caused by identical default/current guard users and is superseded. No production files were changed. Remaining failures require contract-aware triage and are not automatically confirmed production defects.
-
+Latest completed matrix: [47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312), commit `6ba83dc4bb623b049dbe1e1702695552c8ab0af5`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 52 failed across 147 cases. Runner totals: token/model/provider 27/12, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The new missing/future `iat` regressions fail on all three runtimes, as expected from source inspection. No production files were changed; the workflow is red because strict regression assertions remain failing.
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
