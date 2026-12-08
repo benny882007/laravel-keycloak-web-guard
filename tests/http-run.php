@@ -787,6 +787,41 @@ httpTest('preserves the originally granted scope when a refresh response omits s
     );
 });
 
+httpTest('uses the replacement scope when a refresh response explicitly returns one', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['scope'] = 'openid profile email';
+    $expired['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'reduced-scope-access',
+            'token_type' => 'Bearer',
+            'scope' => 'openid profile',
+            'id_token' => $expired['id_token'],
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'replacement-scope@example.test',
+        ])),
+    ]);
+
+    httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'scope-replacement-refresh',
+    ]));
+
+    httpAssertSame(
+        'openid profile',
+        session()->get(KeycloakService::KEYCLOAK_SESSION)['scope'] ?? null
+    );
+});
+
 httpTest('rejects a successful refresh response without the required token type', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
@@ -811,6 +846,36 @@ httpTest('rejects a successful refresh response without the required token type'
 
     httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
         'refresh_token' => 'missing-type-refresh',
+    ])));
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
+});
+
+httpTest('rejects a successful refresh response with a non-string token type', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'malformed-type-refresh-access',
+            'token_type' => ['Bearer'],
+            'id_token' => $expired['id_token'],
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'must-not-be-requested@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'malformed-type-refresh',
     ])));
     httpAssertSame(2, count($client->requests));
     httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
@@ -1082,6 +1147,18 @@ httpTest('rejects an authorization token response without the required token typ
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'access_token' => 'missing-type-authorization-access',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+});
+
+httpTest('rejects an authorization token response with a non-string token type', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'malformed-type-authorization-access',
+            'token_type' => ['Bearer'],
         ])),
     ]);
 
