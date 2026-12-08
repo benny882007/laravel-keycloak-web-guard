@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default matrix: [47992537997](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992537997), on test commit 40dbc9972cd04f43a7107b0f08f4ed3edaa024fe.
+Latest completed default matrix: [47992847751](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992847751), on test commit d0d1a7398404cc59ee26e9b60b735deb03c03d2f.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 133 passed / 69 failed (202 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/29,
+seven runners report 133 passed / 70 failed (203 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/30,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
 nested role claims, unresolved-provider re-authentication and refresh-response
@@ -45,7 +45,7 @@ setting. JWKS behavior is therefore not a feature currently implemented by
 the package; key-discovery expectations must be defined before writing
 misleading rotation tests.
 
-### HTTP and OIDC service — 29 failures
+### HTTP and OIDC service — 30 failures
 
 | Finding | Assessment |
 |---|---|
@@ -60,6 +60,7 @@ misleading rotation tests.
 | Malformed authorization, refresh and UserInfo JSON return `null`; scalar JSON can return a scalar | The public methods document array results; response-shape handling is inconsistent and should remain covered. |
 | Refresh response without a replacement `access_token` is accepted | Invalid OAuth refresh response; keep strict. |
 | Authorization token response without `access_token` is accepted | Invalid OAuth token response; keep strict. |
+| Authorization-code token response without required `token_type` is accepted | RFC 6749 §5.1 marks `token_type` REQUIRED for successful token responses. The current method returns the response and treats it as valid. Strict regression; keep. |
 | Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
 | Successful refresh response omits `refresh_token` and the existing token is discarded | OAuth refresh responses may omit rotation; the client must retain the existing refresh token when no replacement is issued. Current `refreshTokenIfNeeded()` replaces the entire credentials array, losing the still-valid refresh token. New strict regression; keep. |
 | Successful refresh response omits `scope` and the original grant is discarded | RFC 6749 §6 treats an omitted refresh-request scope as the originally granted scope. The test expects the stored scope to survive when the response omits it; current whole-array replacement drops it. Strict regression; keep. |

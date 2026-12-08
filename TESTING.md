@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **202 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 64, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **203 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 65, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,17 +21,17 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47992537997](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992537997), commit
-[`40dbc99`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/40dbc9972cd04f43a7107b0f08f4ed3edaa024fe), executed all
-202 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 69 failed**
+CI run [47992847751](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992847751), commit
+[`d0d1a73`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/d0d1a7398404cc59ee26e9b60b735deb03c03d2f), executed all
+203 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 70 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP/OIDC 35/29, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). Three additional refresh-response cases since the
-previous 199-case checkpoint cover preservation of the original scope, the
-required `token_type`, and retention of the current ID Token when the refresh
-response omits it. All three expose response-replacement/validation gaps on
-all three PHP versions; the earlier refresh-token retention regression also
-remains failing.
+15/1, HTTP/OIDC 35/30, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). Four additional response-contract tests since the
+previous 199-case checkpoint cover scope retention, the required
+`token_type` in both authorization-code and refresh responses, and retention
+of the current ID Token when a refresh response omits it. All four strict
+regressions reproduce on all three PHP versions. The existing refresh-token
+retention regression is separately isolated with a valid `Bearer` fixture.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. The Laravel 12 integration job executed 15 tests /

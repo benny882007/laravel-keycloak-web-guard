@@ -18,7 +18,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 
 | Flow | Finite dimensions | Evidence / status |
 |---|---|---|
-| Authorization-code exchange | Client secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing-access body × transport exception | Existing named cases cover the meaningful combinations |
+| Authorization-code exchange | Client secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing-access/missing-token_type body × transport exception | Existing named cases cover the meaningful combinations; missing required `token_type` is a strict regression |
 | Refresh exchange | Refresh token absent/present × secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing/non-string access token × transport exception | Existing named cases cover the meaningful combinations |
 | Refresh decision | Non-array credentials; access token absent; refresh token absent; token unexpired; token expired with successful/failed refresh | Existing cases cover the decision outcomes; expired success and failure include session persistence/cleanup assertions |
 | Refresh invalidation | HTTP 204 accepted; other status rejected; transport exception; client secret absent/present | HTTP 204, non-204 and exception tests — PASS |
