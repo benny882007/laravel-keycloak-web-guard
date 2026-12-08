@@ -663,7 +663,7 @@ sharing one file-session directory. The first performs the real login route
 and persists the OAuth state; the second submits a callback without session
 A's cookie. The test requires distinct process and session IDs, no state in
 the second process, and callback rejection. The parent suite is expected to
-report 14 tests / 60 assertions when this new case completes successfully;
+report 14 tests / 52 assertions when this new case completes successfully;
 the two worker invocations run their own assertions in their child processes.
 The workflow now also records the resolved Testbench, Laravel and PHPUnit
 versions for each integration run.
