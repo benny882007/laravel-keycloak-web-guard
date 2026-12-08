@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **139 test cases**. They exercise package classes using
+they currently define **141 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (35 cases).
+1. `tests/run.php` — token, model and provider tests (37 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (39 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -89,11 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437) reports **93 passed / 46 failed** on each PHP version. The isolated KeycloakUser tests now separately exercise the public email accessor, `getKey()`, and `getAuthIdentifier()`; the latter two remain failing regression expectations. Guard coverage additions and strict role-coercion checks run on all three runtimes. Lint and
-coverage-report generation also succeed; the workflow remains red because
-strict regression assertions continue to expose known implementation gaps. Lint and coverage-report generation both succeeded; the
-workflow is red because the existing strict regression assertions still
-expose implementation gaps, not because coverage collection failed.
+The latest full matrix run [47951682092](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951682092), on commit `d2294c5e88468235ff3c80095050a2f59b22a0b6`, reports **95 passed / 46 failed** on each PHP version (141 cases total). The added incomplete-profile and configured-model hydration cases pass on PHP 7.4, 8.2 and 8.4. The two identifier assertions still fail because `getKey()` and `getAuthIdentifier()` read an uninitialized property. Lint and coverage-report generation succeed; the workflow remains red because strict regression assertions continue to expose known implementation gaps.
 
 
 To run locally with Xdebug installed:
@@ -493,7 +489,9 @@ has now been updated to execute every runner independently and continue
 after failures. The latest full matrix run for the expanded KeycloakUser and
 KeycloakWebGuard tests is [47930077723](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930077723),
 on PHP 7.4, 8.2 and 8.4. All three versions report lint success and 93 passed /
-46 failed. Added model coverage verifies the public email accessor, identifier
-methods, filtering, missing-email behavior and role-check delegation. The Guard
+46 failed. Model coverage verifies the public email accessor, identifier methods,
+filtering, missing-email and incomplete-profile behavior, and role-check
+delegation. Provider coverage also verifies that the complete profile is
+passed unchanged to a configured model. The Guard
 runner reports 18 passed / 9 failed on each runtime. The detailed classification
 of the 46 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
