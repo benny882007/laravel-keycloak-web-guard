@@ -397,6 +397,34 @@ httpTest('reuses cached discovery configuration without another discovery reques
     httpAssertSame(1, count(\Illuminate\Support\Facades\Cache::$puts));
 });
 
+httpTest('does not reuse cached Discovery data across different realms', function (): void {
+    \\Illuminate\\Support\\Facades\\Cache::reset();
+
+    $firstClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"first-realm-access"}'),
+    ]);
+    (new CachedKeycloakService($firstClient))->getAccessToken('first-code');
+
+    $secondClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"second-realm-access"}'),
+    ]);
+    $secondService = new class($secondClient) extends CachedKeycloakService {
+        protected $realm = 'different-realm';
+    };
+
+    $token = $secondService->getAccessToken('second-code');
+
+    httpAssertSame('second-realm-access', $token['access_token'] ?? null);
+    httpAssertSame(['GET', 'POST'], array_column($secondClient->requests, 0));
+    httpAssertSame(
+        'https://identity.example/realms/different-realm/.well-known/openid-configuration',
+        $secondClient->requests[0][1]
+    );
+    httpAssertSame(2, count(\\Illuminate\\Support\\Facades\\Cache::$puts));
+});
+
 httpTest('does not read or write shared discovery cache when caching is disabled', function (): void {
     \Illuminate\Support\Facades\Cache::reset();
 
