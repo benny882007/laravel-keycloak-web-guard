@@ -38,7 +38,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
 - [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
-- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, and unverified signatures.
+- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, unverified signatures, object-shaped `aud`, and non-string audience-array entries.
 - [ ] Establish whether signing keys are intended to come from configured `realm_public_key` or Discovery `jwks_uri`; then test signature verification, algorithm policy, `kid` selection and rotation. Production currently implements neither JWKS retrieval nor static-key verification.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -108,9 +108,9 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 153 defined cases across seven runners: token/model/provider 45, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
+The inventory currently contains 155 defined cases across seven runners: token/model/provider 47, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47961841947](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47961841947), commit `fbbedcff8af16997bc1d5d9f3ed5f7e977e00f2a`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 58 failed across 153 cases. Runner totals: token/model/provider 27/18, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The latest claim-shape regressions fail on all three runtimes, as expected from source inspection. No production files were changed; the workflow is red because strict regression assertions remain failing.
+Latest completed matrix: [47962639714](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962639714), commit `4b95f09c9d11caf5ad1333fcf7622419767717c6`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 60 failed across 155 cases. Runner totals: token/model/provider 27/20, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The new audience-shape regressions fail on all three runtimes, as expected from source inspection. No production files were changed; the workflow is red because strict regression assertions remain failing.
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
