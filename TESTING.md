@@ -714,3 +714,15 @@ The current package-specific test plan is maintained in [tests/RECOMMENDED-TESTS
 Key distinction: the HTTP and claim regressions use unsigned JWT fixtures. They verify parsing and claim behavior only; they do not prove cryptographic signature validation. The login URL currently sends state but no PKCE challenge or OIDC nonce. These are explicit security/feature gaps, not covered behavior. PKCE tests should accompany a separately authorized implementation rather than pretending the existing flow supports it.
 
 The HTTP fixture optimization at commit [d3dece7](https://github.com/benny882007/laravel-keycloak-web-guard/commit/d3dece765f38df328aa5329a38f360b8c1aacaab) introduced a single expired-user-credentials fixture used by the refresh scenarios. The HTTP inventory remained exactly 76/76 named cases in the same order, with no case additions, removals or assertion changes. CI run [48016452833](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48016452833) retained the HTTP runner result of 36 passed / 40 strict regression failures on PHP 7.4, 8.2 and 8.4.
+
+### Real Guzzle 7 contract CI result (2026-12-08)
+
+Run [48097115478](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48097115478) resolved stable Guzzle **7.17.4** on PHP 7.4 and passed all four real-client contract cases:
+- Discovery followed by authorization-code exchange and encoded form fields;
+- UserInfo bearer Authorization header;
+- HTTP 503 handling at the token endpoint;
+- connection exception handling during Discovery.
+
+The same run's existing regression runners remained unchanged at 134 passed / 80 failed per PHP runtime; PHP lint passed and observed source line coverage remained 100%. The overall workflow is red because those strict production-regression expectations and the nine Laravel integration regressions remain failing, not because the Guzzle 7 contract job failed.
+
+Guzzle 6.5 installation was separately attempted and blocked by Composer's security-advisory policy. No advisory bypass was added.
