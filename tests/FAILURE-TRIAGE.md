@@ -78,7 +78,7 @@ failures are in the controller's callback flow: it does not consistently
 validate and consume state on every callback path. Replay rejection is covered
 by an independent test and passes; it is not part of the confirmed failure set.
 
-### Guard and role handling — 10 failures
+### Guard and role handling — 11 failures
 
 | Finding | Assessment |
 |---|---|
@@ -88,6 +88,7 @@ by an independent test and passes; it is not part of the confirmed failure set.
 | Authentication returns true when the user provider returns null | Confirmed authentication-state gap. |
 | A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
 | Invalid scalar role shape causes `array_merge()` type error | Confirmed malformed-claims robustness gap. |
+| Scalar `realm_access.roles` is accepted inconsistently | Confirmed cross-runtime authorization defect: PHP 7.4 treats scalar `administrator` as a role and grants access; PHP 8.2/8.4 throw `TypeError` from `array_merge()`. Strict fail-closed regression retained. |
 | Numeric role entries are coerced to strings by role comparison and can satisfy a string role check (for example, integer `123` matching requested role `'123'`), including when mixed with valid string roles | Confirmed type-coercion authorization gap; both numeric-only and mixed-array regression assertions remain strict. |
 
 The empty-role requirement for an authenticated user is a separate vacuous
