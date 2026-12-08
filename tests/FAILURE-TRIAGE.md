@@ -18,7 +18,9 @@ matrix; failures are retained as documented findings, not treated as CI setup er
 | Finding | Assessment |
 |---|---|
 | ID-token `aud` is an object rather than a string or JSON array | The parser decodes objects and arrays both as PHP associative arrays. The validator then treats object values as audience members and accepts the malformed claim when `azp` matches. Keep strict. |
-| ID-token `aud` array contains a non-string entry | The validator checks only whether the configured client ID appears in the cast array; it does not reject other non-string members. Keep strict. |\n| ID-token `azp` is present but empty with a single audience | The validator uses `empty()` to decide whether `azp` is present, so an empty string bypasses the required check. A present `azp` must be a non-empty string and identify the client. Keep strict. |\n| ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
+| ID-token `aud` array contains a non-string entry | The validator checks only whether the configured client ID appears in the cast array; it does not reject other non-string members. Keep strict. |
+| ID-token `azp` is present but empty with a single audience | The validator uses `empty()` to decide whether `azp` is present, so an empty string bypasses the required check. A present `azp` must be a non-empty string and identify the client. Keep strict. |
+| ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
 | ID-token `iat` is in the future | The validator currently accepts a future issued-at timestamp. The expected-failure regression remains strict. |
 | ID-token `iat` is not numeric | The validator currently ignores the claim type and accepts a non-NumericDate string. Keep strict. |
 | ID-token `exp` is a string | The validator casts `exp` to integer and accepts a future numeric string, although JWT NumericDate is numeric. Keep strict. |

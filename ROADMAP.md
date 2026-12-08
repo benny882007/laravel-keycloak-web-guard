@@ -4,6 +4,63 @@
 
 This roadmap applies to the regression-only branch test/unit-baseline. Production source under src/ remains unchanged. Do not modify upstream master, create a PR or merge without explicit approval. Do not weaken security assertions to make the current implementation green. Do not claim tests passed unless executed in a PHP runtime. Keep tests deterministic, isolated and free of real network calls or Keycloak credentials.
 
+## Test-suite optimization roadmap
+
+This workstream optimizes maintainability, runtime, diagnostic quality and confidence without changing production code or weakening assertions.
+
+### Optimization principles
+
+- Preserve every existing behavioral expectation and regression case unless a duplicate is proven by comparing setup, action, and asserted outcome.
+- Keep security regressions strict even when they make the matrix red.
+- Keep the default suite dependency-free and compatible with PHP 7.4 syntax.
+- Keep runner processes isolated where their framework stubs define overlapping global classes.
+- Prefer measured runtime and output evidence over speculative micro-optimizations.
+- Any shared helper must remain PHP 7.4-compatible and must not hide individual failures.
+
+### Optimization phases
+
+**O1 — Baseline and documentation integrity**
+- [x] Capture the current per-runner counts, pass/fail totals, lint status and observed line coverage from the latest completed matrix.
+- [x] Reconcile the test inventory with the runner summaries.
+- [x] Fix malformed Markdown table rows and stale case counts.
+- [x] Add an actionable optimization roadmap and acceptance criteria.
+- [x] Add a concise per-PHP job summary while retaining full logs as artifacts.
+
+**O2 — Harness duplication and isolation**
+- [ ] Inventory repeated runner/assertion helpers and namespace/global-state dependencies.
+- [ ] Introduce a small shared PHP 7.4-compatible test support layer only where it reduces duplication without merging isolated runner processes.
+- [ ] Standardize PASS/FAIL output, exception reporting and runner summaries.
+- [ ] Verify every runner exits non-zero on assertion failure and restores modified error handlers/state.
+- [ ] Compare case names and outcomes before/after; no case may silently disappear.
+
+**O3 — Test quality and fixture efficiency**
+- [ ] Identify genuinely duplicate cases by behavior, not merely similar names.
+- [ ] Consolidate repetitive data variants into table-driven cases only when each variant remains individually visible in output and triage.
+- [ ] Centralize deterministic JWT/HTTP fixture builders where this does not blur malformed-input intent.
+- [ ] Remove unused test helpers, dead fixtures and redundant setup.
+- [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
+
+**O4 — CI efficiency and observability**
+- [ ] Measure baseline and optimized wall-clock duration on the same PHP matrix.
+- [ ] Avoid running the same lint/test command twice within a job.
+- [ ] Preserve independent runner execution so one red runner does not hide later results.
+- [ ] Preserve isolated coverage snapshots and fail the job if coverage collection itself is broken.
+- [x] Publish per-runner counts, lint status and coverage summary in the Actions job summary.
+
+**O5 — Coverage and completion review**
+- [ ] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly.
+- [ ] Add branch coverage only if the available runtime/tooling supports it reliably across the matrix.
+- [ ] Re-run the complete matrix and compare test inventory, failures, coverage and duration with baseline.
+- [ ] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
+
+### Acceptance criteria
+
+- All baseline cases remain represented, with any intentional consolidation traceable to equivalent setup/action/assertions.
+- No security assertion is weakened or removed to improve CI status.
+- Each runner reports deterministic individual outcomes and a summary; failures remain non-zero exit status.
+- All seven runners execute on PHP 7.4, 8.2 and 8.4 even when one fails.
+- Lint and coverage tooling failures remain distinguishable from expected regression failures.
+- Final branch diff contains only test infrastructure, tests, CI and documentation.
 ## Phase 0 — Baseline and inventory (in progress)
 
 - [x] Add dependency-free runners for token/model/provider, service helpers, HTTP, callback, Guard and role middleware.
@@ -108,7 +165,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The inventory currently contains 156 defined cases across seven runners: token/model/provider 47, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
+The inventory currently contains 156 defined cases across seven runners: token/model/provider 48, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
 
 Latest completed matrix: [47962971896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962971896), commit `5d811b7dd65dbd0af4b7acc6559042d5336e3924`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 61 failed across 156 cases. Runner totals: token/model/provider 27/21, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The malformed audience and empty-`azp` regressions fail on all three runtimes. No production files were changed; the workflow is red because strict regression assertions remain failing.
 ### Contract compatibility follow-up
