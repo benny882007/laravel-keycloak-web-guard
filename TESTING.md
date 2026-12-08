@@ -533,3 +533,8 @@ Verified in [CI run 47967449811](https://github.com/benny882007/laravel-keycloak
 ### Runner inventory and CI continuation
 
 The 156 named test cases remain in the same seven runner files and retain their established order. The reporting-only change preserved the baseline per-runner results: 27/21, 9/0, 18/25, 6/6, 18/9, 6/0 and 11/0 (passed/failed). The workflow continues through all seven runners after a failure, records each exit code, and uses a separate coverage snapshot per runner before producing a combined report. Coverage collection completed successfully on PHP 7.4, 8.2 and 8.4 in the reporting verification run.
+
+
+### Dead test helper/fixture audit
+
+A cross-runner reference scan found one unused standalone helper, `assertTrueValue()` in `tests/run.php`; it was removed. No fixture class or stub method was removed because apparently unused methods (for example session `save()` and HTTP response/body accessors) are invoked dynamically by the production code under test. CI [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) confirmed unchanged case totals and coverage on PHP 7.4, 8.2 and 8.4.

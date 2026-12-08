@@ -37,7 +37,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Identify genuinely duplicate cases by behavior, not merely similar names; the cross-runner audit found no exact duplicates.
 - [x] Review repetitive data variants for table-driven conversion; retain separate named cases because each malformed-input/security variant needs an independently visible result and triage entry.
 - [x] Centralize the byte-identical unsigned JWT encoder; review HTTP response/config/user fixtures and retain runner-local implementations where semantics or usage are not shared.
-- [ ] Audit and remove unused test helpers, dead fixtures and redundant setup.
+- [x] Audit and remove unused test helpers, dead fixtures and redundant setup.
 - [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
 
 **O4 — CI efficiency and observability**
@@ -239,3 +239,11 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - O4 runner independence: the workflow uses non-fail-fast shell handling around each runner, records each exit code, and continues through all seven runners even after failures. CI logs confirm all seven were executed on PHP 7.4/8.2/8.4.
 - Coverage isolation: each runner writes a distinct serialized snapshot; the combined report runs after all runners, and a non-zero coverage-report status marks the job failed. The reporting verification matrix confirmed coverage collection succeeded on all three PHP versions.
 - The duplicate Phase 1 output/exit checklist is now marked complete. Remaining harness work includes dead-helper inventory and a meaningful in-process order-dependence strategy; simply permuting separate PHP processes would not test shared state.
+
+
+### O3 execution note — dead helper/fixture audit
+
+- Scanned function declarations and fixture classes across all seven runners and shared test support files, then checked candidate references across the complete test harness.
+- Found one unreferenced helper: `assertTrueValue()` in `tests/run.php`. Removed it; all active assertions already use `assertSameValue()` / `TestAssertions::same()`.
+- No dead fixture class or removable stub method was confirmed. Methods such as session `save()` and HTTP body accessors are called indirectly by production code under test, so they were retained despite having no direct test-file call site.
+- CI [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) verified the removal on PHP 7.4/8.2/8.4: lint exit 0; all seven runner summaries unchanged at 95 passed / 61 failed; coverage unchanged (88.78% PHP 7.4, 88.25% PHP 8.2/8.4). No production source changed.
