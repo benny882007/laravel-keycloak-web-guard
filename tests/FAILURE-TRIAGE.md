@@ -58,6 +58,7 @@ misleading rotation tests.
 | Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
 | UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
+| URL builder does not decode percent-encoded existing query keys before merging caller parameters | A semantically identical encoded key (for example `%63lient_id`) is retained separately from `client_id`, so the caller's override does not replace it. The new focused regression expects normalized key handling and remains strict; test-only branch does not change the URL builder. |
 
 The array-return expectations are grounded in the PHPDoc contracts of
 `getAccessToken()`, `refreshAccessToken()`, and `getUserProfile()`.
