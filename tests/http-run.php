@@ -560,6 +560,18 @@ httpTest('returns an empty result when refresh-token request throws a Guzzle exc
     httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
 });
 
+httpTest('returns true when refresh-token invalidation receives HTTP 204', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(204, ''),
+    ]);
+
+    httpAssertSame(true, httpService($client)->invalidateRefreshToken('refresh-value'));
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame('POST', $client->requests[1][0]);
+    httpAssertSame('refresh-value', $client->requests[1][2]['form_params']['refresh_token'] ?? null);
+});
+
 httpTest('returns false when refresh-token invalidation is not accepted', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
