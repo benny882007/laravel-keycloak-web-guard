@@ -57,7 +57,7 @@ PHP 7.4 and PHP 8.2/8.4 expose slightly different executable-line totals
 through Xdebug; percentages should therefore be compared within the same
 runtime rather than averaged.
 
-The PHP 8.2/8.4 per-file report:
+The current PHP 8.2/8.4 per-file report:
 
 | Source file | Covered / executable lines | Coverage |
 |---|---:|---:|
