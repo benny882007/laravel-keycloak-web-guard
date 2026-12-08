@@ -439,8 +439,8 @@ httpTest('does not reuse cached Discovery data across different base URLs', func
     $secondService = new class($secondClient) extends CachedKeycloakService {
         public function __construct(FakeKeycloakHttpClient $client)
         {
+            $this->baseUrl = 'https://alternate.example';
             parent::__construct($client);
-            $this->baseUrl = 'https://alternate.example/';
         }
     };
     $token = $secondService->getAccessToken('second-code');
