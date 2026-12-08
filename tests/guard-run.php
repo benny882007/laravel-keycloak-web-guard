@@ -118,14 +118,17 @@ require_once __DIR__ . '/TestReporter.php';
         return new \Illuminate\Support\Facades\Auth();
     }
 
-    function roleToken(array $claims): array
-    {
+    function roleToken(
+        array $claims,
+        array $header = ['alg' => 'none'],
+        string $signature = 'signature'
+    ): array {
         $encode = function (array $value): string {
             return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
         };
 
         return [
-            'access_token' => $encode(['alg' => 'none']) . '.' . $encode($claims) . '.signature',
+            'access_token' => $encode($header) . '.' . $encode($claims) . '.' . $signature,
         ];
     }
 
@@ -197,6 +200,18 @@ require_once __DIR__ . '/TestReporter.php';
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
             'realm_access' => ['roles' => ['administrator']],
         ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('does not authorize roles from an access token with a forged signature', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken(
+            ['realm_access' => ['roles' => ['administrator']]],
+            ['alg' => 'RS256', 'typ' => 'JWT', 'kid' => 'trusted-key'],
+            'forged-signature'
+        );
 
         guardAssertSame(false, $guard->hasRole(['administrator']));
     });
