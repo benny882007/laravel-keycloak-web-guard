@@ -133,6 +133,8 @@ jobs:
             composer install --working-dir=tests/integration --prefer-dist --no-interaction --no-progress
           else
             composer update --working-dir=tests/integration --prefer-stable --no-interaction --no-progress
+            rm -rf tests/integration/vendor
+            composer install --working-dir=tests/integration --prefer-dist --no-interaction --no-progress
           fi
 
       - name: Record resolved integration stack
