@@ -644,10 +644,10 @@ https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/479803538
 
 ### Callback session isolation and replay
 
-The last CI-verified Laravel 12 integration execution ran 13 tests / 47
+The last CI-verified Laravel 12 integration execution ran 14 tests / 60
 assertions. Run
-[47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029)
-completed with 8 failures and 5 passing tests.
+[47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815)
+completed with 8 failures and 6 passing tests.
 
 The separate replay test passes: it executes a second callback request even
 when the preceding state-cleanup assertion fails. The attempted in-process
@@ -657,16 +657,14 @@ B. This does not establish whether the package or the reused in-process
 session store is responsible; it is not evidence of a cross-session product
 defect.
 
-A replacement process-isolation test has now been added but is not yet
-CI-verified. The parent test launches two separate PHPUnit worker processes
-sharing one file-session directory. The first performs the real login route
-and persists the OAuth state; the second submits a callback without session
-A's cookie. The test requires distinct process and session IDs, no state in
-the second process, and callback rejection. The parent suite is expected to
-report 14 tests / 52 assertions when this new case completes successfully;
-the two worker invocations run their own assertions in their child processes.
-The workflow now also records the resolved Testbench, Laravel and PHPUnit
-versions for each integration run.
+The process-isolated replacement test now passes in CI. The parent test
+launches two separate PHPUnit worker processes sharing one file-session
+directory. The first performs the real login route and persists OAuth state;
+the second submits a callback without session A's cookie. The test confirms
+distinct process and session IDs, no state in the second process, and callback
+rejection. The integration suite reports 14 tests / 60 assertions, with
+6 passing and 8 expected regression failures. The workflow also records the
+resolved Testbench, Laravel and PHPUnit versions for each integration run.
 
 The previously confirmed callback failures remain state retention after
 success, provider error, token-exchange exception, failed authentication and
