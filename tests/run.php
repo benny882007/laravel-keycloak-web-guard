@@ -194,6 +194,44 @@ test('rejects ID tokens without the required issued-at claim', function (): void
     }, 'An ID token without the required iat claim must not be accepted');
 });
 
+test('rejects ID tokens with a non-numeric issued-at claim', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 600,
+            'iat' => 'not-a-numeric-date',
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token with a non-numeric iat claim must not be accepted');
+});
+
+test('rejects ID tokens with a string expiration claim', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => (string) (time() + 600),
+            'iat' => time(),
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token with a string exp claim must not be accepted');
+});
+
 test('rejects ID tokens that are not yet valid', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
