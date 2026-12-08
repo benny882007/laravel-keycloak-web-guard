@@ -111,6 +111,8 @@ jobs:
 
   laravel-12-integration:
     name: Laravel 12 integration (PHP 8.2)
+    permissions:
+      contents: write
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -124,8 +126,14 @@ jobs:
           tools: composer:v2
           coverage: none
 
-      - name: Resolve isolated Laravel integration dependencies
-        run: composer update --working-dir=tests/integration --prefer-stable --no-interaction --no-progress
+      - name: Install isolated Laravel integration dependencies
+        shell: bash
+        run: |
+          if [ -f tests/integration/composer.lock ]; then
+            composer install --working-dir=tests/integration --prefer-dist --no-interaction --no-progress
+          else
+            composer update --working-dir=tests/integration --prefer-stable --no-interaction --no-progress
+          fi
 
       - name: Record resolved integration stack
         working-directory: tests/integration
@@ -147,6 +155,26 @@ jobs:
           path: tests/integration/composer.lock
           if-no-files-found: warn
           retention-days: 7
+
+      - name: Commit generated integration lock file
+        if: always() && github.ref == 'refs/heads/test/unit-baseline'
+        shell: bash
+        run: |
+          if [ ! -f tests/integration/composer.lock ]; then
+            echo "No integration lock file was generated."
+            exit 0
+          fi
+
+          git add tests/integration/composer.lock
+          if git diff --cached --quiet; then
+            echo "Integration lock file is already committed."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "test: lock Laravel integration dependencies"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
   guzzle-7-contract:
     name: Guzzle 7 contract (PHP ${{ matrix.php }})
     runs-on: ubuntu-22.04
