@@ -522,8 +522,8 @@ require_once __DIR__ . '/TestReporter.php';
     });
 
     guardTest('denies re-authentication and clears the previous user when the provider cannot resolve changed credentials', function (): void {
-        $firstUser = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {};
-        $providerWithConditionalUser = new class($firstUser) implements \\Illuminate\\Contracts\\Auth\\UserProvider {
+        $firstUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
+        $providerWithConditionalUser = new class($firstUser) implements \Illuminate\Contracts\Auth\UserProvider {
             private $firstUser;
 
             public function __construct($firstUser)
@@ -540,14 +540,14 @@ require_once __DIR__ . '/TestReporter.php';
         };
 
         $guard = newGuard($providerWithConditionalUser);
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = ['sub' => 'known-subject'];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'known-subject'];
         guardAssertSame(true, $guard->validate([
             'access_token' => 'known-access',
             'id_token' => 'known-id',
         ]));
         guardAssertSame($firstUser, $guard->user());
 
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = ['sub' => 'unknown-subject'];
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'unknown-subject'];
         guardAssertSame(false, $guard->validate([
             'access_token' => 'unknown-access',
             'id_token' => 'unknown-id',
