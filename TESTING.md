@@ -644,21 +644,32 @@ https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/479803538
 
 ### Callback session isolation and replay
 
-The optional Laravel 12 integration layer currently runs 13 tests / 47
-assertions. CI run
-https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029
+The last CI-verified Laravel 12 integration execution ran 13 tests / 47
+assertions. Run
+[47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029)
 completed with 8 failures and 5 passing tests.
 
 The separate replay test passes: it executes a second callback request even
-when the preceding state-cleanup assertion fails. The attempted two-session
-integration test was removed because the Testbench in-process request client
-returned the state written in session A while reporting a different session
-ID for session B. This does not establish whether the package or the reused
-in-process session store is responsible. Do not treat it as proof of a
-cross-session product defect. Revisit only with two independently booted
-Laravel application instances or a separate-process HTTP harness.
+when the preceding state-cleanup assertion fails. The attempted in-process
+two-session test was removed because the Testbench request client returned
+state written in session A while reporting a different session ID for session
+B. This does not establish whether the package or the reused in-process
+session store is responsible; it is not evidence of a cross-session product
+defect.
 
-The confirmed callback failures remain state retention after success, provider
-error, token-exchange exception, failed authentication and missing code; plus
-provider-error handling before state validation. Named-guard event payload
-assertions also fail. No production code or security assertion was changed.
+A replacement process-isolation test has now been added but is not yet
+CI-verified. The parent test launches two separate PHPUnit worker processes
+sharing one file-session directory. The first performs the real login route
+and persists the OAuth state; the second submits a callback without session
+A's cookie. The test requires distinct process and session IDs, no state in
+the second process, and callback rejection. The parent suite is expected to
+report 14 tests / 60 assertions when this new case completes successfully;
+the two worker invocations run their own assertions in their child processes.
+The workflow now also records the resolved Testbench, Laravel and PHPUnit
+versions for each integration run.
+
+The previously confirmed callback failures remain state retention after
+success, provider error, token-exchange exception, failed authentication and
+missing code; plus provider-error handling before state validation. Named-guard
+event payload assertions also fail. No production code or security assertion
+was changed.
