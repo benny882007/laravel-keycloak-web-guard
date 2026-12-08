@@ -94,7 +94,7 @@ jobs:
               sed -E "s/^([^:]+): ([0-9]+) passed, ([0-9]+) failed$/| \\1 | \\2 | \\3 |/"
             echo ""
             echo "Lint and coverage status:"
-            grep -aE "^(LINT_EXIT|Observed line coverage:|COVERAGE_REPORT_EXIT)" "$log" || true
+            grep -aE "^(LINT_EXIT|Observed line coverage:|Branch-edge coverage:|Path coverage:|COVERAGE_REPORT_EXIT)" "$log" || true
           } >> "$GITHUB_STEP_SUMMARY"
 
           cat "$log"
