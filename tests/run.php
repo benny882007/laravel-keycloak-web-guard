@@ -83,6 +83,14 @@ test('parses access token claims', function (): void {
     assertSameValue(['reader'], $token->parseAccessToken()['realm_access']['roles'] ?? null);
 });
 
+test('returns empty claims when an access token is not a string', function (): void {
+    $token = new KeycloakAccessToken([
+        'access_token' => ['not', 'a', 'compact-token'],
+    ]);
+
+    assertSameValue([], $token->parseAccessToken());
+});
+
 test('detects an unexpired access token', function (): void {
     $token = new KeycloakAccessToken([
         'access_token' => jwt(['exp' => time() + 300]),
