@@ -916,6 +916,43 @@ httpTest('retains the current ID token when a successful OIDC refresh response o
     );
 });
 
+httpTest('rejects a refreshed ID token whose subject differs from the original ID token', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iat' => time() - 60,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $replacementIdToken = httpJwt([
+        'exp' => time() + 300,
+        'iat' => time(),
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-456',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'changed-subject-access',
+            'token_type' => 'Bearer',
+            'id_token' => $replacementIdToken,
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-456',
+            'email' => 'must-not-switch-account@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'changed-subject-refresh',
+    ])));
+});
+
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
