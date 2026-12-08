@@ -397,3 +397,11 @@ now additionally verifies that the request was made with the rotated access
 token. This is test-only deduplication and stronger sequence evidence; no
 production source or expected security assertion changed. Laravel 12 remains
 15 tests / 63 assertions, 6 passing / 9 failing.
+
+### Additional standards-based coverage gaps (2026-12-08)
+
+The Authorization Code login URL currently includes `response_type=code`, client ID, redirect URI, scope and state, but no PKCE `code_challenge` and no OIDC `nonce`. RFC 9700 recommends PKCE for confidential clients and requires it for public clients. Record PKCE as an unimplemented security improvement; add verifier/challenge tests only when its implementation is separately authorized. Do not claim current state-only tests cover PKCE.
+
+The current JWT fixtures are unsigned by design. Existing ID Token claim tests do not establish signature authenticity. A future cryptographic test suite should use signed fixtures and trusted JWKS keys, with negative cases for bad signatures, unknown/rotated `kid`, disallowed algorithms and malformed JWS. Keep the existing unsigned tests for parsing and claim-continuity checks, but label their scope accurately.
+
+OpenID Foundation RP conformance testing is an additional external interoperability layer, not a replacement for deterministic unit/integration tests. Start with the Basic RP profile for the package's Authorization Code Flow; test logout profiles only to the extent logout behavior is claimed.
