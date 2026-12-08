@@ -521,6 +521,41 @@ require_once __DIR__ . '/TestReporter.php';
         guardAssertSame('second-access', \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken['access_token'] ?? null);
     });
 
+    guardTest('denies re-authentication and clears the previous user when the provider cannot resolve changed credentials', function (): void {
+        $firstUser = new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {};
+        $providerWithConditionalUser = new class($firstUser) implements \\Illuminate\\Contracts\\Auth\\UserProvider {
+            private $firstUser;
+
+            public function __construct($firstUser)
+            {
+                $this->firstUser = $firstUser;
+            }
+
+            public function retrieveByCredentials($credentials)
+            {
+                return ($credentials['sub'] ?? null) === 'known-subject'
+                    ? $this->firstUser
+                    : null;
+            }
+        };
+
+        $guard = newGuard($providerWithConditionalUser);
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = ['sub' => 'known-subject'];
+        guardAssertSame(true, $guard->validate([
+            'access_token' => 'known-access',
+            'id_token' => 'known-id',
+        ]));
+        guardAssertSame($firstUser, $guard->user());
+
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$profile = ['sub' => 'unknown-subject'];
+        guardAssertSame(false, $guard->validate([
+            'access_token' => 'unknown-access',
+            'id_token' => 'unknown-id',
+        ]));
+        guardAssertSame(false, $guard->hasUser());
+        guardAssertSame(null, $guard->user());
+    });
+
     guardTest('does not coerce numeric entries in mixed role arrays into string grants', function () use ($provider): void {
         $guard = newGuard($provider);
         $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
