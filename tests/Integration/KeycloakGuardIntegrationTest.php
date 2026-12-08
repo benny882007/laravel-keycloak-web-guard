@@ -174,6 +174,30 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertNull(session()->get('_keycloak_state'));
     }
 
+    public function test_callback_consumes_state_when_authorization_code_is_missing(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+
+        $this->get('/callback?state=integration-state')
+            ->assertRedirect(route('keycloak.login'));
+
+        $this->assertNull(session()->get('_keycloak_state'));
+    }
+
+    public function test_callback_clears_state_when_returned_state_is_invalid(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+
+        $this->get('/callback?state=attacker-controlled&code=integration-code')
+            ->assertServerError();
+
+        $this->assertNull(session()->get('_keycloak_state'));
+    }
+
     public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
     {
         \Illuminate\Support\Facades\Route::middleware('keycloak-web')
