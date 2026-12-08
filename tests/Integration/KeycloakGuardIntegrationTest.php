@@ -177,14 +177,14 @@ class KeycloakGuardIntegrationTest extends TestCase
         try {
             $this->get('/callback?state=integration-state&error=access_denied&error_description=Cancelled');
             $this->fail('The provider error should be surfaced on the first callback.');
-        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+        } catch (\Vizir\KeycloakWebGuard\Exceptions\KeycloakCallbackException $exception) {
             $this->assertSame('[Keycloak Error] Cancelled', $exception->getMessage());
         }
 
         try {
             $this->get('/callback?state=integration-state&error=access_denied&error_description=Cancelled');
             $this->fail('A replayed provider-error callback must be rejected.');
-        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+        } catch (\Vizir\KeycloakWebGuard\Exceptions\KeycloakCallbackException $exception) {
             $this->assertSame('[Keycloak Error] Invalid state', $exception->getMessage());
         }
     }
