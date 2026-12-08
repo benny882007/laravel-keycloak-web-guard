@@ -32,7 +32,7 @@ This file maps meaningful source conditions to existing named regression scenari
 |---|---|
 | Constructor defaults vs subclass-preconfigured values | default service fixtures; subclass-provided base URL, realm, client ID/secret, cache, callback and logout redirect |
 | Login/register/logout URL conditions | login and registration endpoint URL; default and configured logout redirect; ID token present/absent |
-| URL parser branches | relative URL; scheme-less authority; HTTPS URL; host-only URL; explicit port; query absent/present; fragment without equals; embedded equals; caller values override existing query |
+| URL parser branches | relative URL; scheme-less authority; HTTPS URL; host-only URL; explicit port; query absent/present; fragment without equals; embedded equals; caller values override existing query; percent-encoded query key decoding (new strict regression) |
 | Authorization token exchange | successful 200; non-200; malformed JSON; Guzzle exception; client secret absent/present |
 | Refresh exchange | missing refresh token; successful 200; non-200; malformed/scalar JSON; missing replacement access token; transport exception; client secret absent/present |
 | Refresh invalidation | HTTP 204 success; non-204 rejection; Guzzle exception; client secret present; separate test asserts the successful request is POST with the refresh token |
