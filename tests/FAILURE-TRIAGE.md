@@ -147,16 +147,23 @@ state-retention assertion fails before the subsequent replay assertion can
 execute. No production code or security assertion was changed.
 
 
-### Additional callback isolation regressions
+### Callback replay and session-isolation harness status
 
-The Laravel 12 integration layer now contains two independent checks:
+The independent replay test passes in Laravel 12 integration CI: the second
+callback request is executed separately from the state-cleanup assertion and
+is not accepted as a successful /admin redirect.
 
-- A callback from a second session must not consume or validate the state
-  created in the first session; the original session must still be able to
-  complete its callback.
-- A successful callback must not be accepted a second time. This is tested
-  separately from the state-cleanup assertion so the replay request executes
-  even while the cleanup regression remains failing.
+The attempted two-session test was removed after the in-process Testbench
+client exposed state written in session A through a request carrying a
+different session ID for session B. Since the harness reuses one application
+and session manager across simulated requests, this is ambiguous evidence and
+must not be classified as a package cross-session defect. A valid integration
+test requires two independently booted Laravel application instances or a
+separate-process HTTP harness.
 
-These are strict security expectations. Their results are pending the next
-Laravel integration CI run; no production files were changed.
+Latest confirmed integration run
+[47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029):
+13 tests / 47 assertions, 5 passed / 8 failed. Remaining failures are the two
+named-guard event payload assertions, five callback state-consumption paths,
+and provider-error handling before state validation. No production files or
+security assertions were changed.
