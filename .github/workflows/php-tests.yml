@@ -90,11 +90,11 @@ jobs:
             echo ""
             echo "| Runner | Passed | Failed |"
             echo "|---|---:|---:|"
-            grep -E "^(Result|Service result|HTTP result|Callback result|Guard result|Middleware result|Provider result):" "$log" |
+            grep -aE "^(Token/Model/Provider|Service|HTTP|Callback|Guard|Middleware|Provider) result:" "$log" |
               sed -E "s/^([^:]+): ([0-9]+) passed, ([0-9]+) failed$/| \\1 | \\2 | \\3 |/"
             echo ""
             echo "Lint and coverage status:"
-            grep -E "^(LINT_EXIT|Observed line coverage:|COVERAGE_REPORT_EXIT)" "$log" || true
+            grep -aE "^(LINT_EXIT|Observed line coverage:|COVERAGE_REPORT_EXIT)" "$log" || true
           } >> "$GITHUB_STEP_SUMMARY"
 
           cat "$log"
