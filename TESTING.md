@@ -448,6 +448,12 @@ Testbench release cannot cover the declared matrix, use separate matrix jobs
 or small version-specific integration fixtures rather than silently narrowing
 support.
 
+A separate real-client contract job installs Guzzle 7 and runs four contract
+scenarios on PHP 7.4, 8.2 and 8.4. This verifies actual Guzzle 7 request,
+response and exception behavior across the package's current PHP test matrix.
+Guzzle 6 is not force-installed: Composer security advisories blocked the
+earlier resolution, and the workflow does not disable that protection.
+
 A test that uses doubles must never be described as proof of real Laravel
 integration. Conversely, do not introduce a full Laravel boot for tests that
 can be expressed more reliably as plain PHP unit tests.
