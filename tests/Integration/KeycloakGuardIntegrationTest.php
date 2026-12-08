@@ -140,7 +140,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
         $this->withCookie($cookie, 'integration-session-b')
             ->get('/callback?state=integration-state&code=integration-code')
-            ->assertServerError();
+            ->assertRedirect(route('keycloak.login'));
 
         $this->withCookie($cookie, 'integration-session-a')
             ->get('/callback?state=integration-state&code=integration-code')
