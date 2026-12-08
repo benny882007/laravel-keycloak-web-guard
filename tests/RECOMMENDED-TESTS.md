@@ -49,7 +49,7 @@ When signature verification is introduced or separately authorized, add real sig
 - reject `alg=none` and algorithms outside the documented RS256 policy;
 - confirm and test the accepted public-key encoding (the raw value copied from Keycloak Realm Settings versus PEM) before fixing fixture format.
 
-JWKS discovery, `kid`-based key selection and key rotation are not part of the currently documented static-key contract. Add those tests only if a JWKS feature is explicitly adopted.
+JWKS discovery, `kid`-based key selection and key rotation are not part of the currently documented static-key contract. Add those tests only if a JWKS feature is explicitly adopted. Keycloak itself supports active and passive realm keys so previously issued tokens can remain verifiable during rotation; the package's single configured key cannot represent that set. If automatic rollover support is required, treat multi-key/JWKS support as a separate feature decision rather than silently broadening the static-key contract.
 - issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
 - expired token, future `nbf` where applicable, and bounded clock-skew behavior;
 - nonce match/mismatch when nonce is part of the authorization transaction;
