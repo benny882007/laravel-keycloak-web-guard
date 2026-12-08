@@ -230,6 +230,60 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertNull(session()->get('_keycloak_state'));
     }
 
+    public function test_oauth_state_is_isolated_between_independent_php_processes(): void
+    {
+        $sessionPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'keycloak-process-isolation-' . uniqid('', true);
+        mkdir($sessionPath, 0700, true);
+
+        $login = $this->runSessionIsolationWorker('login', $sessionPath);
+        $callback = $this->runSessionIsolationWorker('callback', $sessionPath);
+
+        $this->assertNotSame($login['pid'], $callback['pid']);
+        $this->assertNotSame($login['session_id'], $callback['session_id']);
+        $this->assertSame('integration-state', $login['state_after']);
+        $this->assertNull($callback['state_after']);
+        $this->assertSame(500, $callback['status']);
+    }
+
+    private function runSessionIsolationWorker(string $mode, string $sessionPath): array
+    {
+        $resultPath = $sessionPath . DIRECTORY_SEPARATOR . $mode . '.json';
+        $workerPath = __DIR__ . DIRECTORY_SEPARATOR . 'session-isolation-worker.php';
+        $phpunit = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phpunit';
+
+        $environment = getenv();
+        if (! is_array($environment)) {
+            $environment = [];
+        }
+        $environment['KEYCLOAK_SESSION_ISOLATION_MODE'] = $mode;
+        $environment['KEYCLOAK_SESSION_ISOLATION_DIR'] = $sessionPath;
+        $environment['KEYCLOAK_SESSION_ISOLATION_RESULT'] = $resultPath;
+
+        $command = escapeshellarg(PHP_BINARY) . ' ' . escapeshellarg($phpunit)
+            . ' --no-coverage --colors=never ' . escapeshellarg($workerPath);
+        $process = proc_open($command, [
+            0 => ['pipe', 'r'],
+            1 => ['pipe', 'w'],
+            2 => ['pipe', 'w'],
+        ], $pipes, dirname(__DIR__, 2), $environment);
+
+        $this->assertIsResource($process, 'Unable to start the independent Laravel worker process.');
+        fclose($pipes[0]);
+        $stdout = stream_get_contents($pipes[1]);
+        fclose($pipes[1]);
+        $stderr = stream_get_contents($pipes[2]);
+        fclose($pipes[2]);
+        $exitCode = proc_close($process);
+
+        $this->assertSame(0, $exitCode, "Session-isolation worker failed ({$mode}).\n{$stdout}\n{$stderr}");
+        $this->assertFileExists($resultPath, "Session-isolation worker did not write its result ({$mode}).");
+
+        $result = json_decode(file_get_contents($resultPath), true);
+        $this->assertIsArray($result, "Session-isolation worker returned invalid JSON ({$mode}).");
+
+        return $result;
+    }
+
     public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
     {
         \Illuminate\Support\Facades\Route::middleware('keycloak-web')
