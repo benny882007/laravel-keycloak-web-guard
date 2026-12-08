@@ -405,3 +405,9 @@ The Authorization Code login URL currently includes `response_type=code`, client
 The current JWT fixtures are unsigned by design. Existing ID Token claim tests do not establish signature authenticity. A future cryptographic test suite should use signed fixtures and trusted JWKS keys, with negative cases for bad signatures, unknown/rotated `kid`, disallowed algorithms and malformed JWS. Keep the existing unsigned tests for parsing and claim-continuity checks, but label their scope accurately.
 
 OpenID Foundation RP conformance testing is an additional external interoperability layer, not a replacement for deterministic unit/integration tests. Start with the Basic RP profile for the package's Authorization Code Flow; test logout profiles only to the extent logout behavior is claimed.
+
+### Guzzle compatibility and dependency-security finding (2026-12-08)
+
+A real-client contract runner was added for Guzzle 7, using the actual Guzzle client and PSR-7 objects rather than the minimal fake `ClientInterface`. It checks Discovery/token exchange request order and form data, UserInfo bearer header, HTTP error handling and a connection exception.
+
+Composer refused to install any candidate matching the declared Guzzle `^6.5` constraint because those versions are covered by multiple security advisories. The CI job must not bypass Composer's advisory blocking or ignore the advisories merely to make a compatibility test run. The package manifest still declares Guzzle 6.5 support, but that support is now unverified and should be reviewed separately as a production dependency-policy decision.
