@@ -364,13 +364,14 @@ requirements or production source.
 
 ### Callback integration follow-up
 
-- [ ] Verify the new separate-process OAuth session-isolation harness in
-      CI. Two independent PHPUnit workers share only the file-session directory:
-      the login worker creates state, and the callback worker must not see it.
-      The earlier in-process Testbench result remains ambiguous and is not
-      retained as a product regression.
+- [x] Verify OAuth session isolation in separate PHP processes. Two
+      independent PHPUnit workers share only the file-session directory: the
+      login worker creates state, and the callback worker cannot see it.
+      Process IDs and session IDs differ; the second callback is rejected.
+      Verified in Laravel 12 integration run
+      [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815).
 - [x] Add a separate repeated-callback test that is not blocked by the
       state-consumption assertion; it passes in Laravel 12 integration CI.
-- [x] Record exact Laravel integration results: 13 tests / 47 assertions,
-      5 passed / 8 failed in run
-      [47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029).
+- [x] Record exact Laravel integration results: 14 tests / 60 assertions,
+      6 passed / 8 failed in run
+      [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815).
