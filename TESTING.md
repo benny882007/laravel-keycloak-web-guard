@@ -706,3 +706,11 @@ and after UserInfo returns HTTP 503. The test fixtures for these cases now
 share focused helpers; the UserInfo case also asserts the third request uses
 the refreshed bearer token. Laravel 12 integration remains 15 tests / 63
 assertions, 6 passed / 9 failed. No production source or assertion was changed.
+
+## Standards-based test recommendations
+
+The current package-specific test plan is maintained in [tests/RECOMMENDED-TESTS.md](tests/RECOMMENDED-TESTS.md). It maps PHPUnit, Orchestra Testbench, OpenID Connect Core, RFC 9700, OWASP WSTG and OpenID Foundation RP conformance guidance to this package's existing coverage and gaps.
+
+Key distinction: the HTTP and claim regressions use unsigned JWT fixtures. They verify parsing and claim behavior only; they do not prove cryptographic signature validation. The login URL currently sends state but no PKCE challenge or OIDC nonce. These are explicit security/feature gaps, not covered behavior. PKCE tests should accompany a separately authorized implementation rather than pretending the existing flow supports it.
+
+The HTTP fixture optimization at commit [d3dece7](https://github.com/benny882007/laravel-keycloak-web-guard/commit/d3dece765f38df328aa5329a38f360b8c1aacaab) introduced a single expired-user-credentials fixture used by the refresh scenarios. The HTTP inventory remained exactly 76/76 named cases in the same order, with no case additions, removals or assertion changes. CI run [48016452833](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48016452833) retained the HTTP runner result of 36 passed / 40 strict regression failures on PHP 7.4, 8.2 and 8.4.
