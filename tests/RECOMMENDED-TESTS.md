@@ -31,7 +31,7 @@ The current test JWT fixtures are unsigned or deliberately forged. They are usef
 
 **Audit finding (2026-12-08):** `KeycloakAccessToken::parseToken()` decodes only the
 second compact-token segment. It does not parse or constrain the JOSE header,
-resolve `kid` against trusted JWKS, or verify the signature. `validateIdToken()`
+read the documented static Realm public key, or verify the signature. `validateIdToken()`
 checks selected claims but does not authenticate the token first. The guard
 also extracts authorization roles from the access-token payload without
 cryptographic verification. A separate Guard regression now supplies a forged RS256-shaped access token
@@ -48,7 +48,6 @@ When signature verification is introduced or separately authorized, add real sig
 - invalid/forged signature, a different public key, malformed JWS and altered payload;
 - reject `alg=none` and algorithms outside the documented RS256 policy;
 - confirm and test the accepted public-key encoding (the raw value copied from Keycloak Realm Settings versus PEM) before fixing fixture format.
-
 - issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
 - expired token, future `nbf` where applicable, and bounded clock-skew behavior;
 - nonce match/mismatch when nonce is part of the authorization transaction;
