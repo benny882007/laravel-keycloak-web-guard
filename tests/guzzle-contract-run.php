@@ -104,6 +104,8 @@ guzzleContractTest('real Guzzle client sends the bearer token to UserInfo', func
     TestAssertions::same(2, count($history));
     TestAssertions::same('GET', $history[1]['request']->getMethod());
     TestAssertions::same('Bearer ' . $credentials['access_token'], $history[1]['request']->getHeaderLine('Authorization'));
+    TestAssertions::same('', $history[1]['request']->getUri()->getQuery());
+    TestAssertions::same(false, strpos((string) $history[1]['request']->getBody(), $credentials['access_token']) !== false);
 });
 
 guzzleContractTest('real Guzzle HTTP errors are caught at the token endpoint', function (): void {
