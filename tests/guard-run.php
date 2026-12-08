@@ -382,10 +382,11 @@ require_once __DIR__ . '/TestReporter.php';
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'unknown-user'];
         $guard = newGuard($providerWithoutUser);
 
-        guardAssertSame(false, $guard->authenticate());
+        $authenticated = $guard->authenticate();
         guardAssertSame(false, $guard->hasUser());
         global $dispatchedEvents;
         guardAssertSame(0, count($dispatchedEvents));
+        guardAssertSame(false, $authenticated);
     });
 
     guardTest('clears a previously authenticated user when stored credentials disappear', function (): void {
