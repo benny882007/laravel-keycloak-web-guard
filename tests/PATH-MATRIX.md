@@ -10,6 +10,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Cache enabled | Miss then store; hit and reuse; malformed cached value rejected/reloaded | Three named cache tests — PASS or strict expected-failure for malformed value |
 | Discovery transport | HTTP 200; non-200; Guzzle transport exception | Positive, non-200 and exception cases |
 | Discovery body | Object; malformed JSON; scalar JSON | Named malformed/scalar tests — strict regressions |
+| Repeated lookups on one instance | `getUserProfile()` reads `issuer` and then `userinfo_endpoint` from the same Discovery document | Matching-subject UserInfo test verifies the next request is UserInfo with the bearer header; no duplicate Discovery request |
 | Trust and endpoints | Matching issuer; substituted issuer; missing/wrong-type token endpoint; missing/wrong-type UserInfo endpoint; HTTP and relative endpoints | Named endpoint/issuer tests — strict regressions where current source is unsafe |
 | Cache expiry | No TTL contract is currently defined by production code | Blocked: agree a cache lifetime policy before adding clock/expiry expectations |
 
