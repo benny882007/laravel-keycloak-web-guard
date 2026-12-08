@@ -168,6 +168,27 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertNull(session()->get('_keycloak_state'));
     }
 
+    public function test_callback_replay_after_provider_error_is_rejected_as_invalid_state(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->withoutExceptionHandling();
+        $this->get('/login')->assertRedirect();
+
+        try {
+            $this->get('/callback?state=integration-state&error=access_denied&error_description=Cancelled');
+            $this->fail('The provider error should be surfaced on the first callback.');
+        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+            $this->assertSame('[Keycloak Error] Cancelled', $exception->getMessage());
+        }
+
+        try {
+            $this->get('/callback?state=integration-state&error=access_denied&error_description=Cancelled');
+            $this->fail('A replayed provider-error callback must be rejected.');
+        } catch (\\Vizir\\KeycloakWebGuard\\Exceptions\\KeycloakCallbackException $exception) {
+            $this->assertSame('[Keycloak Error] Invalid state', $exception->getMessage());
+        }
+    }
+
     public function test_callback_consumes_state_when_token_exchange_throws(): void
     {
         $this->bindSessionBackedCallbackService(true);
