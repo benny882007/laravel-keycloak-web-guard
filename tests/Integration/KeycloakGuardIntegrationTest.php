@@ -161,15 +161,29 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->bindSessionBackedCallbackService();
         $cookie = $this->app['config']->get('session.cookie');
 
+        \\Illuminate\\Support\\Facades\\Route::middleware('web')->get('/integration/session-state', function () {
+            return response()->json([
+                'id' => session()->getId(),
+                'state' => session()->get('_keycloak_state'),
+            ]);
+        });
+
         $this->withUnencryptedCookie($cookie, 'integration-session-a')
             ->get('/login')
             ->assertRedirect();
+
+        $sessionB = $this->withUnencryptedCookie($cookie, 'integration-session-b')
+            ->get('/integration/session-state')
+            ->assertOk()
+            ->json();
+
+        $this->assertNull($sessionB['state'], 'Session B must not inherit OAuth state created in session A.');
 
         $this->withUnencryptedCookie($cookie, 'integration-session-b')
             ->get('/callback?state=integration-state&code=integration-code')
             ->assertServerError();
 
-        $this->withCookie($cookie, 'integration-session-a')
+        $this->withUnencryptedCookie($cookie, 'integration-session-a')
             ->get('/callback?state=integration-state&code=integration-code')
             ->assertRedirect('/admin');
     }
