@@ -121,3 +121,15 @@ The real-client runner is executed against Guzzle 7 on PHP 7.4. An attempted Guz
 - Guzzle 7 real-client compatibility is tested.
 - Guzzle 6.5 compatibility remains unverified and is a dependency-security concern, not a passing compatibility claim.
 - The package's production constraint still declares `^6.5|^7.0`; changing/removing Guzzle 6 support requires a separately authorized production-manifest change, outside this test-only branch.
+
+### Real Guzzle 7 contract CI result (2026-12-08)
+
+Run [48097115478](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48097115478) resolved stable Guzzle **7.17.4** on PHP 7.4 and passed all four real-client contract cases:
+- Discovery followed by authorization-code exchange and encoded form fields;
+- UserInfo bearer Authorization header;
+- HTTP 503 handling at the token endpoint;
+- connection exception handling during Discovery.
+
+The same run's existing regression runners remained unchanged at 134 passed / 80 failed per PHP runtime; PHP lint passed and observed source line coverage remained 100%. The overall workflow is red because those strict production-regression expectations and the nine Laravel integration regressions remain failing, not because the Guzzle 7 contract job failed.
+
+Guzzle 6.5 installation was separately attempted and blocked by Composer's security-advisory policy. No advisory bypass was added.
