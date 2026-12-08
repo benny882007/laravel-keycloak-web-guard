@@ -318,6 +318,24 @@ test('rejects ID tokens with a non-numeric not-before claim', function (): void 
     }, 'An ID token with a non-numeric nbf claim must not be accepted');
 });
 
+test('rejects ID tokens without a subject claim', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 600,
+            'iat' => time(),
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'An ID token without the required sub claim must not be accepted');
+});
+
 test('rejects ID tokens with an empty subject claim', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([
