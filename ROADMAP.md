@@ -51,7 +51,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly (13/13 observed; none unobserved).
 - [x] Add branch coverage; Xdebug branch-edge and path data are available and validated on PHP 7.4, 8.2 and 8.4.
 - [ ] Re-run the complete matrix and compare test inventory, failures, coverage and duration with baseline.
-- [ ] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
+- [x] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
 
 ### Acceptance criteria
 
@@ -262,3 +262,11 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - The report accepts both Xdebug's branch-aware `lines/functions` shape and the line-only shape, unions hits across snapshots, and fails coverage collection if no branch/path data is present.
 - Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47968273720): lint exit 0 and coverage-report exit 0 on all three PHP versions. PHP 7.4: 202/337 branch edges (59.94%), 134/531 paths (25.24%). PHP 8.2 and 8.4: 192/305 edges (62.95%), 134/431 paths (31.09%). Line coverage remains 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4.
 - Branch/path denominators differ by PHP runtime because they reflect runtime-specific opcode/control-flow graphs; report them per PHP version and do not compare raw denominators across versions. No coverage threshold was introduced.
+
+
+### Final scope check (current branch state)
+
+- Compared `master...test/unit-baseline`: 324 commits ahead, 0 behind.
+- Changed paths are limited to `tests/**`, `composer.json`, `ROADMAP.md`, `TESTING.md`, `AUDIT.md`, and `.github/workflows/php-tests.yml`. No `src/` or other production files appear in the comparison.
+- No pull request exists for this branch. No merge was performed. The default branch was not changed.
+- This scope check does not close the remaining timing/order-dependence items or replace the final repeatable performance comparison.
