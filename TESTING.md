@@ -21,8 +21,8 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47987766903](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47987766903), commit
-[`9bb027e`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/9bb027e96988f54da5cd2a7e3af0f8bdcf0fa3cc), executed all
+CI run [47988269954](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47988269954), commit
+[`de790d9`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/de790d997535f603041c564a256f17767b57cf3f), executed all
 195 dependency-free cases on PHP 7.4, 8.2 and 8.4: **132 passed / 63 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
 15/1, HTTP 35/25, callback 6/6, Guard 19/10, middleware 7/0 and provider
@@ -33,7 +33,9 @@ base URL, and an expired access token without a refresh token.
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. Path coverage is 38.98% (168/431) on PHP 7.4
 and 8.2, and 31.64% (168/531) on PHP 8.4. The Laravel 12 integration job
-executed 14 tests / 60 assertions: 6 passed, 8 failed. CI is intentionally
+executed 15 tests / 63 assertions: 6 passed, 9 failed. The additional real-session
+regression proves that a provider-error callback replay is processed again as
+`Cancelled` instead of being rejected as `Invalid state`. CI is intentionally
 red because strict regression expectations expose current implementation
 defects; no production code or security assertion was changed to obtain a
 green result.
