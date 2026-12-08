@@ -916,6 +916,37 @@ httpTest('rejects a successful refresh response with a non-string token type', f
     httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
 });
 
+httpTest('rejects a successful refresh response with a non-string refresh token', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'malformed-refresh-token-access',
+            'token_type' => 'Bearer',
+            'refresh_token' => ['not-a-token'],
+            'id_token' => $expired['id_token'],
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'must-not-be-requested@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'old-refresh-token',
+    ])));
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
+});
+
 httpTest('retains the current ID token when a successful OIDC refresh response omits it', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
