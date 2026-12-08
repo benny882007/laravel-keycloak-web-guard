@@ -270,7 +270,10 @@ class KeycloakGuardIntegrationTest extends TestCase
     {
         $resultPath = $sessionPath . DIRECTORY_SEPARATOR . $mode . '.json';
         $workerPath = __DIR__ . DIRECTORY_SEPARATOR . 'KeycloakSessionIsolationWorkerTest.php';
-        $phpunit = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phpunit';
+        $phpunit = getenv('KEYCLOAK_PHPUNIT_BINARY');
+        if (! is_string($phpunit) || $phpunit === '') {
+            $phpunit = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phpunit';
+        }
 
         $environment = getenv();
         if (! is_array($environment)) {
