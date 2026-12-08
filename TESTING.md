@@ -23,16 +23,16 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), commit
-[`dd294b6`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/dd294b661ee031440ec28db816e26ba0bc962213), executed all
-211 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 77 failed**
+CI run [47994217278](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47994217278), commit
+[`1d68ef1`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1d68ef1cec4949f72def55a829667dfb785d2cd8), executed all
+212 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 78 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP/OIDC 36/37, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). Four new refresh-response regressions prove that the
-implementation accepts ID Tokens whose `iat`, `aud`, `auth_time`, or
-`nonce` differs from the original authentication context. All four fail on
-all three PHP versions. Together with the changed-`sub` test, these cover
-five OIDC Core §12.2 continuity requirements. Lint succeeds on all runtimes.
+15/1, HTTP/OIDC 36/38, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). A new malformed-refresh-token regression proves that
+an array-valued optional `refresh_token` is accepted, persisted and followed
+by a UserInfo request; it fails on all three PHP versions. The existing five
+OIDC Core §12.2 refresh ID Token continuity regressions also remain failing.
+Lint succeeds on all runtimes.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions:
