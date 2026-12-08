@@ -39,6 +39,32 @@ function newKeycloakService(): KeycloakService
     });
 }
 
+serviceTest('preserves constructor configuration supplied by a subclass', function (): void {
+    $service = new class(new class implements \GuzzleHttp\ClientInterface {}) extends KeycloakService {
+        protected $baseUrl = 'https://configured.example/';
+        protected $realm = 'configured-realm';
+        protected $clientId = 'configured-client';
+        protected $clientSecret = 'configured-secret';
+        protected $cacheOpenid = true;
+        protected $callbackUrl = 'https://application.example/custom-callback';
+        protected $redirectLogout = 'https://application.example/after-logout';
+    };
+    $expected = [
+        'baseUrl' => 'https://configured.example/',
+        'realm' => 'configured-realm',
+        'clientId' => 'configured-client',
+        'clientSecret' => 'configured-secret',
+        'cacheOpenid' => true,
+        'callbackUrl' => 'https://application.example/custom-callback',
+        'redirectLogout' => 'https://application.example/after-logout',
+    ];
+    foreach ($expected as $name => $value) {
+        $property = new ReflectionProperty(KeycloakService::class, $name);
+        $property->setAccessible(true);
+        serviceAssertSame($value, $property->getValue($service), 'Unexpected constructor override for ' . $name);
+    }
+});
+
 serviceTest('saves generated state in session', function (): void {
     $service = newKeycloakService();
     $service->saveState();
@@ -114,6 +140,26 @@ serviceTest('preserves the port of an absolute endpoint URL', function (): void 
         'https://identity.example:8443/authorize?client_id=web-client',
         $service->buildUrl('https://identity.example:8443/authorize', ['client_id' => 'web-client'])
     );
+});
+
+serviceTest('builds a relative URL without requiring an authority', function (): void {
+    $service = newKeycloakService();
+    serviceAssertSame('/authorize?client_id=web-client', $service->buildUrl('/authorize?', ['client_id' => 'web-client']));
+});
+
+serviceTest('defaults a scheme-less authority URL to HTTPS', function (): void {
+    $service = newKeycloakService();
+    serviceAssertSame('https://identity.example/authorize?client_id=web-client', $service->buildUrl('//identity.example/authorize', ['client_id' => 'web-client']));
+});
+
+serviceTest('builds an absolute URL without a path', function (): void {
+    $service = newKeycloakService();
+    serviceAssertSame('https://identity.example?client_id=web-client', $service->buildUrl('https://identity.example', ['client_id' => 'web-client']));
+});
+
+serviceTest('skips existing query fragments without an equals sign', function (): void {
+    $service = newKeycloakService();
+    serviceAssertSame('https://identity.example/authorize?prompt=none&client_id=web-client', $service->buildUrl('https://identity.example/authorize?flag&prompt=none', ['client_id' => 'web-client']));
 });
 
 \TestReporter::summary('Service', $passed, $failed);

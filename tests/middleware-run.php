@@ -138,6 +138,12 @@ require_once __DIR__ . '/TestReporter.php';
         });
     });
 
+    middlewareTest('KeycloakCanOne allows an authenticated request when no roles are specified', function () use ($one, $request, $next): void {
+        \Illuminate\Support\Facades\Auth::$authenticated = true;
+        middlewareAssertSame('continued', $one->handle($request, $next));
+        middlewareAssertSame([], \Illuminate\Support\Facades\Auth::$calls);
+    });
+
     \TestReporter::summary('Middleware', $passed, $failed);
     exit($failed === 0 ? 0 : 1);
 }

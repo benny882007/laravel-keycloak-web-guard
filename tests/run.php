@@ -455,6 +455,13 @@ test('KeycloakUser keeps email as the identifier when email is absent', function
     assertSameValue(null, $user->getKey());
 });
 
+test('KeycloakUser handles an empty profile without creating attributes', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    assertSameValue(null, $user->name);
+    assertSameValue(null, $user->email);
+    assertSameValue(null, $user->getKey());
+});
+
 test('KeycloakUser returns null for allowlisted attributes absent from an incomplete profile', function (): void {
     $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
 

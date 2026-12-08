@@ -274,17 +274,17 @@ require_once __DIR__ . '/TestReporter.php';
         return '/application/config/' . $path;
     }
 
-    function providerFixture()
+    function providerFixture($routes = null)
     {
         \Illuminate\Support\Facades\Auth::$providers = [];
         \Illuminate\Support\Facades\Auth::$guards = [];
         \Illuminate\Support\Facades\Config::$values = [
-            'keycloak-web.routes' => [
+            'keycloak-web.routes' => $routes === null ? [
                 'login' => 'sso/login',
                 'logout' => 'sso/logout',
                 'register' => false,
                 'callback' => 'sso/callback',
-            ],
+            ] : $routes,
         ];
         \Illuminate\Support\Facades\Gate::$abilities = [];
         TestProviderState::$published = null;
@@ -340,6 +340,19 @@ require_once __DIR__ . '/TestReporter.php';
         }, $app->router->routes));
         providerAssertSame(['web'], $app->router->routes[0]->middleware);
         providerAssertSame('sso/login', $app->router->routes[0]->uri);
+    });
+
+    providerTest('registers only routes enabled by a sparse route configuration', function () {
+        list($provider, $app) = providerFixture([
+            'login' => false,
+            'logout' => 'sso/logout',
+            'register' => 'sso/register',
+            'callback' => false,
+        ]);
+        $provider->register();
+        providerAssertSame(['keycloak.logout', 'keycloak.register'], array_map(function ($route) {
+            return $route->routeName;
+        }, $app->router->routes));
     });
 
     providerTest('registers the Keycloak user provider and authorization gate', function () {
