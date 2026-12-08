@@ -127,5 +127,11 @@ jobs:
       - name: Install optional Laravel integration dependencies
         run: composer require --dev orchestra/testbench:^10.0 phpunit/phpunit:^11.5 --with-all-dependencies --no-interaction --no-progress
 
+      - name: Record resolved integration stack
+        run: |
+          composer show orchestra/testbench
+          composer show laravel/framework
+          composer show phpunit/phpunit
+
       - name: Run real Laravel integration tests
         run: vendor/bin/phpunit tests/Integration/KeycloakGuardIntegrationTest.php
