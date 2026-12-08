@@ -364,8 +364,13 @@ requirements or production source.
 
 ### Callback integration follow-up
 
-- [ ] Verify OAuth state isolation across two independent Laravel session
-      cookies.
-- [ ] Verify a repeated callback is rejected in a separate test that is not
-      blocked by the state-consumption assertion.
-- [ ] Record exact Laravel integration results before updating coverage totals.
+- [ ] Verify OAuth state isolation with two independently booted Laravel
+      application instances or a separate-process HTTP harness. The Testbench
+      in-process client reported different session IDs but exposed session A's
+      state in session B; that result is ambiguous and is not retained as a
+      product regression.
+- [x] Add a separate repeated-callback test that is not blocked by the
+      state-consumption assertion; it passes in Laravel 12 integration CI.
+- [x] Record exact Laravel integration results: 13 tests / 47 assertions,
+      5 passed / 8 failed in run
+      [47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029).
