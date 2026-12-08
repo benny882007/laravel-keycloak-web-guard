@@ -103,3 +103,11 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 | Callback state consumed after successful callback | Laravel 12 / Testbench 10; real `/login` and `/callback` routes with session-backed service | FAIL expected: controller leaves state in session |
 | Callback state consumed after provider error | Laravel 12 / Testbench 10; provider error through real callback route | FAIL expected: error branch exits before state validation/cleanup |
 | Successful callback state replay rejected | Laravel 12 / Testbench 10; repeat same callback request through real session | PASS: second callback is not accepted as a successful /admin redirect; state cleanup remains a separate failing assertion |
+
+
+### Refresh/session partial-update verification
+
+| Scenario | Test boundary | Current evidence |
+|---|---|---|
+| Replacement ID Token fails issuer validation after refresh | Discovery + successful refresh response; no UserInfo request | Strict regression asserts no session credentials remain; FAIL on PHP 7.4/8.2/8.4 because rotated credentials remain |
+| UserInfo fails after successful refresh | Discovery + successful refresh response + UserInfo HTTP 503 | Strict regression asserts the third request uses the refreshed bearer token and session is cleared; FAIL on PHP 7.4/8.2/8.4 because rotated credentials remain |
