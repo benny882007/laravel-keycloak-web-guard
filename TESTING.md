@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **197 test cases**: token/model/provider 59, service 16,
+they currently define **198 test cases**: token/model/provider 59, service 16,
 HTTP/OIDC 60, callback 12, Guard 31, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
@@ -23,10 +23,10 @@ and consistently across supported PHP runtimes.
 
 CI run [47988556788](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47988556788), commit
 [`bc77db6`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/bc77db6be61258c6a690e8e6219172dbbc190923), executed all
-197 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 64 failed**
+198 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 65 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP 35/25, callback 6/6, Guard 20/11, middleware 7/0 and provider
-12/0 (passed/failed). The six additions since the previous 191-case matrix
+15/1, HTTP 35/25, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). The seven additions since the previous 191-case matrix
 cover percent-encoded URL query keys, Discovery cache isolation by realm and
 base URL, an expired access token without a refresh token, and malformed nested
 role-claim containers.
@@ -47,7 +47,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (16 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (60 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, mixed numeric/string role arrays, malformed nested role containers and debug-mode callback exception handling (31 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, unresolved-provider re-authentication, mixed numeric/string role arrays, malformed nested role containers, unresolved-provider re-authentication and debug-mode callback exception handling (32 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (12 cases).
 
