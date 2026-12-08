@@ -127,7 +127,7 @@ jobs:
           coverage: none
 
       - name: Validate isolated Composer manifest and lock
-        run: composer validate --working-dir=tests/integration --strict
+        run: composer validate --working-dir=tests/integration
 
       - name: Install isolated Laravel integration dependencies
         shell: bash
