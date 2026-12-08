@@ -152,6 +152,41 @@ function httpService(FakeKeycloakHttpClient $client): KeycloakService
     return new KeycloakService($client);
 }
 
+function httpAssertRefreshRejectsChangedIdTokenClaims(array $originalClaims, array $refreshedClaims, string $refreshToken): void
+{
+    $baseClaims = [
+        'exp' => time() + 300,
+        'iat' => time() - 60,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ];
+    $originalIdToken = httpJwt(array_merge($baseClaims, $originalClaims));
+    $refreshedIdToken = httpJwt(array_merge($baseClaims, ['iat' => time()], $refreshedClaims));
+
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['id_token'] = $originalIdToken;
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'refreshed-claims-access',
+            'token_type' => 'Bearer',
+            'id_token' => $refreshedIdToken,
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => $refreshedClaims['sub'] ?? 'user-123',
+            'email' => 'must-not-accept-invalid-refreshed-id-token@example.test',
+        ])),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => $refreshToken,
+    ])));
+}
+
+
 class CachedKeycloakService extends KeycloakService
 {
     public function __construct(FakeKeycloakHttpClient $client)
@@ -951,6 +986,39 @@ httpTest('rejects a refreshed ID token whose subject differs from the original I
     httpAssertSame([], httpService($client)->getUserProfile(array_merge($expired, [
         'refresh_token' => 'changed-subject-refresh',
     ])));
+});
+
+httpTest('rejects a refreshed ID token whose issued-at time is not the refresh issuance time', function (): void {
+    $oldIat = time() - 600;
+    httpAssertRefreshRejectsChangedIdTokenClaims(
+        ['iat' => $oldIat],
+        ['iat' => $oldIat],
+        'old-iat-refresh'
+    );
+});
+
+httpTest('rejects a refreshed ID token whose audience differs from the original ID token', function (): void {
+    httpAssertRefreshRejectsChangedIdTokenClaims(
+        ['aud' => 'web-client'],
+        ['aud' => ['web-client', 'another-client'], 'azp' => 'web-client'],
+        'changed-audience-refresh'
+    );
+});
+
+httpTest('rejects a refreshed ID token whose auth_time differs from the original authentication', function (): void {
+    httpAssertRefreshRejectsChangedIdTokenClaims(
+        ['auth_time' => time() - 3600],
+        ['auth_time' => time() - 60],
+        'changed-auth-time-refresh'
+    );
+});
+
+httpTest('rejects a refreshed ID token whose nonce differs from the original ID token', function (): void {
+    httpAssertRefreshRejectsChangedIdTokenClaims(
+        ['nonce' => 'original-refresh-nonce'],
+        ['nonce' => 'different-refresh-nonce'],
+        'changed-nonce-refresh'
+    );
 });
 
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
