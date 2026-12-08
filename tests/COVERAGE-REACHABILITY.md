@@ -55,7 +55,7 @@ All five KeycloakUser methods marked @codeCoverageIgnore are explicitly invoked 
 
 The report now prints source line ranges, opcode ranges and outgoing target indexes for every residual multi-exit edge.
 
-- The four KeycloakService edges targeting 2147483645 are exception-to-function-exit transitions. The corresponding Discovery, authorization-token, refresh-token, invalidation and UserInfo exception scenarios are already tested; they are not missing exception test cases.
+- The five KeycloakService edges targeting 2147483645 are exception-to-function-exit transitions. The corresponding Discovery, authorization-token, refresh-token, invalidation and UserInfo exception scenarios are already tested; they are not missing exception test cases.
 - KeycloakService getLoginUrl() and getRegisterUrl() are straight-line URL delegation/replacement methods. Their reported multi-exit edges do not correspond to source-level if/else conditions.
 - KeycloakAccessToken base64UrlDecode() is a straight-line transformation and contains no source-level branch. The PHP 8.4 edge at its body is not a reason to add an artificial test or modify the production helper.
 - KeycloakService buildUrl() has explicit tests for relative URLs, scheme-less authority URLs, missing paths, ports, empty and populated query strings, query fragments without equals signs, embedded equals signs and parameter overrides. Residual loop/edge targets require opcode-level review rather than assuming an untested URL case.
