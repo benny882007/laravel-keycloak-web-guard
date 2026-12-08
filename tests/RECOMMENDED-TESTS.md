@@ -29,6 +29,18 @@ This document maps established testing guidance to this package's actual respons
 
 The current test JWTs are deliberately unsigned. They are useful for parsing and claim-continuity regressions only. They must not be described as proof that the implementation authenticates token signatures.
 
+**Audit finding (2026-12-08):** `KeycloakAccessToken::parseToken()` decodes only the
+second compact-token segment. It does not parse or constrain the JOSE header,
+resolve `kid` against trusted JWKS, or verify the signature. `validateIdToken()`
+checks selected claims but does not authenticate the token first. The guard
+also extracts authorization roles from the access-token payload without
+cryptographic verification. Three strict regressions now cover an unverified
+ID Token, `alg: none` with an empty signature, and an RS256-shaped token with a
+forged signature and plausible `kid`; all three currently fail because the
+implementation accepts the token. This is a confirmed security defect, not
+evidence that a particular JOSE algorithm or JWKS rotation policy is already
+implemented.
+
 When signature verification is introduced or separately authorized, add real signed fixtures and test:
 
 - valid signature using a trusted JWKS key;
