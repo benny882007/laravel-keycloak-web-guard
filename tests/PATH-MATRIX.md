@@ -22,6 +22,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Refresh exchange | Refresh token absent/present × secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing/non-string access token × transport exception | Existing named cases cover the meaningful combinations |
 | Refresh decision | Non-array credentials; access token absent; refresh token absent; token unexpired; token expired with successful/failed refresh | Existing cases cover the decision outcomes; expired success and failure include session persistence/cleanup assertions |
 | Refresh invalidation | HTTP 204 accepted; other status rejected; transport exception; client secret absent/present | HTTP 204, non-204 and exception tests — PASS |
+| Refresh response omits replacement refresh token | Existing refresh token must remain in session while replacement access token is used | New strict HTTP regression: FAIL — refresh response replaces entire credentials array and drops the existing refresh token |
 | Guzzle error logging | Exception without response; response without request accessor; response and request accessor | Three named cases — PASS |
 
 ## KeycloakService — UserInfo
