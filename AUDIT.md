@@ -60,6 +60,14 @@ requirements. Confirm the exact accepted key encoding (Keycloak's displayed
 value versus PEM) before generating positive signed fixtures. Do not impose
 JWKS rotation or mandatory `kid` selection on the static-key contract.
 
+Keycloak's current Server Administration Guide documents active and passive
+realm keys and recommends regular rotation; passive keys remain available to
+verify tokens issued before rotation. The package's single
+`realm_public_key` setting does not represent that key set. Once static
+signature verification is implemented, rotation behavior must be an explicit
+limitation or a separately designed multi-key/JWKS feature. See the
+[Keycloak 26.3.5 Server Administration Guide — Configuring realm keys](https://www.keycloak.org/docs/26.3.5/server_admin/#_configuring_realm_keys).
+
 The access-token parser is also used to read role claims. Those claims are
 decoded, not cryptographically authenticated by this class. A Guard regression
 now verifies that an RS256-shaped access token with a forged signature and
