@@ -224,6 +224,22 @@ httpTest('builds logout URL with a configured redirect and no ID token', functio
     httpAssertSame(['client_id' => 'web-client'], $query);
 });
 
+
+httpTest('uses a configured post-logout redirect with a stored ID token', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'end_session_endpoint' => 'https://identity.example/logout',
+        ])),
+    ]);
+    $service = new ConfiguredLogoutKeycloakService($client);
+    $service->saveToken(['id_token' => 'custom-id-token']);
+
+    $url = $service->getLogoutUrl();
+    parse_str(parse_url($url, PHP_URL_QUERY), $query);
+    httpAssertSame('https://application.example/custom-logout', $query['post_logout_redirect_uri'] ?? null);
+    httpAssertSame('custom-id-token', $query['id_token_hint'] ?? null);
+});
+
 httpTest('includes the configured client secret in authorization token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
@@ -548,6 +564,35 @@ function userInfoToken(string $subject): array
         ]),
     ];
 }
+
+
+httpTest('does not refresh an unexpired access token when a refresh token is present', function (): void {
+    $credentials = userInfoToken('user-123');
+    $credentials['access_token'] = httpJwt(['exp' => time() + 300]);
+    $credentials['refresh_token'] = 'still-valid-refresh';
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'unexpired@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile($credentials);
+    httpAssertSame('unexpired@example.test', $profile['email'] ?? null);
+    httpAssertSame(2, count($client->requests));
+    httpAssertSame('GET', $client->requests[1][0]);
+});
+
+httpTest('does not attempt refresh when credentials have no access token', function (): void {
+    $credentials = userInfoToken('user-123');
+    unset($credentials['access_token']);
+    $credentials['refresh_token'] = 'refresh-without-access';
+    $client = new FakeKeycloakHttpClient();
+
+    httpAssertSame([], httpService($client)->getUserProfile($credentials));
+    httpAssertSame(0, count($client->requests));
+});
 
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
