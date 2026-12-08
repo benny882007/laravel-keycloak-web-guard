@@ -462,6 +462,43 @@ require_once __DIR__ . '/TestReporter.php';
         guardAssertSame(false, $guard->hasRole(['123']));
     });
 
+    guardTest('re-authenticates the same Guard instance with changed credentials and replaces its user', function (): void {
+        $firstUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
+        $secondUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
+        $providerWithUsers = new class($firstUser, $secondUser) implements \Illuminate\Contracts\Auth\UserProvider {
+            private $users;
+
+            public function __construct($firstUser, $secondUser)
+            {
+                $this->users = [
+                    'first-subject' => $firstUser,
+                    'second-subject' => $secondUser,
+                ];
+            }
+
+            public function retrieveByCredentials($credentials)
+            {
+                return $this->users[$credentials['sub']] ?? null;
+            }
+        };
+
+        $guard = newGuard($providerWithUsers);
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'first-subject'];
+        guardAssertSame(true, $guard->validate([
+            'access_token' => 'first-access',
+            'id_token' => 'first-id',
+        ]));
+        guardAssertSame($firstUser, $guard->user());
+
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'second-subject'];
+        guardAssertSame(true, $guard->validate([
+            'access_token' => 'second-access',
+            'id_token' => 'second-id',
+        ]));
+        guardAssertSame($secondUser, $guard->user());
+        guardAssertSame('second-access', \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken['access_token'] ?? null);
+    });
+
     guardTest('reuses a successfully authenticated user on repeated check calls', function (): void {
         $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
         $providerWithCounter = new class($user) implements \Illuminate\Contracts\Auth\UserProvider {
