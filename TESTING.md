@@ -574,3 +574,12 @@ the event reports the default guard name `web` instead of
 `keycloak-integration`. Separate assertions now cover the event's user payload,
 and a real HTTP-kernel/session route-pipeline case has been added; their results
 are pending the next CI run.
+
+
+Second Laravel 12 integration execution (commit 70ccdcadb805ebf16b0ba2130e7083095588cd8f):
+the real AuthManager resolution and real session/route middleware pipeline tests
+passed. The two independent named-guard event assertions failed as expected:
+the event guard was `web`, and the event user was `null`. These are production
+regressions; no source changes were made. A positive control for the configured
+default guard is now included to distinguish the named-guard defect from the
+normal default-guard path.

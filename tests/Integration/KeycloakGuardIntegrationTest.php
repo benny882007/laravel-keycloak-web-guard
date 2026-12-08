@@ -90,6 +90,16 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertSame('Integration User', $event->user->name);
     }
 
+    public function test_authenticated_event_uses_the_configured_default_guard_and_user(): void
+    {
+        $this->app['config']->set('auth.defaults.guard', 'keycloak-integration');
+
+        $event = $this->authenticateNamedGuardAndCaptureEvent();
+
+        $this->assertSame('keycloak-integration', $event->guard);
+        $this->assertInstanceOf(KeycloakUser::class, $event->user);
+    }
+
     public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
     {
         \Illuminate\Support\Facades\Route::middleware('keycloak-web')

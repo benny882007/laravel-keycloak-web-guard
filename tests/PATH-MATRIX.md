@@ -77,6 +77,7 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 |---|---|---|
 | Custom guard resolution through Laravel AuthManager | Laravel 12 / Testbench 10 / PHP 8.2 | PASS on first integration run |
 | Authenticated event guard name | Real AuthManager and event dispatcher; expects the named guard | FAIL: actual event guard is `web`, not `keycloak-integration` |
-| Authenticated event user | Real AuthManager and event dispatcher; expects the named guard's user | Separate strict regression added; CI result pending |
-| Session and route middleware pipeline | Real Laravel HTTP kernel and session middleware | Test added; CI result pending |
+| Authenticated event user | Real AuthManager and event dispatcher; expects the named guard's user | FAIL: actual event user is `null` |
+| Default-guard event control | Configured default guard is the Keycloak guard | Added as positive control; CI result pending |
+| Session and route middleware pipeline | Real Laravel HTTP kernel and session middleware | PASS: guest receives redirect to the named Keycloak login route |
 | Callback state lifecycle in a real session | Real Laravel session and callback route | Not yet covered |
