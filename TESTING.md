@@ -493,3 +493,8 @@ delegation. Provider coverage also verifies that the complete profile is
 passed unchanged to a configured model. The Guard
 runner reports 18 passed / 9 failed on each runtime. The detailed classification
 of the 46 failures is in [`tests/FAILURE-TRIAGE.md`](tests/FAILURE-TRIAGE.md). The earlier green PHP 7.4/8.2 statuses from run 47904839497 were lint only and are not test-suite passes.
+
+
+## Shared test support
+
+`tests/TestAssertions.php` contains the common strict identity assertion used by the seven isolated regression runners. Runner-local assertion names remain as thin wrappers so existing test intent and diagnostics stay readable. The helper is included in the Composer lint command. The runners remain separate processes because their Laravel test doubles define overlapping global classes.

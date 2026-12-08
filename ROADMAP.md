@@ -27,8 +27,8 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Add a concise per-PHP job summary while retaining full logs as artifacts.
 
 **O2 — Harness duplication and isolation**
-- [ ] Inventory repeated runner/assertion helpers and namespace/global-state dependencies.
-- [ ] Introduce a small shared PHP 7.4-compatible test support layer only where it reduces duplication without merging isolated runner processes.
+- [x] Inventory repeated runner/assertion helpers and namespace/global-state dependencies.
+- [x] Introduce a small shared PHP 7.4-compatible strict-assertion implementation while retaining runner-local wrappers and isolated processes.
 - [ ] Standardize PASS/FAIL output, exception reporting and runner summaries.
 - [ ] Verify every runner exits non-zero on assertion failure and restores modified error handlers/state.
 - [ ] Compare case names and outcomes before/after; no case may silently disappear.
@@ -177,3 +177,12 @@ Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-ke
 - [ ] Add Laravel 11 integration checks for fluent `Guard::setUser()`, password-name and provider rehash call paths; package methods currently return nothing / throw.
 - [ ] Run optional integration tests against real Guzzle 6 and 7 clients rather than the current interface-free fake.
 - [ ] Revisit the verified support matrix after Composer resolution and real-runtime tests.
+
+
+### O2 execution note — shared strict assertions
+
+- Added `tests/TestAssertions.php` with a PHP 7.4-compatible strict identity assertion.
+- Seven runners retain their local assertion function names and call the shared implementation; this avoids broad call-site churn and preserves runner-specific exception/forbidden assertions.
+- Added the shared helper to Composer lint. Runner processes remain separate because their framework doubles define overlapping global classes.
+- Verification on PHP 7.4, 8.2 and 8.4: lint exit 0; all seven runner summaries unchanged at 95 passed / 61 failed across 156 cases. Coverage remained 88.78% (348/392) on PHP 7.4 and 88.25% (353/400) on PHP 8.2/8.4. The matrix remains red only because strict regression expectations still expose existing production defects.
+- Remaining O2 work: standardize runner summary/exception output, verify non-zero exit and state restoration systematically, and compare case names/outcomes mechanically.
