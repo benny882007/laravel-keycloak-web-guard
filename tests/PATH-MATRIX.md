@@ -43,7 +43,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Repeated authentication | Cached authenticated user; missing credentials after prior success; failed profile after prior success | Named repeated-check/stale-user cases |
 | Role claims | No claims; valid resource roles; valid realm roles; both; malformed scalar containers; numeric role values; unsigned access token | Named cases; malformed and unsigned-token outcomes remain strict regressions |
 | Role selection | Default client resource; explicit resource; empty role list; named role; guest vs authenticated | Named cases |
-| Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit authentication | GAP: add a test proving stale identity is replaced and old identity is not retained |
+| Re-authentication transition | Existing authenticated user, then changed credentials/profile, then a second explicit validation | Covered by re-authenticates the same Guard instance with changed credentials and replaces its user — PASS on PHP 7.4/8.2/8.4 |
 
 ## Callback — OAuth state/code/error transitions
 
@@ -59,7 +59,6 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 
 These are not Xdebug-only edges. They require either additional test doubles with a faithful contract or the optional Laravel integration layer:
 
-1. Re-authenticate the same Guard instance after credentials/profile change and verify the new user replaces the old user.
 2. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
 3. Exercise malformed nested role structures and mixed role arrays; assert fail-closed behavior without warnings or type errors.
 4. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
