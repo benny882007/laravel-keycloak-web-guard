@@ -364,11 +364,11 @@ requirements or production source.
 
 ### Callback integration follow-up
 
-- [ ] Verify OAuth state isolation with two independently booted Laravel
-      application instances or a separate-process HTTP harness. The Testbench
-      in-process client reported different session IDs but exposed session A's
-      state in session B; that result is ambiguous and is not retained as a
-      product regression.
+- [ ] Verify the new separate-process OAuth session-isolation harness in
+      CI. Two independent PHPUnit workers share only the file-session directory:
+      the login worker creates state, and the callback worker must not see it.
+      The earlier in-process Testbench result remains ambiguous and is not
+      retained as a product regression.
 - [x] Add a separate repeated-callback test that is not blocked by the
       state-consumption assertion; it passes in Laravel 12 integration CI.
 - [x] Record exact Laravel integration results: 13 tests / 47 assertions,
