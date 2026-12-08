@@ -135,6 +135,27 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->app['config']->set('auth.defaults.guard', 'keycloak-integration');
     }
 
+    public function test_session_cookie_helper_really_selects_independent_sessions(): void
+    {
+        \\Illuminate\\Support\\Facades\\Route::middleware('web')->get('/integration/session-id', function () {
+            return response()->json(['id' => session()->getId()]);
+        });
+
+        $cookie = $this->app['config']->get('session.cookie');
+
+        $sessionA = $this->withUnencryptedCookie($cookie, 'integration-session-a')
+            ->get('/integration/session-id')
+            ->assertOk()
+            ->json('id');
+
+        $sessionB = $this->withUnencryptedCookie($cookie, 'integration-session-b')
+            ->get('/integration/session-id')
+            ->assertOk()
+            ->json('id');
+
+        $this->assertNotSame($sessionA, $sessionB, 'The test client must select different session IDs for different cookies.');
+    }
+
     public function test_callback_state_is_isolated_between_independent_sessions(): void
     {
         $this->bindSessionBackedCallbackService();
