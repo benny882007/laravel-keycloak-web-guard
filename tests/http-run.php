@@ -51,6 +51,50 @@ class FakeKeycloakHttpException extends RuntimeException implements \GuzzleHttp\
 {
 }
 
+
+class FakeKeycloakHttpExceptionWithResponse extends RuntimeException implements \GuzzleHttp\Exception\GuzzleException
+{
+    private $response;
+
+    public function __construct($response)
+    {
+        $this->response = $response;
+    }
+
+    public function getResponse()
+    {
+        return $this->response;
+    }
+}
+
+class FakeKeycloakHttpExceptionWithRequest extends FakeKeycloakHttpExceptionWithResponse
+{
+    public function getRequest()
+    {
+        return 'fake-request';
+    }
+}
+
+class ConfiguredLogoutKeycloakService extends KeycloakService
+{
+    protected $redirectLogout = 'https://application.example/custom-logout';
+
+    public function __construct(FakeKeycloakHttpClient $client)
+    {
+        parent::__construct($client);
+    }
+}
+
+class ClientSecretKeycloakService extends KeycloakService
+{
+    protected $clientSecret = 'configured-secret';
+
+    public function __construct(FakeKeycloakHttpClient $client)
+    {
+        parent::__construct($client);
+    }
+}
+
 class FakeKeycloakHttpClient implements \GuzzleHttp\ClientInterface
 {
     public $queue = [];
@@ -125,6 +169,107 @@ function discoveryResponse(): FakeKeycloakResponse
         'userinfo_endpoint' => 'https://identity.example/userinfo',
     ]));
 }
+
+
+httpTest('builds login and registration URLs from the Discovery authorization endpoint', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'authorization_endpoint' => 'https://identity.example/auth',
+        ])),
+    ]);
+    $service = httpService($client);
+
+    $loginUrl = $service->getLoginUrl();
+    httpAssertSame(true, strpos($loginUrl, 'https://identity.example/auth?') === 0);
+    parse_str(parse_url($loginUrl, PHP_URL_QUERY), $loginQuery);
+    httpAssertSame('web-client', $loginQuery['client_id'] ?? null);
+    httpAssertSame('code', $loginQuery['response_type'] ?? null);
+    httpAssertSame('openid', $loginQuery['scope'] ?? null);
+    httpAssertSame(true, is_string($loginQuery['state'] ?? null) && strlen($loginQuery['state']) === 32);
+
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'authorization_endpoint' => 'https://identity.example/auth',
+        ])),
+    ]);
+    $service = httpService($client);
+    httpAssertSame(true, strpos($service->getRegisterUrl(), 'https://identity.example/registrations?') === 0);
+});
+
+httpTest('builds logout URL with the default redirect and stored ID token', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'end_session_endpoint' => 'https://identity.example/logout',
+        ])),
+    ]);
+    $service = httpService($client);
+    $service->saveToken(['id_token' => 'id-token']);
+
+    $url = $service->getLogoutUrl();
+    parse_str(parse_url($url, PHP_URL_QUERY), $query);
+    httpAssertSame('https://application.example/', $query['post_logout_redirect_uri'] ?? null);
+    httpAssertSame('id-token', $query['id_token_hint'] ?? null);
+});
+
+httpTest('builds logout URL with a configured redirect and no ID token', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'end_session_endpoint' => 'https://identity.example/logout',
+        ])),
+    ]);
+    $service = new ConfiguredLogoutKeycloakService($client);
+
+    $url = $service->getLogoutUrl();
+    parse_str(parse_url($url, PHP_URL_QUERY), $query);
+    httpAssertSame(['client_id' => 'web-client'], $query);
+});
+
+httpTest('includes the configured client secret in authorization token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'secret-client-access'])),
+    ]);
+    $service = new ClientSecretKeycloakService($client);
+
+    httpAssertSame(['access_token' => 'secret-client-access'], $service->getAccessToken('authorization-code'));
+    httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
+});
+
+httpTest('includes the configured client secret in refresh and invalidation requests', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode(['access_token' => 'refreshed-access'])),
+    ]);
+    $service = new ClientSecretKeycloakService($client);
+    httpAssertSame(['access_token' => 'refreshed-access'], $service->refreshAccessToken(['refresh_token' => 'refresh-value']));
+    httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(204, ''),
+    ]);
+    $service = new ClientSecretKeycloakService($client);
+    httpAssertSame(true, $service->invalidateRefreshToken('refresh-value'));
+    httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
+});
+
+httpTest('logs Guzzle errors with a response when the exception has no request accessor', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpExceptionWithResponse(new FakeKeycloakResponse(400, '{"error":"invalid_grant"}')),
+    ]);
+    $service = httpService($client);
+    httpAssertSame([], $service->getAccessToken('authorization-code'));
+});
+
+httpTest('logs Guzzle errors with both request and response details', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakHttpExceptionWithRequest(new FakeKeycloakResponse(400, '{"error":"invalid_grant"}')),
+    ]);
+    $service = httpService($client);
+    httpAssertSame([], $service->getAccessToken('authorization-code'));
+});
 
 httpTest('rejects malformed OpenID discovery JSON before token exchange', function (): void {
     $client = new FakeKeycloakHttpClient([

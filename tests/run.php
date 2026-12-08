@@ -151,6 +151,51 @@ test('rejects expired ID token', function (): void {
     });
 });
 
+test('rejects an ID token when the expected issuer is empty', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken(['aud' => 'web-client']);
+    });
+});
+
+test('rejects an ID token when the expected audience is empty', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken(['iss' => 'https://id.example/realms/demo']);
+    });
+});
+
+test('rejects an ID token when its audience does not match the requested client', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'another-client',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    });
+});
+
 test('rejects ID tokens issued in the future', function (): void {
     $token = new KeycloakAccessToken([
         'id_token' => jwt([

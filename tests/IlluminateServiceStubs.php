@@ -130,4 +130,9 @@ namespace {
     {
         return 'https://application.example/auth/callback';
     }
+
+    function url($path = '')
+    {
+        return 'https://application.example' . ($path === '/' ? '/' : $path);
+    }
 }
