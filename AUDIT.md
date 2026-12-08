@@ -6,7 +6,7 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
 [47961841947](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47961841947),
-reports 95 passed / 58 failed (153 cases) on each runtime. Eight ID-token claim regressions (future/missing/non-numeric/string `iat`, string `exp`, non-numeric `nbf`, empty/non-string `sub`) fail on all three runtimes, as do the signature and parser expectations. References below saying a test
+reports 95 passed / 60 failed (155 cases) on each runtime. The latest audience-shape regressions also fail on all three runtimes: object-shaped `aud` is flattened into an associative array, and non-string members of an `aud` array are not rejected. Signature, parser and claim-validation expectations remain failing. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -34,7 +34,9 @@ change production parsing code.
 
 `KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
 but does not validate `nbf`, the required `iat` claim, NumericDate types, or
-required `sub` shape. A token with future/missing/string `iat`, string-valued
+required `sub` shape. Audience validation also loses the distinction between
+JSON objects and arrays (`json_decode(..., true)`), and does not ensure every
+array member is a string. A token with future/missing/string `iat`, string-valued
 `exp`, non-numeric `nbf`, or empty/non-string `sub` can therefore pass when its
 other checked claims match. Eight expected-failure regressions cover these
 claim-validation gaps;
