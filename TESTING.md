@@ -619,3 +619,12 @@ authorization, provider error, token-exchange exception and failed authenticatio
 all leave the OAuth state in session. The dependency-free regression matrix remains
 129 passed / 62 failed on PHP 7.4, 8.2 and 8.4. Workflow:
 https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673
+
+
+Fifth Laravel 12 integration execution (commit f9e267c0601261e85fe4cff64a8f2118155103fe):
+11 tests / 42 assertions, 4 passed and 7 failed. The new invalid-state scenario passes and confirms
+that the existing invalid-state path clears the session value. The missing-authorization-code
+scenario fails: after a valid state but absent code, the controller redirects to login while
+leaving _keycloak_state in session. The previous four callback cleanup failures and both
+named-guard event failures remain. Workflow:
+https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980066944
