@@ -11,10 +11,15 @@ final class TestFixtures
 {
     public static function unsignedJwt(array $claims, string $signatureMarker): string
     {
+        return self::compactJwt(['alg' => 'none'], $claims, $signatureMarker);
+    }
+
+    public static function compactJwt(array $header, array $claims, string $signatureMarker): string
+    {
         $encode = function (array $value): string {
             return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
         };
 
-        return $encode(['alg' => 'none']) . '.' . $encode($claims) . '.' . $signatureMarker;
+        return $encode($header) . '.' . $encode($claims) . '.' . $signatureMarker;
     }
 }
