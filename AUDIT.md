@@ -294,12 +294,12 @@ Two new HTTP regression cases require profile lookup to stop before the UserInfo
 
 ### Test harness syntax correction
 
-A source review found two doubled namespace separators in the HTTP runner's new cache reset and malformed-cache fixture. They have been corrected to ordinary PHP fully-qualified names. The runner now has 36 declared HTTP cases; syntax validation remains pending runtime execution.
+A source review found two doubled namespace separators in the HTTP runner's new cache reset and malformed-cache fixture. They have been corrected to ordinary PHP fully-qualified names. The runner now has 65 declared HTTP cases; syntax validation and execution have completed on PHP 7.4, 8.2 and 8.4. The current HTTP runner reports 35 passed / 30 strict regression failures.
 
 
 ### High: refreshed credentials are only checked for a non-empty access-token value
 
-`refreshTokenIfNeeded()` checks `empty($credentials['access_token'])`, then saves the entire refresh response to session. It does not require the replacement access token to be a string or validate the response shape before persistence. A non-empty array/object can therefore be saved as an access token and later reach the bearer-header path. A new regression case requires rejection, session cleanup and no UserInfo request for a non-string access token. Additional cases require stale session credentials to be cleared on refresh transport exceptions and malformed JSON. These tests are not runtime-verified.
+`refreshTokenIfNeeded()` checks `empty($credentials['access_token'])`, then saves the entire refresh response to session. It does not require the replacement access token to be a string or validate the response shape before persistence. A non-empty array/object can therefore be saved as an access token and later reach the bearer-header path. A new regression case requires rejection, session cleanup and no UserInfo request for a non-string access token. Additional cases require stale session credentials to be cleared on refresh transport exceptions and malformed JSON. The HTTP runner and these cases were executed in the PHP 7.4/8.2/8.4 matrix; current per-runner totals are 35 passed / 30 strict regression failures.
 
 ### Medium: OpenID Discovery cache has no explicit expiration
 
