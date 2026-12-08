@@ -82,7 +82,9 @@ foreach ($snapshots as $snapshot) {
                         'out' => $branch['out'],
                         'hits' => array(),
                         'line_start' => isset($branch['line_start']) ? $branch['line_start'] : null,
-                        'line_end' => isset($branch['line_end']) ? $branch['line_end'] : null
+                        'line_end' => isset($branch['line_end']) ? $branch['line_end'] : null,
+                        'op_start' => isset($branch['op_start']) ? $branch['op_start'] : null,
+                        'op_end' => isset($branch['op_end']) ? $branch['op_end'] : null
                     );
                 }
                 foreach ($branch['out'] as $edgeIndex => $target) {
@@ -203,7 +205,7 @@ if ($decisionCovered < $decisionTotal) {
         list($path, $functionName, $branchId) = explode("\0", $branchKey);
         foreach ($branch['out'] as $edgeIndex => $target) {
             if (empty($branch['hits'][$edgeIndex])) {
-                printf("  %s:%s-%s :: %s branch %s edge %s -> %s\n", substr($path, strlen($sourcePrefix)), $branch["line_start"], $branch["line_end"], $functionName, $branchId, $edgeIndex, (string) $target);
+                printf("  %s:%s-%s (ops %s-%s) :: %s branch %s edge %s -> %s\n", substr($path, strlen($sourcePrefix)), $branch["line_start"], $branch["line_end"], $branch["op_start"], $branch["op_end"], $functionName, $branchId, $edgeIndex, (string) $target);
             }
         }
     }
