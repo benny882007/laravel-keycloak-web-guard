@@ -3,7 +3,7 @@
 This document records static findings from the current `master` snapshot and
 the regression branch. Findings are not a substitute for runtime reproduction.
 
-**Execution update (2026-12-08):** all seven runners and lint were executed in GitHub Actions on PHP 7.4, 8.2 and 8.4. Latest completed runner matrix: [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), 214 cases with 134 passed / 80 strict regression failures on each runtime. Runner totals (passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. HTTP/OIDC contains 76 cases. The new empty-refresh-token and non-string-scope cases both fail on all three PHP versions: the refresh path persists malformed response data and proceeds to UserInfo. Earlier regressions also show acceptance of array-valued `refresh_token` and `token_type`, and five OIDC refresh ID Token continuity failures. No production source or security assertion was changed. The matrix reconfirmed 100% executable-line coverage across all 13 source files (386/386 on PHP 7.4; 394/394 on PHP 8.2/8.4). The Laravel 12 integration job completed with 15 tests / 63 assertions, 6 passing / 9 failing. Current per-finding status is in tests/FAILURE-TRIAGE.md.
+**Execution update (2026-12-08):** all seven runners and lint were executed in GitHub Actions on PHP 7.4, 8.2 and 8.4. Latest completed matrix: [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646), 218 cases with 134 passed / 84 strict regression failures on each runtime. Runner totals (passed/failed): token/model/provider 38/24, service 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/13, middleware 7/0 and provider 12/0. HTTP/OIDC contains 76 cases. The latest strict JWT additions prove that ID Tokens with `alg: none`, forged RS256-shaped signatures, or no `sub` are accepted; a separate forged RS256-shaped access token also grants a privileged role. All four new assertions fail on PHP 7.4, 8.2 and 8.4. Existing refresh-response and five OIDC refresh-ID-Token continuity regressions remain. No production source or security assertion was changed. The matrix reconfirmed 100% executable-line coverage across all 13 source files (386/386 on PHP 7.4; 394/394 on PHP 8.2/8.4). The Laravel 12 integration job completed with 15 tests / 63 assertions, 6 passing / 9 failing. Current per-finding status is in tests/FAILURE-TRIAGE.md.
 
 ## Confirmed from source inspection
 
@@ -33,8 +33,8 @@ required `sub` shape. Audience validation also loses the distinction between
 JSON objects and arrays (`json_decode(..., true)`), and does not ensure every
 array member is a string. A token with future/missing/string `iat`, string-valued
 `exp`, non-numeric `nbf`, or empty/non-string `sub` can therefore pass when its
-other checked claims match. Ten expected-failure regressions cover these
-claim-validation gaps;
+other checked claims match. Strict expected-failure regressions cover these
+claim-validation gaps, including an explicit missing-`sub` case;
 no production code was changed on this branch.
 
 ### Critical: JWT signatures are not verified
@@ -45,7 +45,9 @@ the signing algorithm against an allow-list, or use the configured realm public
 key. The `realm_public_key` setting is documented in `config/keycloak-web.php`,
 but there is no corresponding read of that setting in the production source.
 A token with forged claims can therefore pass this method if its payload
-contains the expected values.
+contains the expected values. Strict regressions now distinguish an unsecured
+`alg: none` token with an empty signature from an RS256-shaped token carrying a
+forged signature and plausible `kid`; both are currently accepted.
 
 The production source also contains no `jwks_uri` retrieval, `kid` matching,
 trusted-key cache, or key-rotation handling. The package therefore has no
@@ -55,7 +57,9 @@ contract is static configured realm keys or OIDC JWKS discovery. The current
 regression suite retains the unsigned/`alg: none` rejection requirement.
 
 The access-token parser is also used to read role claims. Those claims are
-decoded, not cryptographically authenticated by this class.
+decoded, not cryptographically authenticated by this class. A Guard regression
+now verifies that an RS256-shaped access token with a forged signature and
+privileged role claim is denied; the current guard grants the role.
 
 ### High: Keycloak user identifier is not populated
 
