@@ -27,7 +27,7 @@ This document maps established testing guidance to this package's actual respons
 
 ### P0 — Identity-token authenticity and validation
 
-The current test JWTs are deliberately unsigned. They are useful for parsing and claim-continuity regressions only. They must not be described as proof that the implementation authenticates token signatures.
+The current test JWT fixtures are unsigned or deliberately forged. They are useful for parsing and negative signature/claim regressions only; none is a positive cryptographic verification fixture.
 
 **Audit finding (2026-12-08):** `KeycloakAccessToken::parseToken()` decodes only the
 second compact-token segment. It does not parse or constrain the JOSE header,
@@ -49,11 +49,12 @@ When signature verification is introduced or separately authorized, add real sig
 - reject `alg=none` and algorithms outside the documented RS256 policy;
 - confirm and test the accepted public-key encoding (the raw value copied from Keycloak Realm Settings versus PEM) before fixing fixture format.
 
-JWKS discovery, `kid`-based key selection and key rotation are not part of the currently documented static-key contract. Add those tests only if a JWKS feature is explicitly adopted. Keycloak itself supports active and passive realm keys so previously issued tokens can remain verifiable during rotation; the package's single configured key cannot represent that set. If automatic rollover support is required, treat multi-key/JWKS support as a separate feature decision rather than silently broadening the static-key contract.
 - issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
 - expired token, future `nbf` where applicable, and bounded clock-skew behavior;
 - nonce match/mismatch when nonce is part of the authorization transaction;
 - UserInfo `sub` must exactly match the validated ID Token subject.
+
+JWKS discovery, `kid`-based key selection and key rotation are not part of the currently documented static-key contract. Add those tests only if a JWKS feature is explicitly adopted. Keycloak itself supports active and passive realm keys so previously issued tokens can remain verifiable during rotation; the package's single configured key cannot represent that set. If automatic rollover support is required, treat multi-key/JWKS support as a separate feature decision rather than silently broadening the static-key contract.
 
 Do not add tests for `jku`/`x5u` behavior as if the package supports remote-key headers. If a JOSE/JWKS verifier is adopted, explicitly reject untrusted key URLs or constrain them to trusted metadata.
 
