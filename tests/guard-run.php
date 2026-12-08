@@ -555,12 +555,13 @@ require_once __DIR__ . '/TestReporter.php';
         guardAssertSame($firstUser, $guard->user());
 
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'unknown-subject'];
-        guardAssertSame(false, $guard->validate([
+        $authenticated = $guard->validate([
             'access_token' => 'unknown-access',
             'id_token' => 'unknown-id',
-        ]));
+        ]);
         guardAssertSame(false, $guard->hasUser());
         guardAssertSame(null, $guard->user());
+        guardAssertSame(false, $authenticated);
     });
 
     guardTest('does not coerce numeric entries in mixed role arrays into string grants', function () use ($provider): void {
