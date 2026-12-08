@@ -110,21 +110,24 @@ foreach ($snapshots as $snapshot) {
 ksort($combined);
 $observedLines = 0;
 $coveredLines = 0;
+$uncoveredLines = array();
 echo "Xdebug line coverage (observed source files only)\n";
 echo "=================================================\n";
 foreach ($combined as $path => $lines) {
     ksort($lines);
     $fileLines = 0;
     $fileCovered = 0;
-    foreach ($lines as $status) {
-        // Xdebug marks dead code as -2. Executed and executable-but-uncovered
-        // lines are included in the denominator.
-        if ((int) $status === -2) {
+    foreach ($lines as $lineNumber => $status) {
+        // Xdebug marks non-executable lines as -1 and dead code as -2.
+        // Neither belongs in the executable-line denominator.
+        if ((int) $status === -1 || (int) $status === -2) {
             continue;
         }
         $fileLines++;
         if ((int) $status > 0) {
             $fileCovered++;
+        } elseif ((int) $status === 0) {
+            $uncoveredLines[$path][] = (int) $lineNumber;
         }
     }
     $observedLines += $fileLines;
@@ -132,6 +135,10 @@ foreach ($combined as $path => $lines) {
     $relative = substr($path, strlen($sourcePrefix));
     $percent = $fileLines === 0 ? 0 : ($fileCovered / $fileLines) * 100;
     printf("%6.2f%%  %4d/%-4d  %s\n", $percent, $fileCovered, $fileLines, $relative);
+    if (!empty($uncoveredLines[$path])) {
+        sort($uncoveredLines[$path]);
+        echo "           uncovered lines: " . implode(", ", $uncoveredLines[$path]) . "\n";
+    }
 }
 $unobserved = array_values(array_diff($sourceFiles, array_keys($combined)));
 sort($unobserved);
@@ -166,5 +173,25 @@ if ($branchTotal === 0 || $pathTotal === 0) {
     fwrite(STDERR, "Xdebug did not provide branch and path data for the source files.\n");
     exit(2);
 }
-printf("Branch-edge coverage: %.2f%% (%d/%d edges)\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
-printf("Path coverage: %.2f%% (%d/%d paths)\n", ($pathCovered / $pathTotal) * 100, $pathCovered, $pathTotal);
+printf("Branch-edge coverage: %.2f%% (%d/%d edges)\\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
+if ($branchCovered < $branchTotal) {
+    echo "Uncovered branch edges:\\n";
+    foreach ($branchCombined as $branchKey => $branch) {
+        list($path, $functionName, $branchId) = explode("\\0", $branchKey);
+        foreach ($branch['out'] as $edgeIndex => $target) {
+            if (empty($branch['hits'][$edgeIndex])) {
+                printf("  %s :: %s branch %s edge %s -> %s\\n", substr($path, strlen($sourcePrefix)), $functionName, $branchId, $edgeIndex, (string) $target);
+            }
+        }
+    }
+}
+printf("Path coverage: %.2f%% (%d/%d paths)\\n", ($pathCovered / $pathTotal) * 100, $pathCovered, $pathTotal);
+if ($pathCovered < $pathTotal) {
+    echo "Uncovered paths:\\n";
+    foreach ($pathCombined as $pathKey => $pathData) {
+        if (!$pathData['hit']) {
+            list($path, $functionName, $pathId) = explode("\\0", $pathKey);
+            printf("  %s :: %s path %s: %s\\n", substr($path, strlen($sourcePrefix)), $functionName, $pathId, implode(" -> ", $pathData['path']));
+        }
+    }
+}
