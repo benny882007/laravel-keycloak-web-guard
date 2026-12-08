@@ -511,3 +511,8 @@ The shared assertion refactor was checked against the prior baseline (`db973ee`)
 
 
 Latest fixture-helper verification: CI run [47966362179](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47966362179) on PHP 7.4, 8.2 and 8.4. Composer lint exit 0; all seven runner counts remain unchanged at 95 passed / 61 failed. Observed line coverage remains 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4. The matrix remains red because of the documented regression/security expectations, not because of the fixture extraction.
+
+
+### Fixture reuse review — HTTP, configuration and users
+
+The O3 review found no additional safe shared extraction beyond the unsigned JWT encoder. HTTP response/body doubles are local to the HTTP runner. The service and service-provider runners use configuration fakes with different contracts (fixed defaults versus mutable registration/merge state). User/provider fixtures are intentionally scenario-specific anonymous implementations. Keeping these local preserves setup visibility and avoids introducing a generic test factory that would conceal the behavior under test.

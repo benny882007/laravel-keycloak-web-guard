@@ -36,7 +36,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 **O3 — Test quality and fixture efficiency**
 - [ ] Identify genuinely duplicate cases by behavior, not merely similar names.
 - [ ] Consolidate repetitive data variants into table-driven cases only when each variant remains individually visible in output and triage.
-- [ ] Centralize deterministic JWT/HTTP fixture builders where this does not blur malformed-input intent.
+- [x] Centralize the byte-identical unsigned JWT encoder; review HTTP response/config/user fixtures and retain runner-local implementations where semantics or usage are not shared.
 - [ ] Remove unused test helpers, dead fixtures and redundant setup.
 - [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
 
@@ -205,3 +205,12 @@ Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-ke
 
 
 O3 fixture refactor verification — CI run [47966362179](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47966362179), commit `5e4112e934ed0799905c8ac8e9b730f45f13918a`: PHP 7.4/8.2/8.4 lint exit 0; all seven runner counts unchanged (95 passed / 61 failed total); coverage unchanged at 88.78% (PHP 7.4) and 88.25% (PHP 8.2/8.4). The shared unsigned-token encoder preserved all test outcomes. CI remains red due to the pre-existing strict regression expectations.
+
+
+### O3 execution note — HTTP/config/user fixture review
+
+- Reviewed the HTTP response doubles, configuration stubs and user/provider fixture construction across all seven runners.
+- The HTTP body/response classes are only used by `http-run.php`; there is no cross-runner response helper to extract.
+- The service configuration stub exposes fixed package defaults, while the provider runner's config fake is mutable and supports package-provider registration/config-merge scenarios. Their contracts differ, so combining them would obscure or change test behavior.
+- User/provider fixtures are scenario-specific anonymous implementations with intentionally different capabilities (credential lookup, counters, null resolution, and event identity). No common factory can replace them without adding indirection or hiding scenario setup.
+- No code changes were made for these candidates. This is a deliberate no-op based on usage/semantic review, not an unfinished extraction. The shared JWT encoder remains the only confirmed safe fixture consolidation in this pass.
