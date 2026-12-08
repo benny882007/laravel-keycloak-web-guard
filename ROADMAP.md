@@ -346,13 +346,15 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 ## Integration work continuation — Laravel 12
 
 - [x] Add an optional integration job isolated from the dependency-free PHP 7.4/8.2/8.4 regression matrix.
-- [x] Install Laravel 11 through Orchestra Testbench 9 and PHPUnit 10 only in the CI job; do not add Laravel as a production dependency.
+- [x] Install Laravel 12 through Orchestra Testbench 10 and PHPUnit 11 only in the CI job; do not add Laravel as a production dependency.
 - [x] Add a real AuthManager guard-resolution test.
 - [x] Add a strict named-guard Authenticated-event regression using Laravel's real event dispatcher. The assertion is expected to fail against the current event payload implementation; do not alter production source on this branch.
 - [x] Execute the optional job; Testbench 10 / Laravel 12 resolves and boots successfully on PHP 8.2. The real AuthManager resolution, default-guard event control, and HTTP/session route-pipeline tests pass (3/5). Both strict named-guard event assertions fail as expected: event guard is `web` and event user is `null`. The Laravel 11 / Testbench 9 attempt is separately documented as blocked by Packagist advisories.
-- [ ] Add and validate a real HTTP-kernel/session route test for the package middleware group.
-- [ ] Add callback state consumption/replay tests through the real session and route pipeline.
+- [x] Add and validate a real HTTP-kernel/session route test for the package middleware group (Laravel 12 / Testbench 10).
+- [x] Add callback state consumption/replay tests through the real session and route pipeline as strict regression expectations; current callback controller is expected to fail state cleanup/replay assertions.
 - [ ] Expand the integration matrix to Laravel 5.8 and 7–10 only after each Testbench/PHP combination resolves and runs successfully.
+
+Laravel 11 / Testbench 9 dependency resolution was blocked by Packagist security advisories. The only real-framework integration runtime currently verified is Laravel 12 / Testbench 10 / PHP 8.2.
 
 The optional integration layer is deliberately separate: the default suite remains
 dependency-free and retains its PHP 7.4 syntax/runtime coverage. Installing

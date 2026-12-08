@@ -109,7 +109,7 @@ jobs:
           if-no-files-found: ignore
           retention-days: 14
 
-  laravel-11-integration:
+  laravel-12-integration:
     name: Laravel 12 integration (PHP 8.2)
     runs-on: ubuntu-22.04
     timeout-minutes: 15

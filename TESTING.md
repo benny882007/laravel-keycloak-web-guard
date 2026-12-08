@@ -552,7 +552,8 @@ Branch/path denominators reflect each PHP runtime's opcode graph, so percentages
 ## Optional real-framework integration
 
 A separate GitHub Actions job installs Orchestra Testbench 10 (Laravel 12) and
-PHPUnit 11 on PHP 8.2 at CI runtime. It does not add Laravel or Testbench to
+PHPUnit 11 on PHP 8.2 at CI runtime. The job is named laravel-12-integration to
+match the framework version actually installed. It does not add Laravel or Testbench to
 the package's runtime dependencies and does not change the dependency-free
 PHP 7.4/8.2/8.4 regression matrix.
 
@@ -590,3 +591,16 @@ Third Laravel 12 integration execution (commit 45070527748512e2d9d8c9370a934de6d
 event payload control, and real HTTP/session middleware redirect. Two strict
 named-guard event assertions fail: event guard is `web` and event user is
 `null`. Workflow: https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47978309479
+
+
+### Real callback/session lifecycle regression tests
+
+The Laravel 12 integration suite now drives the package's registered `/login` and
+`/callback` routes through Laravel's real HTTP kernel and session middleware.
+A session-backed test service keeps the OAuth state in the same session key used
+by KeycloakService, without making network calls to Keycloak.
+
+Two strict regressions require state cleanup after a successful callback and
+after a provider error, and reject replay of a previously accepted state. These
+assertions intentionally remain red until the production callback lifecycle is
+corrected; this test-only branch does not change controller or service code.

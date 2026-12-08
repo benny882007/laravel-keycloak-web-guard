@@ -61,7 +61,7 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 
 1. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
 2. Exercise malformed nested role structures and mixed role arrays; the mixed numeric/string case is now explicitly tested and fails against current type coercion, while nested scalar shapes remain strict expectations.
-3. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
+3. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path. Success, provider-error and successful-state replay now have real-session integration regressions; token-exchange and validation-failure terminal paths remain to be added.
 4. Exercise the real session and route middleware pipeline only in the optional integration layer, not by making the dependency-free suite depend on Laravel.
 
 ## Interpretation
@@ -80,4 +80,6 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 | Authenticated event user | Real AuthManager and event dispatcher; expects the named guard's user | FAIL: actual event user is `null` |
 | Default-guard event control | Configured default guard is the Keycloak guard | PASS: correct guard name and KeycloakUser payload |
 | Session and route middleware pipeline | Real Laravel HTTP kernel and session middleware | PASS: guest receives redirect to the named Keycloak login route |
-| Callback state lifecycle in a real session | Real Laravel session and callback route | Not yet covered |
+| Callback state consumed after successful callback | Laravel 12 / Testbench 10; real `/login` and `/callback` routes with session-backed service | FAIL expected: controller leaves state in session |
+| Callback state consumed after provider error | Laravel 12 / Testbench 10; provider error through real callback route | FAIL expected: error branch exits before state validation/cleanup |
+| Successful callback state replay rejected | Laravel 12 / Testbench 10; repeat same callback request through real session | FAIL expected: retained state permits replay |

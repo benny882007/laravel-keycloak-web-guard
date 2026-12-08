@@ -100,6 +100,43 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertInstanceOf(KeycloakUser::class, $event->user);
     }
 
+
+    private function bindSessionBackedCallbackService(): void
+    {
+        $service = new class {
+            public function getLoginUrl() { return 'https://identity.example/auth?state=integration-state'; }
+            public function saveState() { session()->put('_keycloak_state', 'integration-state'); session()->save(); }
+            public function validateState($state) { return ! empty($state) && session()->get('_keycloak_state') === $state; }
+            public function forgetState() { session()->forget('_keycloak_state'); session()->save(); }
+            public function getAccessToken($code) { return ['access_token' => 'integration-access', 'id_token' => 'integration-id']; }
+            public function saveToken($credentials) { session()->put('_keycloak_token', $credentials); session()->save(); }
+            public function retrieveToken() { return session()->get('_keycloak_token'); }
+            public function getUserProfile(array $credentials) { return ['name' => 'Callback Integration User', 'email' => 'callback-integration@example.test']; }
+        };
+        $this->app->instance('keycloak-web', $service);
+        $this->app['config']->set('auth.defaults.guard', 'keycloak-integration');
+    }
+
+    public function test_callback_consumes_state_after_success_and_rejects_replay(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+        $this->get('/callback?state=integration-state&code=integration-code')->assertRedirect('/admin');
+        $this->assertNull(session()->get('_keycloak_state'));
+        $replay = $this->get('/callback?state=integration-state&code=integration-code');
+        $this->assertNotSame('/admin', $replay->headers->get('Location'));
+    }
+
+    public function test_callback_consumes_state_when_provider_returns_an_error(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+        $this->get('/callback?error=access_denied&error_description=Cancelled')->assertServerError();
+        $this->assertNull(session()->get('_keycloak_state'));
+    }
+
     public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
     {
         \Illuminate\Support\Facades\Route::middleware('keycloak-web')
