@@ -1,0 +1,26 @@
+{
+    "name": "vizir/laravel-keycloak-web-guard-integration-tests",
+    "description": "Isolated Laravel integration-test environment for laravel-keycloak-web-guard",
+    "type": "project",
+    "repositories": [
+        {
+            "type": "path",
+            "url": "../..",
+            "options": {
+                "symlink": true
+            }
+        }
+    ],
+    "require": {
+        "php": "^8.2",
+        "vizir/laravel-keycloak-web-guard": "@dev",
+        "laravel/framework": "12.76.0",
+        "orchestra/testbench": "10.13.0",
+        "phpunit/phpunit": "11.5.58"
+    },
+    "minimum-stability": "dev",
+    "prefer-stable": true,
+    "config": {
+        "sort-packages": true
+    }
+}
