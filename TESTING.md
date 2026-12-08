@@ -23,11 +23,11 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48107477007](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48107477007), commit
-[`1ec5743`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1ec5743764f9c6d4be944d17fd3586b7d44a7325), executed all
-217 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 83 failed**
+CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646), commit
+[`85fed22`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/85fed2279f5417518d7ba7ad9b8e070ac2cffde1), executed all
+218 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 84 failed**
 on each runtime. Per-runner results: token/model/provider 38/24, service
-15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider
+15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/13, middleware 7/0 and provider
 12/0 (passed/failed). The latest two regressions confirm that the refresh path
 accepts an empty replacement `refresh_token` and an array-valued `scope`,
 persists the malformed response and proceeds to UserInfo. Both fail on all
@@ -47,7 +47,7 @@ Composer executes the runners in this order:
 2. `tests/service-run.php` — state/session and URL helper tests (16 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (60 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
-5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, unresolved-provider re-authentication, mixed numeric/string role arrays, malformed nested role containers and debug-mode callback exception handling (32 cases).
+5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, unresolved-provider re-authentication, mixed numeric/string role arrays, malformed nested role containers, forged access-token signature rejection and debug-mode callback exception handling (33 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (12 cases).
 
@@ -58,7 +58,7 @@ case is a recorded defect, not a reason to weaken the assertion.
 
 
 
-The 2026-12-08 JWT audit added two explicit signature regressions: an unsecured
+The 2026-12-08 JWT audit added two explicit ID-token signature regressions: an unsecured
 `alg: none` ID Token with an empty signature and an RS256-shaped token with a
 forged signature and plausible `kid`. Both are rejected by the test contract but
 currently accepted by `KeycloakAccessToken::validateIdToken()`. Together with the
@@ -66,7 +66,9 @@ existing unsigned-token case, the three signature regressions fail on PHP 7.4,
 8.2 and 8.4. The JWT parser currently decodes only the payload segment; it does
 not authenticate the JOSE header, resolve a trusted JWKS key or verify the
 signature. The role guard similarly parses access-token claims without
-cryptographic verification. These are security findings, not coverage gaps
+cryptographic verification; a forged RS256-shaped access token with a plausible `kid`
+now has its own strict regression. A separate ID Token regression confirms that
+missing `sub` is accepted despite the claim being required by OIDC Core. These are security findings, not coverage gaps
 that can be closed by adding more unsigned fixtures.
 
 ## Line coverage
@@ -211,6 +213,7 @@ missing cleanup paths in the current implementation.
 | Guest with named role | A guest cannot satisfy a named role requirement. |
 | All requested roles | Every requested role must be present across resource and realm roles. |
 | Unverified access-token roles | Role claims from an unsigned token must not authorize access. |
+| Forged access-token signature | An RS256-shaped access token with a plausible `kid` but forged signature must not authorize its privileged role claim. |
 | Empty requirement for authenticated user | Records the current implementation's vacuous-true behavior for an empty required-role list; this is not treated as a security denial assertion. |
 | Combined role extraction | Resource roles and realm roles are returned together. |
 | Authenticated event payload | The event must carry the user authenticated by this guard, not a different user from the default facade guard. |
@@ -231,7 +234,7 @@ missing cleanup paths in the current implementation.
 | Successful credential validation | `validate()` stores access/ID tokens, defaults a missing refresh token to an empty string, and authenticates the provider-resolved user. |
 | Debug-mode callback failure | Invalid profile credentials are cleared and a `KeycloakCallbackException` with the documented prefixed message is thrown when `app.debug` is enabled. |
 
-The guard runner uses the real guard class with minimal provider, request,
+The guard runner includes both unsigned and forged-signature access-token cases; neither may grant a role before cryptographic verification. It uses the real guard class with minimal provider, request,
 facade and event doubles. Its wrapper resets token/profile/saved-token state,
 default Auth facade state and the dispatched-event log before every case to
 prevent cross-test contamination. It covers local user state, guest/check and
