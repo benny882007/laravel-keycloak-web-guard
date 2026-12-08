@@ -248,7 +248,7 @@ class KeycloakGuardIntegrationTest extends TestCase
     private function runSessionIsolationWorker(string $mode, string $sessionPath): array
     {
         $resultPath = $sessionPath . DIRECTORY_SEPARATOR . $mode . '.json';
-        $workerPath = __DIR__ . DIRECTORY_SEPARATOR . 'session-isolation-worker.php';
+        $workerPath = __DIR__ . DIRECTORY_SEPARATOR . 'KeycloakSessionIsolationWorkerTest.php';
         $phpunit = dirname(__DIR__, 2) . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'bin' . DIRECTORY_SEPARATOR . 'phpunit';
 
         $environment = getenv();
