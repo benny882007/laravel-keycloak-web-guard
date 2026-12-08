@@ -133,6 +133,17 @@ serviceTest('preserves existing query parameters and lets supplied values overri
     );
 });
 
+serviceTest('decodes percent-encoded existing query keys before merging supplied parameters', function (): void {
+    $service = newKeycloakService();
+
+    serviceAssertSame(
+        'https://identity.example/authorize?client_id=web-client',
+        $service->buildUrl('https://identity.example/authorize?%63lient_id=old', [
+            'client_id' => 'web-client',
+        ])
+    );
+});
+
 serviceTest('preserves the port of an absolute endpoint URL', function (): void {
     $service = newKeycloakService();
 
