@@ -422,7 +422,7 @@ httpTest('does not reuse cached Discovery data across different realms', functio
         'https://identity.example/realms/different-realm/.well-known/openid-configuration',
         $secondClient->requests[0][1]
     );
-    httpAssertSame(2, count(\\Illuminate\\Support\\Facades\\Cache::$puts));
+    httpAssertSame(2, count(\Illuminate\Support\Facades\Cache::$puts));
 });
 
 httpTest('does not reuse cached Discovery data across different base URLs', function (): void {
