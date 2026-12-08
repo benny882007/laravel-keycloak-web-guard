@@ -25,8 +25,8 @@ and consistently across supported PHP runtimes.
 
 CI run [48107477007](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48107477007), commit
 [`1ec5743`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1ec5743764f9c6d4be944d17fd3586b7d44a7325), executed all
-216 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 82 failed**
-on each runtime. Per-runner results: token/model/provider 38/23, service
+217 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 83 failed**
+on each runtime. Per-runner results: token/model/provider 38/24, service
 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider
 12/0 (passed/failed). The latest two regressions confirm that the refresh path
 accepts an empty replacement `refresh_token` and an array-valued `scope`,
@@ -43,7 +43,7 @@ assertion was changed to obtain a green result.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (61 cases).
+1. `tests/run.php` — token, model and provider tests (62 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (16 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (60 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -140,7 +140,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | Token accessors | 1 | Access, refresh and ID token values are read from the token data. |
 | Access-token claims | 1 | Compact-token payload claims and nested role claims are parsed. |
 | Access-token expiry | 3 | Unexpired, expired and missing-`exp` tokens. |
-| ID-token claims | 16 | Matching issuer/audience, wrong issuer, expired token, malformed audience object/array entries, empty `azp`, future/missing/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, empty/non-string `sub`, empty payload. |
+| ID-token claims | 17 | Matching issuer/audience, wrong issuer, expired token, malformed audience object/array entries, empty `azp`, future/missing/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 8 | Allowlisted name/email accessors, `getKey()`, `getAuthIdentifier()`, identifier field name, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
@@ -152,6 +152,13 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 It does not itself implement cryptographic verification. The production code
 must verify the signature against trusted Keycloak keys and enforce an
 algorithm policy before the test can pass.
+
+
+
+The 2026-12-08 subject-claim audit added an explicit missing-`sub` ID Token
+regression. It fails on PHP 7.4, 8.2 and 8.4 because the current
+`validateIdToken()` implementation does not require the claim. The dependency-free
+baseline is now 217 cases: 134 passed and 83 failed on each runtime.
 
 ### 2. Service state and URL helpers — `tests/service-run.php`
 
