@@ -400,7 +400,7 @@ production source or expected security assertion changed. Laravel 12 remains
 
 ### Additional standards-based coverage gaps (2026-12-08)
 
-The Authorization Code login URL currently includes `response_type=code`, client ID, redirect URI, scope and state, but no PKCE `code_challenge` and no OIDC `nonce`. RFC 9700 recommends PKCE for confidential clients and requires it for public clients. Record PKCE as an unimplemented security improvement; add verifier/challenge tests only when its implementation is separately authorized. Do not claim current state-only tests cover PKCE.
+The Authorization Code login URL currently includes `response_type=code`, client ID, redirect URI, scope and state, but no PKCE `code_challenge` and no OIDC `nonce`. RFC 9700 recommends PKCE for confidential clients and requires it for public clients. Record PKCE as an unimplemented security improvement; add verifier/challenge tests only when its implementation is separately authorized. The absence of a nonce is not, by itself, a confirmed defect in this Authorization Code flow: nonce is optional here, and tests are required if the package adopts nonce-based transaction binding.
 
 The current JWT fixtures are unsigned by design. Existing ID Token claim tests do not establish signature authenticity. A future cryptographic test suite should use signed fixtures and trusted JWKS keys, with negative cases for bad signatures, unknown/rotated `kid`, disallowed algorithms and malformed JWS. Keep the existing unsigned tests for parsing and claim-continuity checks, but label their scope accurately.
 
