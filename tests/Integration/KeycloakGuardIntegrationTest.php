@@ -137,7 +137,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_session_cookie_helper_really_selects_independent_sessions(): void
     {
-        \\Illuminate\\Support\\Facades\\Route::middleware('web')->get('/integration/session-id', function () {
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/integration/session-id', function () {
             return response()->json(['id' => session()->getId()]);
         });
 
