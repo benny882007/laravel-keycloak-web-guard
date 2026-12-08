@@ -119,13 +119,13 @@ merge is created.
 Harness optimization verification (CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856)): all 156 registered scenario names and ordering are unchanged from baseline `db973ee`; per-runner exit statuses correctly reflect failing vs clean runners on PHP 7.4, 8.2 and 8.4. No production changes or assertion weakening.
 
 
-### Laravel 12 real-framework integration — 7 failures
+### Laravel 12 real-framework integration — 8 failures
 
-CI run [47980066944](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980066944)
-executed 11 tests / 42 assertions under Laravel 12 / Testbench 10 / PHP 8.2.
+CI run [47980353849](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980353849)
+executed 12 tests / 43 assertions under Laravel 12 / Testbench 10 / PHP 8.2.
 Four tests pass (real AuthManager guard resolution, configured-default-guard
 event control, the real middleware/session route pipeline, and invalid-state
-cleanup); seven strict assertions fail:
+cleanup); eight strict assertions fail:
 
 | Finding | Evidence |
 |---|---|
@@ -136,10 +136,12 @@ cleanup); seven strict assertions fail:
 | Token-exchange exception does not consume OAuth state | _keycloak_state remains after getAccessToken() throws. |
 | Failed authentication does not consume OAuth state | _keycloak_state remains when Laravel Auth::validate() returns false. |
 | Missing authorization code does not consume OAuth state | A valid state with no code redirects to login but leaves _keycloak_state in session. |
+| Provider error is handled before state validation | With no state, callback throws the provider's Cancelled error rather than rejecting the callback as Invalid state. |
 
 The invalid-state control passes and confirms the existing invalid-state branch
-clears the stored state. The missing-code branch is now a confirmed additional
-lifecycle gap. The default dependency-free callback runner separately has a
+clears the stored state. The missing-code branch is a confirmed additional
+lifecycle gap. The provider-error ordering test independently confirms that
+untrusted provider error text is processed before CSRF state validation. The default dependency-free callback runner separately has a
 strict replay regression. In the Laravel integration success test, the
 state-retention assertion fails before the subsequent replay assertion can
 execute. No production code or security assertion was changed.

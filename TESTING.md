@@ -628,3 +628,15 @@ scenario fails: after a valid state but absent code, the controller redirects to
 leaving _keycloak_state in session. The previous four callback cleanup failures and both
 named-guard event failures remain. Workflow:
 https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980066944
+
+
+Sixth Laravel 12 integration execution (commit 781eeffdb8f206d872425ff9c81db098843acd3a):
+12 tests / 43 assertions, 4 passed and 8 failed. The new provider-error ordering test confirms that
+AuthController handles the provider error before checking state: a callback with an error and
+no state throws [Keycloak Error] Cancelled instead of [Keycloak Error] Invalid state. This is
+an additional security regression, separate from the failure to consume a previously saved
+state on provider-error callbacks. The invalid-state cleanup control still passes. The two
+named-guard event failures and five state-retention failures remain. Default regression matrix:
+129 passed / 62 failed on PHP 7.4, 8.2 and 8.4, with 100% executable line coverage on each
+runtime. Workflow:
+https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980353849
