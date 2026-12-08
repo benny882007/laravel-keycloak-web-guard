@@ -4,18 +4,19 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default runner matrix: [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), on test commit 7011e3879d22295173cc0e2fe7671c8037fa23ff.
+Latest completed default runner matrix: [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646), on test commit 85fed2279f5417518d7ba7ad9b8e070ac2cffde1.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 134 passed / 80 failed (214 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/40,
-callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
-contains 32 named cases. The latest strict regressions include malformed
-nested role claims, unresolved-provider re-authentication and refresh-response
-field handling; no production code or security assertion was changed.
+seven runners report 134 passed / 84 failed (218 cases). Per-runner results
+(passed/failed): token/model/provider 38/24, service 15/1, HTTP/OIDC 36/40,
+callback 6/6, Guard 20/13, middleware 7/0 and provider 12/0. The Guard suite
+contains 33 named cases. The latest strict regressions include missing ID Token
+`sub`, unsecured and forged ID Token signatures, forged access-token role
+claims, malformed nested roles, unresolved-provider re-authentication and
+refresh-response field handling; no production code or security assertion was changed.
 
 ## Classification
 
-### JWT and KeycloakUser — 21 failures
+### JWT and KeycloakUser — 24 failures
 
 | Finding | Assessment |
 |---|---|
@@ -33,8 +34,8 @@ field handling; no production code or security assertion was changed.
 | Compact JWT with missing segments emits an undefined-index warning | Confirmed parser robustness gap; keep strict. |
 | Missing payload, invalid JSON and scalar JSON are not normalized to an empty claims object | Confirmed parser shape/robustness gaps; keep strict. |
 | Extra compact-token segments are accepted | Confirmed malformed-token acceptance; keep strict. |
-| ID-token signature is not verified | Critical security gap. The fixture intentionally has no valid cryptographic signature; keep strict. |
-| ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The test now directly requires `validateIdToken()` to reject a missing `sub`; it remains a failing regression expectation until the implementation is corrected. |
+| ID-token signature is not verified | Critical security gap. Three strict cases reject an unverified token, `alg: none` with an empty signature, and an RS256-shaped token with a forged signature and plausible `kid`; all currently pass validation. Keep strict. |
+| ID token without `sub` is accepted by validation | Confirmed OIDC claim-validation gap. The test directly requires `validateIdToken()` to reject a missing `sub`; it remains a failing regression expectation until the implementation is corrected. |
 | `KeycloakUser::getKey()` and `getAuthIdentifier()` return null even when the profile contains email | Confirmed model defect: the constructor stores email in `$attributes`, but these methods read the separate declared protected `$email` property, which is never assigned. The public magic email accessor does return the profile value; separate tests now isolate both failing identifier methods. |
 
 The tests do not establish that the package's access-token claims are
@@ -97,12 +98,13 @@ failures are in the controller's callback flow: it does not consistently
 validate and consume state on every callback path. Replay rejection is covered
 by an independent test and passes; it is not part of the confirmed failure set.
 
-### Guard and role handling — 12 failures
+### Guard and role handling — 13 failures
 
 | Finding | Assessment |
 |---|---|
 | Guest role checks pass boolean `false` into `array_diff()` | Confirmed fail-closed gap with PHP-version-dependent behavior: PHP 7.4's loose scalar comparison can make a guest appear to have a requested role (and an empty requirement passes vacuously); PHP 8.2/8.4 throw `TypeError`. The strict guest-denial assertions are retained. |
 | Roles parsed from an unsigned access token authorize access | Critical trust-boundary gap; keep strict. |
+| Roles parsed from an RS256-shaped access token with a forged signature authorize access | Critical trust-boundary gap: a plausible `kid` and privileged role claim are accepted without cryptographic verification. Keep strict. |
 | Authenticated event carries the default facade user rather than this guard's user | Confirmed multi-guard event payload mismatch. |
 | Authentication returns true when the user provider returns null | Confirmed authentication-state gap on both fresh authentication and re-authentication: the previous local user is cleared, but `authenticate()`/`validate()` still return true; an `Authenticated` event is also dispatched with a null user. Strict regression assertions retained. |
 | A previously authenticated user remains set after credentials disappear or profile lookup fails | Confirmed stale-authentication-state gap. |
@@ -121,9 +123,9 @@ truth case and is currently passing. It is not counted as a failure.
 - The guard and callback runners use Laravel facades/framework doubles. They
   do not prove real AuthManager multi-guard registration or full session
   middleware integration.
-- The JWT fixtures are intentionally unsigned. They are suitable for proving
-  that unverified claims must not be trusted, but they are not positive
-  cryptographic verification fixtures.
+- JWT fixtures are deliberately unsigned or carry forged signature markers.
+  They prove that unverified claims must not be trusted, but they are not
+  positive cryptographic verification fixtures.
 - `getKey()` is a package-level model method, not a method required by
   Laravel's `Authenticatable` contract. `getAuthIdentifier()` is part of that
   contract; because `getAuthIdentifierName()` returns `email`, the model must
@@ -244,8 +246,8 @@ The shared setup preserves the key distinction: the invalid-ID-Token case
 stops after the token response (two requests), while the UserInfo failure case
 makes a third GET with `Bearer refreshed-access` before returning an empty
 profile. This verifies the failure is post-refresh rather than a failed token
-exchange. CI run [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481)
-reproduces both expected session-retention failures on PHP 7.4, 8.2 and 8.4;
+exchange. CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646)
+reproduces the expected session-retention failures on PHP 7.4, 8.2 and 8.4;
 lint passes and executable-line coverage remains 100%. The default suite
-remains 214 cases / 134 passed / 80 failed per runtime; Laravel 12 integration
+is now 218 cases / 134 passed / 84 failed per runtime; Laravel 12 integration
 remains 15 tests / 63 assertions / 6 passed / 9 failed.
