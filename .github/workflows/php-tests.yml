@@ -135,6 +135,8 @@ jobs:
           composer show phpunit/phpunit
 
       - name: Run real Laravel integration tests
+        env:
+          KEYCLOAK_PHPUNIT_BINARY: ${{ github.workspace }}/tests/integration/vendor/bin/phpunit
         run: tests/integration/vendor/bin/phpunit --bootstrap tests/integration/vendor/autoload.php tests/Integration/KeycloakGuardIntegrationTest.php
 
       - name: Upload generated integration lock file
