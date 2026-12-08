@@ -360,3 +360,12 @@ The optional integration layer is deliberately separate: the default suite remai
 dependency-free and retains its PHP 7.4 syntax/runtime coverage. Installing
 Testbench in CI is a test-only operation; it does not change package runtime
 requirements or production source.
+
+
+### Callback integration follow-up
+
+- [ ] Verify OAuth state isolation across two independent Laravel session
+      cookies.
+- [ ] Verify a repeated callback is rejected in a separate test that is not
+      blocked by the state-consumption assertion.
+- [ ] Record exact Laravel integration results before updating coverage totals.

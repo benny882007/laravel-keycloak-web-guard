@@ -129,6 +129,37 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->app['config']->set('auth.defaults.guard', 'keycloak-integration');
     }
 
+    public function test_callback_state_is_isolated_between_independent_sessions(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $cookie = $this->app['config']->get('session.cookie');
+
+        $this->withCookie($cookie, 'integration-session-a')
+            ->get('/login')
+            ->assertRedirect();
+
+        $this->withCookie($cookie, 'integration-session-b')
+            ->get('/callback?state=integration-state&code=integration-code')
+            ->assertServerError();
+
+        $this->withCookie($cookie, 'integration-session-a')
+            ->get('/callback?state=integration-state&code=integration-code')
+            ->assertRedirect('/admin');
+    }
+
+    public function test_callback_replay_is_rejected_independently_of_state_cleanup_assertion(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        $this->get('/login')->assertRedirect();
+
+        $first = $this->get('/callback?state=integration-state&code=integration-code');
+        $first->assertRedirect('/admin');
+
+        $replay = $this->get('/callback?state=integration-state&code=integration-code');
+
+        $this->assertNotSame('/admin', $replay->headers->get('Location'));
+    }
+
     public function test_callback_consumes_state_after_success_and_rejects_replay(): void
     {
         $this->bindSessionBackedCallbackService();

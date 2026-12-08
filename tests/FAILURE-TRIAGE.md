@@ -145,3 +145,18 @@ untrusted provider error text is processed before CSRF state validation. The def
 strict replay regression. In the Laravel integration success test, the
 state-retention assertion fails before the subsequent replay assertion can
 execute. No production code or security assertion was changed.
+
+
+### Additional callback isolation regressions
+
+The Laravel 12 integration layer now contains two independent checks:
+
+- A callback from a second session must not consume or validate the state
+  created in the first session; the original session must still be able to
+  complete its callback.
+- A successful callback must not be accepted a second time. This is tested
+  separately from the state-cleanup assertion so the replay request executes
+  even while the cleanup regression remains failing.
+
+These are strict security expectations. Their results are pending the next
+Laravel integration CI run; no production files were changed.

@@ -640,3 +640,14 @@ named-guard event failures and five state-retention failures remain. Default reg
 129 passed / 62 failed on PHP 7.4, 8.2 and 8.4, with 100% executable line coverage on each
 runtime. Workflow:
 https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47980353849
+
+
+### Callback session isolation and replay
+
+Two additional real-Laravel integration cases now exercise independent session
+cookies and an isolated repeated-callback request. The session-isolation case
+checks that a callback in session B cannot use the state saved in session A,
+and that session A can still complete its own callback. The replay case runs
+the second callback request independently of the separate state-consumption
+assertion. Results are pending CI; counts above describe the last completed
+run and do not include these new cases.
