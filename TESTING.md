@@ -521,3 +521,10 @@ The O3 review found no additional safe shared extraction beyond the unsigned JWT
 ### Behavioral duplicate and table-driven review
 
 All 156 cases across the seven runners were reviewed by setup, operation, and asserted result. No exact duplicate was found. Similar scenarios intentionally exercise different layers/contracts (service helper vs callback controller, Guard vs middleware, direct provider vs provider registration), or distinct malformed-input classes. JWT, Discovery, UserInfo and callback security variants remain individually named so a failure identifies the exact rejected input and remains easy to triage. No scenario was removed or folded into a loop; this review made no test-code changes.
+
+
+### Standardized runner reporting verification
+
+Added a shared PHP 7.4-compatible `TestReporter` used by all seven runners. PASS lines remain individually named; FAIL lines include exception class and message; summaries use consistent `<runner> result: N passed, M failed` labels. Composer lint includes the helper, and the Actions job-summary parser consumes the new labels.
+
+Verified in [CI run 47967449811](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967449811) at commit `214f7052bdf2be8ce760ffa20b055ab64758cc93`: lint exit 0 on PHP 7.4, 8.2 and 8.4; 156 cases unchanged at 95 passed / 61 failed; runner exit codes unchanged; line coverage 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4. The red status remains attributable to existing regression expectations, not the reporting change.

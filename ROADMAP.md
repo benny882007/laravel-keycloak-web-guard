@@ -29,7 +29,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 **O2 — Harness duplication and isolation**
 - [x] Inventory repeated runner/assertion helpers and namespace/global-state dependencies.
 - [x] Introduce a small shared PHP 7.4-compatible strict-assertion implementation while retaining runner-local wrappers and isolated processes.
-- [ ] Standardize PASS/FAIL output, exception reporting and runner summaries.
+- [x] Standardize PASS/FAIL output, exception reporting and runner summaries.
 - [x] Verify every runner exits non-zero on assertion failure and resets its mutable fixtures/state between cases; verify temporary error handlers are restored with `finally`.
 - [ ] Compare case names and outcomes before/after; no case may silently disappear.
 
@@ -222,3 +222,12 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - No exact duplicate scenario was found. Similar-looking groups cover different contracts or layers: service state helpers versus callback-controller state lifecycle; Guard role authorization versus middleware delegation; direct user-provider behavior versus service-provider factory registration; and distinct malformed JWT/Discovery/UserInfo variants.
 - Kept the malformed-input variants as separately named cases. Their individual failure identity is useful for security triage, and folding them into opaque loops would reduce diagnostic clarity without removing meaningful duplication.
 - No test cases, runner code, fixtures, or production files were changed in this audit. Case inventory remains 156; baseline outcomes are unchanged.
+
+
+### O2 execution note — standardized runner reporting
+
+- Added `tests/TestReporter.php` and routed all seven runners through the shared PASS/FAIL/summary formatter. Failure lines now include the exception class and message.
+- Kept runner-local test wrappers, fixture resets, exception assertions, and process boundaries unchanged.
+- Updated Composer lint and the Actions summary parser for the common runner labels; the parser now handles binary-safe log input.
+- CI verification: [47967449811](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967449811), commit `214f7052bdf2be8ce760ffa20b055ab64758cc93`. PHP 7.4/8.2/8.4 lint exit 0; each runner emitted the standardized summary and correct exit status. Counts stayed at 95 passed / 61 failed across 156 cases. Coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). The workflow remains red only because the unchanged strict regression expectations expose existing production defects.
+- O2's remaining item is the explicit alternate-order check. Runner isolation means the current cross-runner order is process-independent; a meaningful additional test must target in-process state/order rather than merely permuting separate PHP processes.
