@@ -5,8 +5,8 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47960750960](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960750960),
-reports 95 passed / 54 failed (149 cases) on each runtime. Four ID-token NumericDate regressions (future, missing and non-numeric `iat`, plus string `exp`) fail on all three runtimes, as do the existing signature, `nbf`, and missing-`sub` expectations. References below saying a test
+[47961841947](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47961841947),
+reports 95 passed / 58 failed (153 cases) on each runtime. Eight ID-token claim regressions (future/missing/non-numeric/string `iat`, string `exp`, non-numeric `nbf`, empty/non-string `sub`) fail on all three runtimes, as do the signature and parser expectations. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -33,9 +33,11 @@ change production parsing code.
 ### High: ID-token not-before claim is not validated
 
 `KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
-but does not validate `nbf`, the required `iat` claim, or NumericDate types.
-A token with a future/missing/non-numeric `iat`, string-valued `exp`, or future
-`nbf` can therefore pass when its other checked claims match. Four expected-failure regressions cover the `iat`/`exp` cases, alongside the future-`nbf` case;
+but does not validate `nbf`, the required `iat` claim, NumericDate types, or
+required `sub` shape. A token with future/missing/string `iat`, string-valued
+`exp`, non-numeric `nbf`, or empty/non-string `sub` can therefore pass when its
+other checked claims match. Eight expected-failure regressions cover these
+claim-validation gaps;
 no production code was changed on this branch.
 
 ### Critical: JWT signatures are not verified
