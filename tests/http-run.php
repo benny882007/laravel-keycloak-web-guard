@@ -156,6 +156,50 @@ httpTest('rejects discovery documents without a token endpoint', function (): vo
     httpAssertSame(1, count($client->requests));
 });
 
+httpTest('rejects an insecure HTTP token endpoint before token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => 'http://identity.example/token',
+            'issuer' => 'https://identity.example/realms/test',
+            'userinfo_endpoint' => 'https://identity.example/userinfo',
+        ])),
+        new FakeKeycloakResponse(200, '{"access_token":"must-not-be-requested"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+    httpAssertSame('GET', $client->requests[0][0]);
+});
+
+httpTest('rejects a relative token endpoint before token exchange', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => '/token',
+            'issuer' => 'https://identity.example/realms/test',
+            'userinfo_endpoint' => 'https://identity.example/userinfo',
+        ])),
+        new FakeKeycloakResponse(200, '{"access_token":"must-not-be-requested"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getAccessToken('auth-code'));
+    httpAssertSame(1, count($client->requests));
+});
+
+httpTest('rejects an insecure HTTP UserInfo endpoint before profile retrieval', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => 'https://identity.example/token',
+            'issuer' => 'https://identity.example/realms/test',
+            'userinfo_endpoint' => 'http://identity.example/userinfo',
+        ])),
+        new FakeKeycloakResponse(200, '{"sub":"user-123","email":"untrusted@example.test"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile(userInfoToken('user-123')));
+    httpAssertSame(1, count($client->requests));
+    httpAssertSame('GET', $client->requests[0][0]);
+});
+
 httpTest('loads discovery configuration on a cache miss and stores it', function (): void {
     \Illuminate\Support\Facades\Cache::reset();
     $client = new FakeKeycloakHttpClient([
