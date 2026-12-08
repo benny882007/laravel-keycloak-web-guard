@@ -813,6 +813,41 @@ httpTest('rejects a successful refresh response without the required token type'
     httpAssertSame(null, session()->get(KeycloakService::KEYCLOAK_SESSION));
 });
 
+httpTest('retains the current ID token when a successful OIDC refresh response omits it', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $originalIdToken = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+    $expired['id_token'] = $originalIdToken;
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'id-token-omitted-access',
+            'token_type' => 'Bearer',
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'retained-id-token@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'id-token-omitted-refresh',
+    ]));
+
+    httpAssertSame('retained-id-token@example.test', $profile['email'] ?? null);
+    httpAssertSame('Bearer id-token-omitted-access', $client->requests[2][2]['headers']['Authorization'] ?? null);
+    httpAssertSame(
+        $originalIdToken,
+        session()->get(KeycloakService::KEYCLOAK_SESSION)['id_token'] ?? null
+    );
+});
+
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
