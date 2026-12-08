@@ -67,7 +67,9 @@ existing unsigned-token case, the three signature regressions fail on PHP 7.4,
 not authenticate the JOSE header, resolve a trusted JWKS key or verify the
 signature. The role guard similarly parses access-token claims without
 cryptographic verification; a forged RS256-shaped access token with a plausible `kid`
-now has its own strict regression. A separate ID Token regression confirms that
+now has its own strict regression. The documented static `KEYCLOAK_REALM_PUBLIC_KEY`
+(RS256) setting is not read by the production validator; JWKS retrieval is not
+part of the documented package contract. A separate ID Token regression confirms that
 missing `sub` is accepted despite the claim being required by OIDC Core. These are security findings, not coverage gaps
 that can be closed by adding more unsigned fixtures.
 
