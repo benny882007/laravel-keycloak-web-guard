@@ -787,7 +787,17 @@ All three real-Guzzle jobs passed again: four contract cases each on PHP 7.4,
 8.2 and 8.4. The three dependency-free regression jobs remain red on their
 documented strict expectations.
 
-The next CI run will exercise the committed lock-file path directly
-(`composer install`, without dependency resolution). Until that run completes,
-the clean-install verification applies to the generated lock in the producing
-CI job; reuse from the committed repository file is still pending.
+Committed-lock verification: CI run
+[48106046509](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48106046509)
+checked out the repository lock file and ran `composer install` directly.
+Composer verified the lock against the PHP platform and installed exactly
+118 packages with 0 updates and 0 removals. The installed Laravel, Testbench,
+PHPUnit and Guzzle versions matched the lock. The integration tests again
+reported 15 tests / 63 assertions, 6 passed / 9 expected regression failures.
+The lock-commit step correctly detected that the file was already committed
+and made no further change.
+
+A separate follow-up CI run
+[48106186231](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48106186231)
+also validates the isolated manifest and lock with `composer validate --strict`;
+its result is being checked.
