@@ -566,3 +566,11 @@ expected production regression, not a reason to weaken the test.
 Laravel 5.8 and 7–11 remain unverified in this integration layer. An initial Testbench 9 / Laravel 11 dependency resolution was blocked by Packagist security advisories; the workflow does not bypass Composer's security policy. Their README
 support claim is not treated as independently confirmed until compatible
 dependency combinations execute in CI.
+
+
+First Laravel 12 integration execution: dependency installation and real AuthManager
+guard resolution passed. The strict Authenticated-event assertion failed because
+the event reports the default guard name `web` instead of
+`keycloak-integration`. Separate assertions now cover the event's user payload,
+and a real HTTP-kernel/session route-pipeline case has been added; their results
+are pending the next CI run.

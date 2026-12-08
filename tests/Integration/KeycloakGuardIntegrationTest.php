@@ -44,7 +44,7 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->assertSame($guard, Auth::guard('keycloak-integration'));
     }
 
-    public function test_authenticated_event_uses_the_named_guard_and_its_user(): void
+    private function authenticateNamedGuardAndCaptureEvent()
     {
         $service = new class {
             public function retrieveToken()
@@ -70,10 +70,33 @@ class KeycloakGuardIntegrationTest extends TestCase
 
         $guard = Auth::guard('keycloak-integration');
         $this->assertTrue($guard->authenticate());
-
         $this->assertInstanceOf(Authenticated::class, $captured);
-        $this->assertSame('keycloak-integration', $captured->guard);
-        $this->assertInstanceOf(KeycloakUser::class, $captured->user);
-        $this->assertSame('Integration User', $captured->user->name);
+
+        return $captured;
     }
-}
+
+    public function test_authenticated_event_uses_the_named_guard(): void
+    {
+        $event = $this->authenticateNamedGuardAndCaptureEvent();
+
+        $this->assertSame('keycloak-integration', $event->guard);
+    }
+
+    public function test_authenticated_event_contains_the_named_guards_user(): void
+    {
+        $event = $this->authenticateNamedGuardAndCaptureEvent();
+
+        $this->assertInstanceOf(KeycloakUser::class, $event->user);
+        $this->assertSame('Integration User', $event->user->name);
+    }
+
+    public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
+    {
+        \\Illuminate\\Support\\Facades\\Route::middleware('keycloak-web')
+            ->get('/integration/protected', function () {
+                return 'protected';
+            });
+
+        $this->get('/integration/protected')
+            ->assertRedirect(route('keycloak.login'));
+    }}
