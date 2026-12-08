@@ -167,6 +167,9 @@ jobs:
             exit 0
           fi
 
+          git fetch origin "${GITHUB_REF_NAME}"
+          git rebase "origin/${GITHUB_REF_NAME}"
+
           git add tests/integration/composer.lock
           if git diff --cached --quiet; then
             echo "Integration lock file is already committed."
