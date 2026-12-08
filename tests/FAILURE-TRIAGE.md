@@ -4,9 +4,11 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437), on test commit `80c6f4c980d39584725cbadcaf2ccede5d621452`. Subsequent branch commits only reconcile test documentation; no test logic or production source changed.
+Latest completed test matrix: [47951682092](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951682092), on test commit `d2294c5e88468235ff3c80095050a2f59b22a0b6`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 93 passed / 46 failed. This is a completed red regression
+seven runners report 95 passed / 46 failed (141 cases). The latest additions
+cover incomplete Keycloak user profiles and full profile hydration through a
+configured user model; both pass on all three runtimes. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
 
 ## Classification
