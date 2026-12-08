@@ -666,6 +666,24 @@ httpTest('does not attempt refresh when credentials have no access token', funct
     httpAssertSame(0, count($client->requests));
 });
 
+httpTest('does not attempt refresh when an expired access token has no refresh token', function (): void {
+    $credentials = userInfoToken('user-123');
+    $credentials['access_token'] = httpJwt(['exp' => time() - 60]);
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'without-refresh@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile($credentials);
+
+    httpAssertSame('without-refresh@example.test', $profile['email'] ?? null);
+    httpAssertSame(['GET', 'GET'], array_column($client->requests, 0));
+    httpAssertSame('Bearer ' . $credentials['access_token'], $client->requests[1][2]['headers']['Authorization'] ?? null);
+});
+
 httpTest('rejects non-array user credentials before making an HTTP request', function (): void {
     $client = new FakeKeycloakHttpClient();
     httpAssertSame([], httpService($client)->getUserProfile('not-an-array'));
