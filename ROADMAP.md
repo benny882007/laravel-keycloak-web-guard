@@ -31,20 +31,20 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 - [x] Introduce a small shared PHP 7.4-compatible strict-assertion implementation while retaining runner-local wrappers and isolated processes.
 - [x] Standardize PASS/FAIL output, exception reporting and runner summaries.
 - [x] Verify every runner exits non-zero on assertion failure and resets its mutable fixtures/state between cases; verify temporary error handlers are restored with `finally`.
-- [ ] Compare case names and outcomes before/after; no case may silently disappear.
+- [x] Compare case names and outcomes before/after; no case may silently disappear.
 
 **O3 — Test quality and fixture efficiency**
 - [x] Identify genuinely duplicate cases by behavior, not merely similar names; the cross-runner audit found no exact duplicates.
 - [x] Review repetitive data variants for table-driven conversion; retain separate named cases because each malformed-input/security variant needs an independently visible result and triage entry.
 - [x] Centralize the byte-identical unsigned JWT encoder; review HTTP response/config/user fixtures and retain runner-local implementations where semantics or usage are not shared.
-- [ ] Remove unused test helpers, dead fixtures and redundant setup.
+- [ ] Audit and remove unused test helpers, dead fixtures and redundant setup.
 - [ ] Add checks for order dependence by running runners independently and in the canonical sequence.
 
 **O4 — CI efficiency and observability**
 - [ ] Measure baseline and optimized wall-clock duration on the same PHP matrix.
 - [ ] Avoid running the same lint/test command twice within a job.
-- [ ] Preserve independent runner execution so one red runner does not hide later results.
-- [ ] Preserve isolated coverage snapshots and fail the job if coverage collection itself is broken.
+- [x] Preserve independent runner execution so one red runner does not hide later results.
+- [x] Preserve isolated coverage snapshots and fail the job if coverage collection itself is broken.
 - [x] Publish per-runner counts, lint status and coverage summary in the Actions job summary.
 
 **O5 — Coverage and completion review**
@@ -76,7 +76,7 @@ Exit: inventory reconciled with executable counts; runtime status distinguished 
 - [x] Reset Guard token, profile, Auth facade and event fixtures before every Guard case.
 - [x] Add provider-miss and stale-identity regression cases.
 - [x] Inventory runner isolation, duplicated strict-equality assertions, custom exception assertions and per-runner fixture resets; shared assertion extraction remains a separate change.
-- [ ] Standardize output and exit behavior without adding a test-framework dependency.
+- [x] Standardize output and exit behavior without adding a test-framework dependency.
 - [x] Add PHP syntax/lint checks for all test files and run them before the test suite.
 - [x] Verify root-directory and Composer invocation through the Actions matrix.
 
@@ -231,3 +231,11 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - Updated Composer lint and the Actions summary parser for the common runner labels; the parser now handles binary-safe log input.
 - CI verification: [47967449811](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967449811), commit `214f7052bdf2be8ce760ffa20b055ab64758cc93`. PHP 7.4/8.2/8.4 lint exit 0; each runner emitted the standardized summary and correct exit status. Counts stayed at 95 passed / 61 failed across 156 cases. Coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). The workflow remains red only because the unchanged strict regression expectations expose existing production defects.
 - O2's remaining item is the explicit alternate-order check. Runner isolation means the current cross-runner order is process-independent; a meaningful additional test must target in-process state/order rather than merely permuting separate PHP processes.
+
+
+### O2/O4 follow-up verification
+
+- Case inventory/outcome parity: the 156 named cases remain present in the same seven runners. After the reporting-only refactor, the matrix still reports the same 95 passed / 61 failed totals and per-runner counts; no case was removed or reordered.
+- O4 runner independence: the workflow uses non-fail-fast shell handling around each runner, records each exit code, and continues through all seven runners even after failures. CI logs confirm all seven were executed on PHP 7.4/8.2/8.4.
+- Coverage isolation: each runner writes a distinct serialized snapshot; the combined report runs after all runners, and a non-zero coverage-report status marks the job failed. The reporting verification matrix confirmed coverage collection succeeded on all three PHP versions.
+- The duplicate Phase 1 output/exit checklist is now marked complete. Remaining harness work includes dead-helper inventory and a meaningful in-process order-dependence strategy; simply permuting separate PHP processes would not test shared state.

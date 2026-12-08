@@ -528,3 +528,8 @@ All 156 cases across the seven runners were reviewed by setup, operation, and as
 Added a shared PHP 7.4-compatible `TestReporter` used by all seven runners. PASS lines remain individually named; FAIL lines include exception class and message; summaries use consistent `<runner> result: N passed, M failed` labels. Composer lint includes the helper, and the Actions job-summary parser consumes the new labels.
 
 Verified in [CI run 47967449811](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967449811) at commit `214f7052bdf2be8ce760ffa20b055ab64758cc93`: lint exit 0 on PHP 7.4, 8.2 and 8.4; 156 cases unchanged at 95 passed / 61 failed; runner exit codes unchanged; line coverage 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4. The red status remains attributable to existing regression expectations, not the reporting change.
+
+
+### Runner inventory and CI continuation
+
+The 156 named test cases remain in the same seven runner files and retain their established order. The reporting-only change preserved the baseline per-runner results: 27/21, 9/0, 18/25, 6/6, 18/9, 6/0 and 11/0 (passed/failed). The workflow continues through all seven runners after a failure, records each exit code, and uses a separate coverage snapshot per runner before producing a combined report. Coverage collection completed successfully on PHP 7.4, 8.2 and 8.4 in the reporting verification run.
