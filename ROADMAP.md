@@ -75,7 +75,7 @@ Exit: inventory reconciled with executable counts; runtime status distinguished 
 
 - [x] Reset Guard token, profile, Auth facade and event fixtures before every Guard case.
 - [x] Add provider-miss and stale-identity regression cases.
-- [ ] Review all runners for fixture leakage, global function collisions, brittle assertions and duplicated helpers.
+- [x] Inventory runner isolation, duplicated strict-equality assertions, custom exception assertions and per-runner fixture resets; shared assertion extraction remains a separate change.
 - [ ] Standardize output and exit behavior without adding a test-framework dependency.
 - [x] Add PHP syntax/lint checks for all test files and run them before the test suite.
 - [x] Verify root-directory and Composer invocation through the Actions matrix.
@@ -167,7 +167,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The inventory currently contains 156 defined cases across seven runners: token/model/provider 48, service 9, HTTP/OIDC 43, callback 12, Guard 27, middleware 6 and service-provider 11. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47962971896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962971896), commit `5d811b7dd65dbd0af4b7acc6559042d5336e3924`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 61 failed across 156 cases. Runner totals: token/model/provider 27/21, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The malformed audience and empty-`azp` regressions fail on all three runtimes. No production files were changed; the workflow is red because strict regression assertions remain failing.
+Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973), commit `86d22adabd1e396c719401d63a7ee9b3be53ec00`. PHP 7.4, 8.2 and 8.4 all completed lint and all seven runners with 95 passed / 61 failed across 156 cases. Runner totals: token/model/provider 27/21, Service 9/0, HTTP/OIDC 18/25, Callback 6/6, Guard 18/9, Middleware 6/0 and Provider 11/0. Observed line coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). Branch coverage is not measured. The malformed audience and empty-`azp` regressions fail on all three runtimes. No production files were changed; the workflow is red because strict regression assertions remain failing.
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.

@@ -5,7 +5,7 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47962971896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962971896),
+[47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973),
 reports 95 passed / 61 failed (156 cases) on each runtime. The latest audience-shape regressions also fail on all three runtimes: object-shaped `aud` is flattened into an associative array, non-string members of an `aud` array are not rejected, and an explicitly present empty `azp` is treated as absent. Signature, parser and claim-validation expectations remain failing. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.

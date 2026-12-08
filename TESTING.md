@@ -90,7 +90,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47962971896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962971896), on commit `5d811b7dd65dbd0af4b7acc6559042d5336e3924`, reports **95 passed / 61 failed** on each PHP version (156 cases total). The newest `azp` regression confirms that an explicitly present but empty authorized-party claim is treated as absent, even with a single audience. The two preceding malformed-audience regressions also fail on all three runtimes. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
+The latest full matrix run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973), on commit `86d22adabd1e396c719401d63a7ee9b3be53ec00`, reports **95 passed / 61 failed** on each PHP version (156 cases total). The newest `azp` regression confirms that an explicitly present but empty authorized-party claim is treated as absent, even with a single audience. The two preceding malformed-audience regressions also fail on all three runtimes. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
 
 
 To run locally with Xdebug installed:
