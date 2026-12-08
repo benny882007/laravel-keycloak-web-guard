@@ -33,9 +33,8 @@ all three PHP versions. Together with the changed-`sub` test, these cover
 five OIDC Core §12.2 continuity requirements. Lint succeeds on all runtimes.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
-394/394, PHP 8.4 394/394. The Laravel 12 integration job is still running in
-this matrix; its latest completed result was 15 tests / 63 assertions, 6 passed
-and 9 failed. CI is intentionally red because strict regression expectations
+394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions:
+6 passed and 9 failed. CI is intentionally red because strict regression expectations
 expose current implementation defects; no production code or security
 assertion was changed to obtain a green result.
 
