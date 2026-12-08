@@ -79,6 +79,8 @@ misleading rotation tests.
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
 | URL builder does not decode percent-encoded existing query keys before merging caller parameters | A semantically identical encoded key (for example `%63lient_id`) is retained separately from `client_id`, so the caller's override does not replace it. The new focused regression expects normalized key handling and remains strict; test-only branch does not change the URL builder. |
 
+| Successful refresh response contains a non-string `refresh_token` | OAuth token-response parameters are JSON string values; accepting an array can persist an unusable rotated credential. New strict regression added after the last 211-case CI run; execution pending, keep strict. |
+
 The array-return expectations are grounded in the PHPDoc contracts of
 `getAccessToken()`, `refreshAccessToken()`, and `getUserProfile()`.
 The OIDC identity checks are separate from mere JSON parsing.

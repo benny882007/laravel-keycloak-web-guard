@@ -165,7 +165,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 ## Current execution status
 
-The current inventory contains **211 defined cases** across seven runners: token/model/provider 59, service 16, HTTP/OIDC 73, callback 12, Guard 32, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
+The current inventory contains **212 defined cases** across seven runners: token/model/provider 59, service 16, HTTP/OIDC 74, callback 12, Guard 32, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
 Latest completed matrix: [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), test commit `dd294b661ee031440ec28db816e26ba0bc962213`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with **134 passed / 77 failed** across 211 cases. Runner totals (passed/failed): token/model/provider 38/21, Service 15/1, HTTP/OIDC 36/37, Callback 6/6, Guard 20/12, Middleware 7/0 and Provider 12/0. Four new refresh-response regressions show acceptance of a refreshed ID Token whose `iat`, `aud`, `auth_time`, or `nonce` differs from the original authentication context; all four fail on all three PHP versions. Together with the changed-`sub` regression, these cover five OIDC Core §12.2 continuity rules. Explicit scope replacement passes; missing/non-string `token_type` checks fail. Contract expectations are grounded in OAuth 2.0 §§5.1, 6 and 7.1 and OpenID Connect Core §12.2. Line coverage remains 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions: 6 passed, 9 failed. No production files were changed; CI remains red because strict expectations expose existing defects.
 ## Coverage completion roadmap — current workstream
@@ -214,7 +214,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 211 cases, 134 passed / 77 strict regression failures; 100% executable-line coverage was reconfirmed in the latest matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 211-case suite. Latest completed runner matrix: 47993612405.
+Current checkpoint: 212 defined cases; the latest CI-confirmed checkpoint remains 211 cases, 134 passed / 77 strict regression failures; 100% executable-line coverage was reconfirmed in the latest matrix. Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 211-case suite. Latest completed runner matrix: 47993612405. A new malformed-refresh-token-type regression was added after that run; execution is pending.
 
 ### Contract compatibility follow-up
 

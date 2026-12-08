@@ -1,10 +1,12 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **211 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 73, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **212 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 74, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
+
+A further strict HTTP regression now covers a refresh response whose optional `refresh_token` is a JSON array rather than a string. Its CI execution is pending; the last verified matrix below remains the 211-case baseline.
 
 ## Running the suite
 
