@@ -719,6 +719,36 @@ httpTest('rejects non-array user credentials before making an HTTP request', fun
     httpAssertSame(0, count($client->requests));
 });
 
+httpTest('preserves the existing refresh token when a successful refresh response omits rotation', function (): void {
+    $expired = userInfoToken('user-123');
+    $expired['access_token'] = httpJwt(['exp' => time() - 60]);
+    $expired['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://identity.example/realms/test',
+        'aud' => 'web-client',
+        'sub' => 'user-123',
+    ]);
+
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'access_token' => 'replacement-access',
+        ])),
+        new FakeKeycloakResponse(200, json_encode([
+            'sub' => 'user-123',
+            'email' => 'refreshed-without-rotation@example.test',
+        ])),
+    ]);
+
+    $profile = httpService($client)->getUserProfile(array_merge($expired, [
+        'refresh_token' => 'existing-refresh',
+    ]));
+
+    httpAssertSame('refreshed-without-rotation@example.test', $profile['email'] ?? null);
+    httpAssertSame('Bearer replacement-access', $client->requests[2][2]['headers']['Authorization'] ?? null);
+    httpAssertSame('existing-refresh', session()->get(KeycloakService::KEYCLOAK_SESSION)['refresh_token'] ?? null);
+});
+
 httpTest('refreshes an expired session token, persists the replacement and uses it for UserInfo', function (): void {
     $expired = userInfoToken('user-123');
     $expired['access_token'] = httpJwt(['exp' => time() - 60]);
