@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **153 test cases**. They exercise package classes using
+they currently define **155 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47961841947](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47961841947), on commit `fbbedcff8af16997bc1d5d9f3ed5f7e977e00f2a`, reports **95 passed / 58 failed** on each PHP version (153 cases total). Eight new/current ID-token claim regressions fail on all three runtimes: future/missing/non-numeric/string `iat`, string `exp`, non-numeric `nbf`, and empty/non-string `sub`. The positive issuer/audience fixture now includes `iat`. Existing signature, parser, HTTP/OIDC, callback and Guard regressions remain failing. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
+The latest full matrix run [47962639714](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962639714), on commit `4b95f09c9d11caf5ad1333fcf7622419767717c6`, reports **95 passed / 60 failed** on each PHP version (155 cases total). The two newest ID-token audience regressions fail on all three runtimes: an object-shaped `aud` claim is treated as an audience array, and an audience array containing a non-string entry is accepted. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
 
 
 To run locally with Xdebug installed:
@@ -115,13 +115,13 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | Token accessors | 1 | Access, refresh and ID token values are read from the token data. |
 | Access-token claims | 1 | Compact-token payload claims and nested role claims are parsed. |
 | Access-token expiry | 3 | Unexpired, expired and missing-`exp` tokens. |
-| ID-token claims | 13 | Matching issuer/audience, wrong issuer, expired token, future/missing/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, empty/non-string `sub`, empty payload. |
+| ID-token claims | 15 | Matching issuer/audience, wrong issuer, expired token, malformed audience object/array entries, future/missing/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, empty/non-string `sub`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 8 | Allowlisted name/email accessors, `getKey()`, `getAuthIdentifier()`, identifier field name, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
 | User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
 | JWT signature | 1 | An ID token with an unverified signature must be rejected. |
-| Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`. |
+| Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`; separate malformed audience-shape cases are included in ID-token claims. |
 
 **Important limitation:** the signature test is a security regression assertion.
 It does not itself implement cryptographic verification. The production code
