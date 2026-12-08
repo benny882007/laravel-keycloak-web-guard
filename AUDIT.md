@@ -49,12 +49,16 @@ contains the expected values. Strict regressions now distinguish an unsecured
 `alg: none` token with an empty signature from an RS256-shaped token carrying a
 forged signature and plausible `kid`; both are currently accepted.
 
-The production source also contains no `jwks_uri` retrieval, `kid` matching,
-trusted-key cache, or key-rotation handling. The package therefore has no
-implemented JWKS lifecycle to exercise. Do not invent rotation behavior or
-pretend that a `kid` test proves support: first establish whether the intended
-contract is static configured realm keys or OIDC JWKS discovery. The current
-regression suite retains the unsigned/`alg: none` rejection requirement.
+The documented signing-key contract is a static Keycloak Realm public
+key: `config/keycloak-web.php` exposes `realm_public_key`, the environment
+variable is `KEYCLOAK_REALM_PUBLIC_KEY`, and the config/README identify the
+Keycloak Realm Settings RS256 public key. The production source does not read
+this setting or verify with it. Static RS256 verification is therefore the
+documented but unimplemented contract. The source also has no `jwks_uri`
+retrieval, key-set cache or rotation handling; those are not current package
+requirements. Confirm the exact accepted key encoding (Keycloak's displayed
+value versus PEM) before generating positive signed fixtures. Do not impose
+JWKS rotation or mandatory `kid` selection on the static-key contract.
 
 The access-token parser is also used to read role claims. Those claims are
 decoded, not cryptographically authenticated by this class. A Guard regression
