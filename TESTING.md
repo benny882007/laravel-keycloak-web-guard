@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **189 test cases**: token/model/provider 58, service 15,
+they currently define **190 test cases**: token/model/provider 59, service 15,
 HTTP/OIDC 57, callback 12, Guard 28, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
@@ -21,7 +21,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (58 cases).
+1. `tests/run.php` — token, model and provider tests (59 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (15 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (57 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -79,7 +79,7 @@ All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
 `KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
-Current full matrix [47974118245](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974118245), commit `fb162987072cc53c9d1368fe7c7774a167535fc4`, reports **128 passed / 61 failed** on each PHP version (189 cases total). All 33 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47974451659](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974451659), commit `922a080a16b6f32c8b4d3567d39c769dd177e23a`, reports **129 passed / 61 failed** on each PHP version (190 cases total). All 34 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:
