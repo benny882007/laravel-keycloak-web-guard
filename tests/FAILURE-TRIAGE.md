@@ -207,3 +207,30 @@ Latest confirmed integration run
 named-guard event payload assertions, five callback state-consumption paths,
 and provider-error handling before state validation. No production files or
 security assertions were changed.
+
+
+### Refresh partial-session update audit — 2026-12-08
+
+The refresh path persists the returned token response in the session inside
+`refreshTokenIfNeeded()` before `getUserProfile()` constructs and validates the
+replacement `KeycloakAccessToken`, validates ID Token claims, requests
+UserInfo, and checks the UserInfo subject. The later validation and UserInfo
+failure paths return an empty profile but do not roll back or clear the newly
+stored session credentials.
+
+Two focused strict regressions were added and reproduced on PHP 7.4, 8.2 and
+8.4 in CI run [48001607651](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48001607651):
+
+- A successful refresh returns an ID Token with an issuer different from the
+  configured Discovery issuer. Profile retrieval fails, but the refreshed
+  access/refresh/ID tokens remain in `_keycloak_token`.
+- A valid replacement ID Token is stored, then UserInfo returns HTTP 503.
+  Profile retrieval fails, but the refreshed credentials remain in session.
+
+Both tests expect fail-closed session cleanup and currently fail with
+`Expected NULL, got array`. This is a package session-integrity/security
+expectation, not an OAuth requirement. The existing refresh transport/non-200
+failure path already clears the session; the newly demonstrated gap is the
+post-refresh validation/UserInfo phase. Test lint passes and executable-line
+coverage remains 100% on all three PHP versions. No production source was
+changed.
