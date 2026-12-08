@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **142 test cases**. They exercise package classes using
+they currently define **145 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -22,7 +22,7 @@ Composer executes the runners in this order:
 
 1. `tests/run.php` — token, model and provider tests (37 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (40 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (43 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (6 cases).
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47952831726](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726), on commit `f14ae607b21308a0b9af8351cffb88a33808b02d`, reports **95 passed / 47 failed** on each PHP version (142 cases total). The added incomplete-profile, configured-model hydration and leading-namespace-separator cases pass on PHP 7.4, 8.2 and 8.4. The Discovery issuer-substitution regression fails on all three versions, confirming that the current service accepts an attacker-controlled issuer and UserInfo endpoint. The two identifier assertions still fail because `getKey()` and `getAuthIdentifier()` read an uninitialized property. Lint and coverage-report generation succeed; the workflow remains red because strict regression assertions continue to expose known implementation gaps.
+The latest full matrix run [47959895238](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726), on commit `01344e2c08377ceb9860a217e1a873d43f8eecc3`, reports **95 passed / 50 failed** on each PHP version (145 cases total). The added incomplete-profile, configured-model hydration and leading-namespace-separator cases pass on PHP 7.4, 8.2 and 8.4. The Discovery issuer-substitution regression and three endpoint-validation regressions fail on all three versions: insecure HTTP token/UserInfo endpoints and a relative token endpoint are currently passed to the HTTP client. The two identifier assertions still fail because `getKey()` and `getAuthIdentifier()` read an uninitialized property. Lint and coverage-report generation succeed; the workflow remains red because strict regression assertions continue to expose known implementation gaps.
 
 
 To run locally with Xdebug installed:
@@ -283,7 +283,7 @@ expose unchecked `json_decode()` results. Refresh responses also need an
 associative-object shape and a non-empty replacement `access_token`. UserInfo
 must be an associative object with a non-empty string `sub`; the mismatched
 subject case also exposes that the return value of `validateSub()` is ignored.
-Discovery documents also need validation for endpoint presence and string URL types. New cases cover a missing and a non-string `userinfo_endpoint`; these currently remain expected-failure assertions.
+Discovery documents also need validation for endpoint presence, string URL types and absolute HTTPS URLs. New cases cover a missing and a non-string `userinfo_endpoint`, insecure HTTP token/UserInfo endpoints, and a relative token endpoint; these currently remain expected-failure assertions.
 
 ## Known gaps
 

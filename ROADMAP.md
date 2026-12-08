@@ -57,7 +57,7 @@ Exit: callback/session transitions are one-time and fail closed.
 
 - [x] Add regression coverage for scalar Discovery JSON, invalid token endpoint types and malformed cached Discovery values.
 - [x] Add a strict regression proving that Discovery issuer substitution can redirect UserInfo to an untrusted endpoint; the current implementation fails this expectation.
-- [x] Add regression coverage for missing and non-string UserInfo endpoint values.
+- [x] Add regression coverage for missing and non-string UserInfo endpoint values.\n- [x] Add strict regression coverage for HTTP token/UserInfo endpoints and a relative token endpoint; all three currently fail.
 - [ ] Validate Discovery object shape, issuer consistency and all required endpoint URLs before use.
 - [x] Cover cache hit/miss and malformed cached configuration.
 - [ ] Define and implement an explicit Discovery cache lifetime; current production code uses Cache::put without a TTL and the lightweight fake does not model expiry.

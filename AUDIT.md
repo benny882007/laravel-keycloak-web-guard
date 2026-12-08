@@ -5,10 +5,10 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47952831726](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726),
-reports 95 passed / 47 failed (142 cases) on each runtime. The latest additions verify incomplete user-profile accessors, unchanged
+[47959895238](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726),
+reports 95 passed / 50 failed (145 cases) on each runtime. The latest additions verify incomplete user-profile accessors, unchanged
 profile hydration into a configured provider model, and resolution of a
-fully qualified model name with a leading namespace separator; all pass. A new Discovery issuer-substitution test fails on all three runtimes. References below saying a test
+fully qualified model name with a leading namespace separator; all pass. Discovery issuer substitution and insecure/relative endpoint validation regressions fail on all three runtimes. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -274,6 +274,17 @@ The HTTP runner now clears its fake cache and in-memory session before each case
 
 Two additional HTTP regression cases require an authorization-code token response to be a JSON object containing a non-empty access token. The current `getAccessToken()` returns decoded JSON without checking its shape or required fields; a scalar such as `true` or an object containing only a refresh token can escape as if it were a token result. The same general validation concern should be reviewed for refresh responses. These tests are not runtime-verified.
 
+
+### High: Discovery endpoints are not restricted to absolute HTTPS URLs
+
+Three additional HTTP regressions prove that the current service passes an
+insecure HTTP `token_endpoint`, a relative `token_endpoint` path, and an
+insecure HTTP `userinfo_endpoint` to the HTTP client. The first two cases
+still attempt token exchange using untrusted endpoint values; the third sends
+the bearer-token UserInfo request over HTTP. The expected behavior is to
+reject non-HTTPS and non-absolute endpoint URLs before any token or UserInfo
+request. All three tests fail on PHP 7.4, 8.2 and 8.4. This is a test-only
+finding; production code remains unchanged.
 
 ### High: UserInfo endpoint is not validated before use
 

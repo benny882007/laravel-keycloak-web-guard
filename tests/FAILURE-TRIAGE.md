@@ -4,9 +4,9 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47952831726](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726), on test commit `f14ae607b21308a0b9af8351cffb88a33808b02d`.
+Latest completed test matrix: [47959895238](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47952831726), on test commit `01344e2c08377ceb9860a217e1a873d43f8eecc3`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 95 passed / 47 failed (142 cases). The latest additions
+seven runners report 95 passed / 50 failed (145 cases). The latest additions
 cover incomplete Keycloak user profiles and full profile hydration through a
 configured user model; the profile hydration and leading-separator cases pass on all three runtimes. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
@@ -29,12 +29,12 @@ The tests do not establish that the package's access-token claims are
 cryptographically trustworthy. Parsing a JWT payload is not signature
 verification.
 
-### HTTP and OIDC service — 22 failures
+### HTTP and OIDC service — 25 failures
 
 | Finding | Assessment |
 |---|---|
 | Malformed, non-200, scalar or structurally invalid Discovery documents do not stop the flow before token exchange | Fail-closed validation gap; keep strict. |
-| Discovery token endpoint missing or not a string is accepted | Required endpoint/type validation gap; keep strict. |
+| Discovery token endpoint missing or not a string is accepted | Required endpoint/type validation gap; keep strict. |\n| Insecure HTTP token endpoint is used | OIDC endpoint transport must use HTTPS; the service currently passes the HTTP URL to the client. Keep strict. |\n| Relative token endpoint is used | Discovery endpoints must be absolute URLs; the service currently passes the relative path to the client. Keep strict. |\n| Insecure HTTP UserInfo endpoint is used | The service currently sends the bearer-token request over an insecure HTTP URL. Keep strict. |
 | Discovery `issuer` is trusted without matching the configured realm issuer, and its UserInfo endpoint is then used | Confirmed issuer/endpoint substitution gap: a Discovery response can supply an attacker-controlled issuer and UserInfo endpoint; a token with the same untrusted `iss` claim passes the current check and the returned profile is accepted. Keep strict. |
 | Malformed cached Discovery data is trusted instead of being discarded and reloaded | Cache validation gap; keep strict. |
 | Missing or invalid UserInfo endpoint still causes an HTTP request | Endpoint validation gap; keep strict. |
