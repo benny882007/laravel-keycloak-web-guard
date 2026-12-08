@@ -360,3 +360,28 @@ OpenID Connect Core §12.2 requires a returned ID Token to preserve the original
 ### `expires_in` handling is not an independent expiry clock
 
 `KeycloakAccessToken::__construct()` copies `expires_in` into the protected `$expires` property, but no method reads that property. `hasExpired()` derives expiration exclusively from the access-token JWT's `exp` claim. For the current Keycloak JWT flow, tests therefore treat JWT `exp` as the expiry source and do not carry a previous relative `expires_in` value across refreshes. If support for opaque access tokens is ever claimed, a receipt timestamp/absolute expiry contract must be designed first; repeatedly applying a relative lifetime after reconstructing the object would be incorrect. This is recorded as a boundary/unused-state observation, not as a confirmed defect in the current Keycloak JWT flow.
+
+
+### Partial refresh/session consistency audit
+
+Confirmed ordering in `KeycloakService::getUserProfile()`:
+
+1. `refreshTokenIfNeeded()` obtains the replacement token response.
+2. It immediately calls `saveToken()` and writes the replacement credentials
+   to `_keycloak_token`.
+3. Only afterward does `getUserProfile()` construct `KeycloakAccessToken`,
+   validate the ID Token, call UserInfo, and validate the UserInfo subject.
+4. Exceptions in the later phases are converted to an empty profile, without
+   session rollback or `forgetToken()`.
+
+Strict tests prove two partial-update cases: invalid replacement ID Token
+(issuer mismatch) and UserInfo HTTP 503. In both, profile retrieval returns an
+empty result while the new credentials remain in session. Both regressions
+fail on PHP 7.4, 8.2 and 8.4 in
+[CI run 48001607651](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48001607651).
+
+The expected remediation, when production changes are separately authorized,
+is to validate the full replacement credential set before committing it to the
+session, or to clear the newly committed credentials on any subsequent failure.
+The current branch remains test-only; no production implementation was
+modified.
