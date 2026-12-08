@@ -43,7 +43,7 @@ This file maps meaningful source conditions to existing named regression scenari
 
 ## Remaining work
 
-- Keep the strict 61 production-regression failures unchanged; they are not branch-coverage gaps to be hidden.
+- Keep the strict 65 production-regression failures unchanged; they are not branch-coverage gaps to be hidden.
 - Review the residual Xdebug multi-exit edges in tests/COVERAGE-REACHABILITY.md against actual source conditions. Several exception/loop exits are already behaviorally exercised and may be opcode instrumentation artifacts.
 - Add a new test only when this matrix identifies a feasible input/condition outcome not already represented.
 - Reconcile source-level conditional outcomes against the three-runtime run before declaring branch coverage complete. Path coverage remains diagnostic until feasible path combinations are enumerated.
