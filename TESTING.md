@@ -508,3 +508,6 @@ The shared assertion refactor was checked against the prior baseline (`db973ee`)
 ## Shared test fixtures
 
 `tests/TestFixtures.php` owns the shared compact unsigned JWT fixture encoder used by the token and HTTP runners. Existing runner-local `jwt()` / `httpJwt()` wrappers preserve their distinct marker strings and existing fixture behavior. The helper is linted by Composer. These fixtures are explicitly unsigned test payloads, not cryptographic signature-verification fixtures.
+
+
+Latest fixture-helper verification: CI run [47966362179](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47966362179) on PHP 7.4, 8.2 and 8.4. Composer lint exit 0; all seven runner counts remain unchanged at 95 passed / 61 failed. Observed line coverage remains 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4. The matrix remains red because of the documented regression/security expectations, not because of the fixture extraction.

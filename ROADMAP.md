@@ -202,3 +202,6 @@ Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-ke
 - Extracted the byte-identical base64url/compact-token construction duplicated by `tests/run.php::jwt()` and `tests/http-run.php::httpJwt()` into `tests/TestFixtures.php`.
 - The wrappers and their distinct final-segment markers are preserved, so existing fixture strings and test intent remain unchanged. The shared method is deliberately named `unsignedJwt`; its documentation states that the final segment is only a marker, not a cryptographic signature. Real signature-verification positives must use separately signed fixtures.
 - Added the fixture helper to Composer lint. No test cases or production files changed.
+
+
+O3 fixture refactor verification — CI run [47966362179](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47966362179), commit `5e4112e934ed0799905c8ac8e9b730f45f13918a`: PHP 7.4/8.2/8.4 lint exit 0; all seven runner counts unchanged (95 passed / 61 failed total); coverage unchanged at 88.78% (PHP 7.4) and 88.25% (PHP 8.2/8.4). The shared unsigned-token encoder preserved all test outcomes. CI remains red due to the pre-existing strict regression expectations.
