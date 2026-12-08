@@ -52,6 +52,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 |---|---|---|
 | Provider error | Error with description; error without description; provider error with invalid state | Named cases |
 | State | Missing; mismatch; valid; replay after successful callback | Named cases; replay rejection passes independently; state-consumption remains a strict regression |
+| Replay after provider error | Repeat identical error callback with the same state | New Laravel integration case; requires the second callback to fail as invalid state |
 | Authorization code | Missing; present | Named cases |
 | Token validation | Accepted; rejected | Named success/failure cases |
 | Terminal cleanup | Provider error, invalid state, token-exchange failure, validation failure, success | State consumption and cleanup are strict regression expectations; current controller does not consume state on every terminal path |
