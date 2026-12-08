@@ -5,8 +5,10 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47930336437](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47930336437),
-reports 93 passed / 46 failed on each runtime. References below saying a test
+[47951682092](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951682092),
+reports 95 passed / 46 failed (141 cases) on each runtime. The latest additions
+verify incomplete user-profile accessors and unchanged profile hydration into
+a configured provider model; both pass. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
