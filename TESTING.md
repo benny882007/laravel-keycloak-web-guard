@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **203 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 65, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **206 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 68, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,26 +21,22 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47992847751](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992847751), commit
-[`d0d1a73`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/d0d1a7398404cc59ee26e9b60b735deb03c03d2f), executed all
-203 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 70 failed**
+CI run [47993258074](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993258074), commit
+[`ac0e333`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/ac0e333af1ad3a2144a20e9eb81d1cae464b4ac8), executed all
+206 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 72 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP/OIDC 35/30, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). Four additional response-contract tests since the
-previous 199-case checkpoint cover scope retention, the required
-`token_type` in both authorization-code and refresh responses, and retention
-of the current ID Token when a refresh response omits it. All four strict
-regressions reproduce on all three PHP versions. The existing refresh-token
-retention regression is separately isolated with a valid `Bearer` fixture.
+15/1, HTTP/OIDC 36/32, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). Three additional HTTP cases since the previous matrix
+verify that an explicitly returned scope replaces the previous scope (PASS),
+and that non-string `token_type` values are rejected in both authorization
+code and refresh flows (both FAIL). The missing-scope preservation and
+missing-token-type regressions remain separate cases.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. The Laravel 12 integration job executed 15 tests /
-63 assertions: 6 passed, 9 failed. The additional real-session regression
-proves that a provider-error callback replay is processed again as
-`Cancelled` instead of being rejected as `Invalid state`. CI is intentionally
-red because strict regression expectations expose current implementation
-defects; no production code or security assertion was changed to obtain a
-green result.
+63 assertions: 6 passed, 9 failed. CI is intentionally red because strict
+regression expectations expose current implementation defects; no production
+code or security assertion was changed to obtain a green result.
 
 Composer executes the runners in this order:
 

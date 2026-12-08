@@ -18,7 +18,7 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 
 | Flow | Finite dimensions | Evidence / status |
 |---|---|---|
-| Authorization-code exchange | Client secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing-access/missing-token_type body × transport exception | Existing named cases cover the meaningful combinations; missing required `token_type` is a strict regression |
+| Authorization-code exchange | Client secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing-access/missing-token_type/non-string-token_type body × transport exception | Existing named cases cover the meaningful combinations; missing and non-string required `token_type` are strict regressions |
 | Refresh exchange | Refresh token absent/present × secret absent/present × HTTP 200/non-200 × valid/malformed/scalar/missing/non-string access token × transport exception | Existing named cases cover the meaningful combinations |
 | Refresh decision | Non-array credentials; access token absent; refresh token absent; token unexpired; token expired with successful/failed refresh | Existing cases cover the decision outcomes; expired success and failure include session persistence/cleanup assertions |
 | Refresh invalidation | HTTP 204 accepted; other status rejected; transport exception; client secret absent/present | HTTP 204, non-204 and exception tests — PASS |
@@ -26,6 +26,8 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Refresh response omits `scope` | Preserve the originally granted scope because the refresh request omits a scope override | New strict HTTP regression: FAIL — saved credentials lose the original scope |
 | Refresh response omits `id_token` | OpenID Connect permits omission; retain the current unexpired ID Token for identity binding | New strict HTTP regression: FAIL — saved credentials lose the ID Token and UserInfo validation fails |
 | Refresh response omits required `token_type` | Reject the successful OAuth token response before UserInfo | New strict HTTP regression: FAIL — response is accepted and UserInfo is requested |
+| Refresh response contains non-string `token_type` | Reject the malformed successful OAuth token response before UserInfo | New strict HTTP regression: FAIL — array value is accepted and UserInfo is requested |
+| Refresh response explicitly changes `scope` | Store the scope actually returned by the authorization server, replacing the prior scope | New positive HTTP regression: PASS on PHP 7.4/8.2/8.4 |
 | Refresh response omits `expires_in` | Field is RECOMMENDED, not REQUIRED; expiration is derived from the JWT `exp` claim, so do not carry a stale relative lifetime | No stale-value preservation expectation; verify JWT expiry path instead |
 | Guzzle error logging | Exception without response; response without request accessor; response and request accessor | Three named cases — PASS |
 

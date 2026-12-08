@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default matrix: [47992847751](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992847751), on test commit d0d1a7398404cc59ee26e9b60b735deb03c03d2f.
+Latest completed default matrix: [47993258074](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993258074), on test commit ac0e333af1ad3a2144a20e9eb81d1cae464b4ac8.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 133 passed / 70 failed (203 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/30,
+seven runners report 134 passed / 72 failed (206 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/32,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
 nested role claims, unresolved-provider re-authentication and refresh-response
@@ -45,7 +45,7 @@ setting. JWKS behavior is therefore not a feature currently implemented by
 the package; key-discovery expectations must be defined before writing
 misleading rotation tests.
 
-### HTTP and OIDC service — 30 failures
+### HTTP and OIDC service — 32 failures
 
 | Finding | Assessment |
 |---|---|
@@ -61,11 +61,14 @@ misleading rotation tests.
 | Refresh response without a replacement `access_token` is accepted | Invalid OAuth refresh response; keep strict. |
 | Authorization token response without `access_token` is accepted | Invalid OAuth token response; keep strict. |
 | Authorization-code token response without required `token_type` is accepted | RFC 6749 §5.1 marks `token_type` REQUIRED for successful token responses. The current method returns the response and treats it as valid. Strict regression; keep. |
+| Authorization-code token response with non-string `token_type` is accepted | RFC 6749 §§5.1 and 7.1 require a token-type value, not an array. Current method returns it unchanged. Strict regression; keep. |
 | Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
 | Successful refresh response omits `refresh_token` and the existing token is discarded | OAuth refresh responses may omit rotation; the client must retain the existing refresh token when no replacement is issued. Current `refreshTokenIfNeeded()` replaces the entire credentials array, losing the still-valid refresh token. New strict regression; keep. |
 | Successful refresh response omits `scope` and the original grant is discarded | RFC 6749 §6 treats an omitted refresh-request scope as the originally granted scope. The test expects the stored scope to survive when the response omits it; current whole-array replacement drops it. Strict regression; keep. |
+| Successful refresh response explicitly returns a changed `scope` | Positive control: the replacement scope must overwrite the previous scope. This test passes on PHP 7.4, 8.2 and 8.4; keep to prevent a future merge-based fix from retaining stale authorization scope. |
 | Successful OIDC refresh response omits `id_token` and the current ID Token is discarded | OpenID Connect Core §12.2 explicitly permits omission of `id_token` in a refresh response. The test expects the current still-valid ID Token to remain available for subject binding; current replacement loses it and UserInfo processing fails. Strict regression; keep. |
 | Successful refresh response omits `token_type` | RFC 6749 §5.1 marks `token_type` REQUIRED. The current refresh path accepts the response and proceeds to UserInfo without validating this required field. Strict regression; keep. |
+| Successful refresh response contains a non-string `token_type` | RFC 6749 §§5.1 and 7.1 require a token-type value, not an array. The current refresh path accepts it and proceeds to UserInfo. Strict regression; keep. |
 | Refresh response omits `expires_in` | RFC 6749 §5.1 marks `expires_in` RECOMMENDED, not REQUIRED. Access-token expiry is derived from the JWT `exp` claim; do not copy a previous relative lifetime as though it applied to the new token. No stale-value preservation test is asserted. |
 | UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
