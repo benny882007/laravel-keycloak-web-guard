@@ -173,25 +173,25 @@ if ($branchTotal === 0 || $pathTotal === 0) {
     fwrite(STDERR, "Xdebug did not provide branch and path data for the source files.\n");
     exit(2);
 }
-printf("Branch-edge coverage: %.2f%% (%d/%d edges)\\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
+printf("Branch-edge coverage: %.2f%% (%d/%d edges)\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
 if ($branchCovered < $branchTotal) {
-    echo "Uncovered branch edges:\\n";
+    echo "Uncovered branch edges:\n";
     foreach ($branchCombined as $branchKey => $branch) {
-        list($path, $functionName, $branchId) = explode("\\0", $branchKey);
+        list($path, $functionName, $branchId) = explode("\0", $branchKey);
         foreach ($branch['out'] as $edgeIndex => $target) {
             if (empty($branch['hits'][$edgeIndex])) {
-                printf("  %s :: %s branch %s edge %s -> %s\\n", substr($path, strlen($sourcePrefix)), $functionName, $branchId, $edgeIndex, (string) $target);
+                printf("  %s :: %s branch %s edge %s -> %s\n", substr($path, strlen($sourcePrefix)), $functionName, $branchId, $edgeIndex, (string) $target);
             }
         }
     }
 }
-printf("Path coverage: %.2f%% (%d/%d paths)\\n", ($pathCovered / $pathTotal) * 100, $pathCovered, $pathTotal);
+printf("Path coverage: %.2f%% (%d/%d paths)\n", ($pathCovered / $pathTotal) * 100, $pathCovered, $pathTotal);
 if ($pathCovered < $pathTotal) {
-    echo "Uncovered paths:\\n";
+    echo "Uncovered paths:\n";
     foreach ($pathCombined as $pathKey => $pathData) {
         if (!$pathData['hit']) {
-            list($path, $functionName, $pathId) = explode("\\0", $pathKey);
-            printf("  %s :: %s path %s: %s\\n", substr($path, strlen($sourcePrefix)), $functionName, $pathId, implode(" -> ", $pathData['path']));
+            list($path, $functionName, $pathId) = explode("\0", $pathKey);
+            printf("  %s :: %s path %s: %s\n", substr($path, strlen($sourcePrefix)), $functionName, $pathId, implode(" -> ", $pathData['path']));
         }
     }
 }
