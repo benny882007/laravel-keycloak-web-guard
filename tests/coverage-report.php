@@ -150,11 +150,20 @@ sort($unobserved);
 $overall = $observedLines === 0 ? 0 : ($coveredLines / $observedLines) * 100;
 $branchTotal = 0;
 $branchCovered = 0;
+$decisionTotal = 0;
+$decisionCovered = 0;
+$nonDecisionEdges = 0;
 foreach ($branchCombined as $branch) {
+    if (count($branch['out']) < 2) {
+        $nonDecisionEdges += count($branch['out']);
+        continue;
+    }
     foreach ($branch['out'] as $edgeIndex => $target) {
+        $decisionTotal++;
         $branchTotal++;
         if (!empty($branch['hits'][$edgeIndex])) {
             $branchCovered++;
+            $decisionCovered++;
         }
     }
 }
@@ -178,10 +187,15 @@ if ($branchTotal === 0 || $pathTotal === 0) {
     fwrite(STDERR, "Xdebug did not provide branch and path data for the source files.\n");
     exit(2);
 }
-printf("Branch-edge coverage: %.2f%% (%d/%d edges)\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
-if ($branchCovered < $branchTotal) {
-    echo "Uncovered branch edges:\n";
+printf("Branch-edge coverage (all Xdebug edges): %.2f%% (%d/%d edges)\n", ($branchCovered / $branchTotal) * 100, $branchCovered, $branchTotal);
+printf("Decision-edge coverage (branches with multiple exits): %.2f%% (%d/%d edges)\n", $decisionTotal === 0 ? 100 : ($decisionCovered / $decisionTotal) * 100, $decisionCovered, $decisionTotal);
+printf("Non-decision edges excluded from decision metric: %d\n", $nonDecisionEdges);
+if ($decisionCovered < $decisionTotal) {
+    echo "Uncovered decision edges:\n";
     foreach ($branchCombined as $branchKey => $branch) {
+        if (count($branch['out']) < 2) {
+            continue;
+        }
         list($path, $functionName, $branchId) = explode("\0", $branchKey);
         foreach ($branch['out'] as $edgeIndex => $target) {
             if (empty($branch['hits'][$edgeIndex])) {
