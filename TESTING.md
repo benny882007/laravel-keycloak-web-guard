@@ -644,10 +644,21 @@ https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/479803538
 
 ### Callback session isolation and replay
 
-Two additional real-Laravel integration cases now exercise independent session
-cookies and an isolated repeated-callback request. The session-isolation case
-checks that a callback in session B cannot use the state saved in session A,
-and that session A can still complete its own callback. The replay case runs
-the second callback request independently of the separate state-consumption
-assertion. Results are pending CI; counts above describe the last completed
-run and do not include these new cases.
+The optional Laravel 12 integration layer currently runs 13 tests / 47
+assertions. CI run
+https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029
+completed with 8 failures and 5 passing tests.
+
+The separate replay test passes: it executes a second callback request even
+when the preceding state-cleanup assertion fails. The attempted two-session
+integration test was removed because the Testbench in-process request client
+returned the state written in session A while reporting a different session
+ID for session B. This does not establish whether the package or the reused
+in-process session store is responsible. Do not treat it as proof of a
+cross-session product defect. Revisit only with two independently booted
+Laravel application instances or a separate-process HTTP harness.
+
+The confirmed callback failures remain state retention after success, provider
+error, token-exchange exception, failed authentication and missing code; plus
+provider-error handling before state validation. Named-guard event payload
+assertions also fail. No production code or security assertion was changed.
