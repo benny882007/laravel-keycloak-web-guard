@@ -384,3 +384,18 @@ requirements or production source.
 - [x] Strengthen the UserInfo failure test to assert the third HTTP request uses the rotated access token, proving refresh succeeded and the failure occurred after the session update.
 - [x] Re-run all seven runners on PHP 7.4, 8.2 and 8.4. CI [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481): 214 cases, 134 passed / 80 strict failures on each runtime; lint passes and executable-line coverage remains 100%.
 - [ ] Production session commit/rollback behavior remains unmodified and requires separate authorization before any fix.
+
+## Standards-based security test roadmap
+
+Detailed recommendation matrix: [tests/RECOMMENDED-TESTS.md](tests/RECOMMENDED-TESTS.md).
+
+- [x] Audit the HTTP runner for repeated expired-token setup; extract one PHP 7.4-compatible fixture helper.
+- [x] Compare HTTP test names and order before/after: 76/76 identical; no scenario removed or renamed.
+- [x] Re-run PHP 7.4/8.2/8.4 CI; HTTP result remained 36 passed / 40 failed, with no change in expected regression outcomes.
+- [x] Compare the test plan with PHPUnit, Orchestra Testbench, OpenID Connect Core, RFC 9700, OWASP WSTG and OpenID Foundation RP conformance guidance.
+- [ ] Add signed ID Token fixtures and cryptographic/JWKS verification tests only with a separately authorized production implementation.
+- [ ] Add PKCE S256 flow tests only with a separately authorized PKCE implementation; the current authorization URL does not send a code challenge.
+- [ ] Expand real Laravel/Testbench and real Guzzle contract coverage after confirming the package's supported version matrix.
+- [ ] Run OpenID Foundation RP conformance tests against a disposable Keycloak realm/test client.
+
+Do not turn unsupported features into passing tests by relaxing assertions. Keep protocol requirements, package security policy and future feature proposals separately labeled.
