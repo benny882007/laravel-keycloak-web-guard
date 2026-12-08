@@ -175,11 +175,11 @@ login route; the second submits a callback with its own fresh session. The
 assertions require different process IDs and session IDs, no state in the
 second process, and rejection of the callback. This is a test-harness check,
 not a claim that the earlier ambiguous observation proved a product defect.
-The new case is awaiting CI execution.
+The new case passes in CI run [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815): the parent suite reports 14 tests / 60 assertions, 6 passing / 8 failing. The two workers have distinct process and session IDs; session A's OAuth state is absent in B, and B's callback is rejected.
 
 Latest confirmed integration run
 [47982642029](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47982642029):
-13 tests / 47 assertions, 5 passed / 8 failed. Remaining failures are the two
+14 tests / 60 assertions, 6 passed / 8 failed in run [47983977815](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47983977815). Remaining failures are the two
 named-guard event payload assertions, five callback state-consumption paths,
 and provider-error handling before state validation. No production files or
 security assertions were changed.
