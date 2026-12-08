@@ -102,14 +102,25 @@ class KeycloakGuardIntegrationTest extends TestCase
     }
 
 
-    private function bindSessionBackedCallbackService(): void
+    private function bindSessionBackedCallbackService(bool $throwOnTokenExchange = false): void
     {
-        $service = new class {
+        $service = new class($throwOnTokenExchange) {
+            private $throwOnTokenExchange;
+
+            public function __construct(bool $throwOnTokenExchange)
+            {
+                $this->throwOnTokenExchange = $throwOnTokenExchange;
+            }
             public function getLoginUrl() { return 'https://identity.example/auth?state=integration-state'; }
             public function saveState() { session()->put('_keycloak_state', 'integration-state'); session()->save(); }
             public function validateState($state) { return ! empty($state) && session()->get('_keycloak_state') === $state; }
             public function forgetState() { session()->forget('_keycloak_state'); session()->save(); }
-            public function getAccessToken($code) { return ['access_token' => 'integration-access', 'id_token' => 'integration-id']; }
+            public function getAccessToken($code) {
+                if ($this->throwOnTokenExchange) {
+                    throw new \\RuntimeException('Token exchange failed');
+                }
+                return ['access_token' => 'integration-access', 'id_token' => 'integration-id'];
+            }
             public function saveToken($credentials) { session()->put('_keycloak_token', $credentials); session()->save(); }
             public function retrieveToken() { return session()->get('_keycloak_token'); }
             public function getUserProfile(array $credentials) { return ['name' => 'Callback Integration User', 'email' => 'callback-integration@example.test']; }
@@ -135,6 +146,31 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->get('/login')->assertRedirect();
         $this->assertSame('integration-state', session()->get('_keycloak_state'));
         $this->get('/callback?error=access_denied&error_description=Cancelled')->assertServerError();
+        $this->assertNull(session()->get('_keycloak_state'));
+    }
+
+    public function test_callback_consumes_state_when_token_exchange_throws(): void
+    {
+        $this->bindSessionBackedCallbackService(true);
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+
+        $this->get('/callback?state=integration-state&code=integration-code')->assertServerError();
+
+        $this->assertNull(session()->get('_keycloak_state'));
+    }
+
+    public function test_callback_consumes_state_when_authentication_fails(): void
+    {
+        $this->bindSessionBackedCallbackService();
+        Auth::shouldReceive('validate')->once()->andReturn(false);
+
+        $this->get('/login')->assertRedirect();
+        $this->assertSame('integration-state', session()->get('_keycloak_state'));
+
+        $this->get('/callback?state=integration-state&code=integration-code')
+            ->assertRedirect(route('keycloak.login'));
+
         $this->assertNull(session()->get('_keycloak_state'));
     }
 
