@@ -23,6 +23,10 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Refresh decision | Non-array credentials; access token absent; refresh token absent; token unexpired; token expired with successful/failed refresh | Existing cases cover the decision outcomes; expired success and failure include session persistence/cleanup assertions |
 | Refresh invalidation | HTTP 204 accepted; other status rejected; transport exception; client secret absent/present | HTTP 204, non-204 and exception tests — PASS |
 | Refresh response omits replacement refresh token | Existing refresh token must remain in session while replacement access token is used | New strict HTTP regression: FAIL — refresh response replaces entire credentials array and drops the existing refresh token |
+| Refresh response omits `scope` | Preserve the originally granted scope because the refresh request omits a scope override | New strict HTTP regression: FAIL — saved credentials lose the original scope |
+| Refresh response omits `id_token` | OpenID Connect permits omission; retain the current unexpired ID Token for identity binding | New strict HTTP regression: FAIL — saved credentials lose the ID Token and UserInfo validation fails |
+| Refresh response omits required `token_type` | Reject the successful OAuth token response before UserInfo | New strict HTTP regression: FAIL — response is accepted and UserInfo is requested |
+| Refresh response omits `expires_in` | Field is RECOMMENDED, not REQUIRED; expiration is derived from the JWT `exp` claim, so do not carry a stale relative lifetime | No stale-value preservation expectation; verify JWT expiry path instead |
 | Guzzle error logging | Exception without response; response without request accessor; response and request accessor | Three named cases — PASS |
 
 ## KeycloakService — UserInfo

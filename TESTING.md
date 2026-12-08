@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **199 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 61, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **202 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 64, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,18 +21,22 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47989440955](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989440955), commit
-[`7b9ff1b`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7b9ff1b88ef450de698bd12c0b061042795e5b9f), executed all
-199 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 66 failed**
+CI run [47992537997](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992537997), commit
+[`40dbc99`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/40dbc9972cd04f43a7107b0f08f4ed3edaa024fe), executed all
+202 dependency-free cases on PHP 7.4, 8.2 and 8.4: **133 passed / 69 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP 35/26, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). The Eight additions since the previous 191-case matrix cover percent-encoded URL query keys, Discovery cache isolation by realm and base URL, an expired access token without a refresh token, malformed nested role-claim containers, and retention of an existing refresh token when the refresh response omits rotation.
+15/1, HTTP/OIDC 35/29, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). Three additional refresh-response cases since the
+previous 199-case checkpoint cover preservation of the original scope, the
+required `token_type`, and retention of the current ID Token when the refresh
+response omits it. All three expose response-replacement/validation gaps on
+all three PHP versions; the earlier refresh-token retention regression also
+remains failing.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
-394/394, PHP 8.4 394/394. Path coverage is 38.98% (168/431) on PHP 7.4
-and 8.2, and 31.64% (168/531) on PHP 8.4. The Laravel 12 integration job
-executed 15 tests / 63 assertions: 6 passed, 9 failed. The additional real-session
-regression proves that a provider-error callback replay is processed again as
+394/394, PHP 8.4 394/394. The Laravel 12 integration job executed 15 tests /
+63 assertions: 6 passed, 9 failed. The additional real-session regression
+proves that a provider-error callback replay is processed again as
 `Cancelled` instead of being rejected as `Invalid state`. CI is intentionally
 red because strict regression expectations expose current implementation
 defects; no production code or security assertion was changed to obtain a

@@ -4,14 +4,14 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default matrix: [47989440955](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47989440955), on test commit 7b9ff1b88ef450de698bd12c0b061042795e5b9f.
+Latest completed default matrix: [47992537997](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47992537997), on test commit 40dbc9972cd04f43a7107b0f08f4ed3edaa024fe.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 133 passed / 65 failed (198 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/25,
+seven runners report 133 passed / 69 failed (202 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 35/29,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
-nested role claims and unresolved-provider re-authentication; no production
-code or security assertion was changed.
+nested role claims, unresolved-provider re-authentication and refresh-response
+field handling; no production code or security assertion was changed.
 
 ## Classification
 
@@ -45,7 +45,7 @@ setting. JWKS behavior is therefore not a feature currently implemented by
 the package; key-discovery expectations must be defined before writing
 misleading rotation tests.
 
-### HTTP and OIDC service — 25 failures
+### HTTP and OIDC service — 29 failures
 
 | Finding | Assessment |
 |---|---|
@@ -62,6 +62,10 @@ misleading rotation tests.
 | Authorization token response without `access_token` is accepted | Invalid OAuth token response; keep strict. |
 | Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
 | Successful refresh response omits `refresh_token` and the existing token is discarded | OAuth refresh responses may omit rotation; the client must retain the existing refresh token when no replacement is issued. Current `refreshTokenIfNeeded()` replaces the entire credentials array, losing the still-valid refresh token. New strict regression; keep. |
+| Successful refresh response omits `scope` and the original grant is discarded | RFC 6749 §6 treats an omitted refresh-request scope as the originally granted scope. The test expects the stored scope to survive when the response omits it; current whole-array replacement drops it. Strict regression; keep. |
+| Successful OIDC refresh response omits `id_token` and the current ID Token is discarded | OpenID Connect Core §12.2 explicitly permits omission of `id_token` in a refresh response. The test expects the current still-valid ID Token to remain available for subject binding; current replacement loses it and UserInfo processing fails. Strict regression; keep. |
+| Successful refresh response omits `token_type` | RFC 6749 §5.1 marks `token_type` REQUIRED. The current refresh path accepts the response and proceeds to UserInfo without validating this required field. Strict regression; keep. |
+| Refresh response omits `expires_in` | RFC 6749 §5.1 marks `expires_in` RECOMMENDED, not REQUIRED. Access-token expiry is derived from the JWT `exp` claim; do not copy a previous relative lifetime as though it applied to the new token. No stale-value preservation test is asserted. |
 | UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
 | URL builder does not decode percent-encoded existing query keys before merging caller parameters | A semantically identical encoded key (for example `%63lient_id`) is retained separately from `client_id`, so the caller's override does not replace it. The new focused regression expects normalized key handling and remains strict; test-only branch does not change the URL builder. |
