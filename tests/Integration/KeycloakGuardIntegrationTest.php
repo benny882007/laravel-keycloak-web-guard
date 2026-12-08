@@ -117,7 +117,7 @@ class KeycloakGuardIntegrationTest extends TestCase
             public function forgetState() { session()->forget('_keycloak_state'); session()->save(); }
             public function getAccessToken($code) {
                 if ($this->throwOnTokenExchange) {
-                    throw new \\RuntimeException('Token exchange failed');
+                    throw new \RuntimeException('Token exchange failed');
                 }
                 return ['access_token' => 'integration-access', 'id_token' => 'integration-id'];
             }
