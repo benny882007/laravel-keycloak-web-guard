@@ -61,6 +61,7 @@ misleading rotation tests.
 | Refresh response without a replacement `access_token` is accepted | Invalid OAuth refresh response; keep strict. |
 | Authorization token response without `access_token` is accepted | Invalid OAuth token response; keep strict. |
 | Non-string refreshed `access_token` is retained | Invalid credential type can enter session state; keep strict. |
+| Successful refresh response omits `refresh_token` and the existing token is discarded | OAuth refresh responses may omit rotation; the client must retain the existing refresh token when no replacement is issued. Current `refreshTokenIfNeeded()` replaces the entire credentials array, losing the still-valid refresh token. New strict regression; keep. |
 | UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
 | URL builder does not decode percent-encoded existing query keys before merging caller parameters | A semantically identical encoded key (for example `%63lient_id`) is retained separately from `client_id`, so the caller's override does not replace it. The new focused regression expects normalized key handling and remains strict; test-only branch does not change the URL builder. |
