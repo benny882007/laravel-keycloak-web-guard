@@ -59,10 +59,10 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 
 These are not Xdebug-only edges. They require either additional test doubles with a faithful contract or the optional Laravel integration layer:
 
-2. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
-3. Exercise malformed nested role structures and mixed role arrays; the mixed numeric/string case is now explicitly tested and fails against current type coercion, while nested scalar shapes remain strict expectations.
-4. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
-5. Exercise the real session and route middleware pipeline only in the optional integration layer, not by making the dependency-free suite depend on Laravel.
+1. Verify the Authenticated event's guard name and user for default and non-default guards through a real Laravel AuthManager.
+2. Exercise malformed nested role structures and mixed role arrays; the mixed numeric/string case is now explicitly tested and fails against current type coercion, while nested scalar shapes remain strict expectations.
+3. Verify callback state is consumed on success, provider error, token-exchange failure and validation failure; verify replay is rejected after each terminal path.
+4. Exercise the real session and route middleware pipeline only in the optional integration layer, not by making the dependency-free suite depend on Laravel.
 
 ## Interpretation
 
