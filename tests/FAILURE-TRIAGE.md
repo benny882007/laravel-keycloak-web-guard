@@ -69,6 +69,7 @@ The OIDC identity checks are separate from mere JSON parsing.
 | Finding | Assessment |
 |---|---|
 | Provider error callback is processed before state validation | CSRF/state validation bypass; keep strict. |
+| Replaying a provider-error callback is not rejected as invalid state | New real-session integration expectation: after the first provider-error response, the same state must not be accepted again; keep strict. |
 | State is not consumed on provider-error, success, failed-authentication or missing-code paths | State lifecycle gap; keep strict. |
 | Replaying a previously successful callback state is not accepted as another successful callback | Independent dependency-free and real Laravel integration replay checks pass; keep the positive regression test. The separate state-consumption assertions still fail. |
 
