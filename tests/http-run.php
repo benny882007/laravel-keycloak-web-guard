@@ -733,6 +733,7 @@ httpTest('preserves the existing refresh token when a successful refresh respons
         discoveryResponse(),
         new FakeKeycloakResponse(200, json_encode([
             'access_token' => 'replacement-access',
+            'id_token' => $expired['id_token'],
         ])),
         new FakeKeycloakResponse(200, json_encode([
             'sub' => 'user-123',
