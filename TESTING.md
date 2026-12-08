@@ -547,3 +547,22 @@ Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak
 | 8.4 | 100.00% (394/394) | 74.78% (252/337) | 91.92% (182/198) | 31.26% (166/531) |
 
 Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed. The latest residual multi-exit edges and their reachability classification are tracked in tests/COVERAGE-REACHABILITY.md; source-level branch outcomes are mapped in tests/BRANCH-MATRIX.md.
+
+
+## Optional real-framework integration
+
+A separate GitHub Actions job installs Orchestra Testbench 9 (Laravel 11) and
+PHPUnit 10 on PHP 8.2 at CI runtime. It does not add Laravel or Testbench to
+the package's runtime dependencies and does not change the dependency-free
+PHP 7.4/8.2/8.4 regression matrix.
+
+The first integration tests verify custom driver resolution through the real
+Laravel AuthManager and the Authenticated event payload for a non-default
+named guard. The event assertions are intentionally strict: the current
+production implementation reads the default facade guard/user instead of
+the guard instance that performed authentication, so a red assertion is an
+expected production regression, not a reason to weaken the test.
+
+Laravel 5.8 and 7–10 remain unverified in this integration layer. Their README
+support claim is not treated as independently confirmed until compatible
+dependency combinations execute in CI.

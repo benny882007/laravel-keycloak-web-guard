@@ -341,3 +341,20 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - The latest raw Xdebug report still has 8 multi-exit edges not hit on PHP 7.4/8.2 and 16 on PHP 8.4. Several are exception-to-exit or loop-exit edges even though corresponding exception/no-match/empty-and-multi-item tests execute; see tests/COVERAGE-REACHABILITY.md before adding more tests solely to chase these counters.
 - Full line coverage is now achieved. The remaining coverage phase targets every feasible source-level conditional edge and the explicitly enumerated feasible path combinations. Xdebug path percentages remain diagnostic until runtime-specific opcode paths have been classified; do not treat every Xdebug path as a distinct business scenario.
 - Source-level branch outcomes are tracked separately from Xdebug opcode edges in tests/BRANCH-MATRIX.md; new tests must close a real input/condition gap, not just target an unclassified Xdebug edge.
+
+
+## Integration work continuation — Laravel 11
+
+- [x] Add an optional integration job isolated from the dependency-free PHP 7.4/8.2/8.4 regression matrix.
+- [x] Install Laravel 11 through Orchestra Testbench 9 and PHPUnit 10 only in the CI job; do not add Laravel as a production dependency.
+- [x] Add a real AuthManager guard-resolution test.
+- [x] Add a strict named-guard Authenticated-event regression using Laravel's real event dispatcher. The assertion is expected to fail against the current event payload implementation; do not alter production source on this branch.
+- [ ] Execute the optional job and triage dependency-resolution or runtime failures separately from the expected production regression.
+- [ ] Add a real HTTP-kernel/session route test for the package middleware group.
+- [ ] Add callback state consumption/replay tests through the real session and route pipeline.
+- [ ] Expand the integration matrix to Laravel 5.8 and 7–10 only after each Testbench/PHP combination resolves and runs successfully.
+
+The optional integration layer is deliberately separate: the default suite remains
+dependency-free and retains its PHP 7.4 syntax/runtime coverage. Installing
+Testbench in CI is a test-only operation; it does not change package runtime
+requirements or production source.

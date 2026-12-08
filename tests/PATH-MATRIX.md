@@ -70,3 +70,12 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 - Strict expected-failure tests remain valid evidence even while the CI matrix is red.
 - Add a test when it provides a new source-level path or a meaningful security transition; do not add one solely to raise an Xdebug path percentage.
 - Mark a gap complete only after the new named case is run on PHP 7.4, 8.2 and 8.4 and its result is documented.
+
+## Real Laravel integration layer
+
+| Scenario | Runtime / evidence | Status |
+|---|---|---|
+| Custom guard resolution through Laravel AuthManager | Laravel 11 / Testbench 9 / PHP 8.2 | Added to optional integration job |
+| Authenticated event for a non-default named guard | Real AuthManager and event dispatcher; expects the named guard and that guard's user | Strict regression; current source is expected to fail because it reads the default facade guard/user |
+| Session and route middleware pipeline | Real Laravel HTTP kernel and session middleware | Not yet covered; next integration case |
+| Callback state lifecycle in a real session | Real Laravel session and callback route | Not yet covered |
