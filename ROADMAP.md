@@ -167,7 +167,55 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The current inventory contains 186 defined cases across seven runners: token/model/provider 58, service 15, HTTP/OIDC 55, callback 12, Guard 27, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47971868591](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971868591), commit `2c36e115867ecbee69acb697affb08ad4882eee5`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 125 passed / 61 failed across 186 cases. Runner totals (passed/failed): token/model/provider 37/21, Service 15/0, HTTP/OIDC 30/25, Callback 6/6, Guard 18/9, Middleware 7/0 and Provider 12/0. All 30 cases added since the original 156-case baseline pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.38% (236/305) on PHP 7.4/8.2 and 74.78% (252/337) on PHP 8.4. The additional multi-exit edge metric is 95.60% (174/182) on PHP 7.4/8.2 and 91.92% (182/198) on PHP 8.4. Path coverage: 38.52% (166/431) on PHP 7.4/8.2 and 31.26% (166/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
+Latest completed matrix: [47972037795](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972037795), commit `61b364a36aa0f9764ebf5e759abcef530dd16be5`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 125 passed / 61 failed across 186 cases. Runner totals (passed/failed): token/model/provider 37/21, Service 15/0, HTTP/OIDC 30/25, Callback 6/6, Guard 18/9, Middleware 7/0 and Provider 12/0. All 30 cases added since the original 156-case baseline pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.38% (236/305) on PHP 7.4/8.2 and 74.78% (252/337) on PHP 8.4. The additional multi-exit edge metric is 95.60% (174/182) on PHP 7.4/8.2 and 91.92% (182/198) on PHP 8.4. Path coverage: 38.52% (166/431) on PHP 7.4/8.2 and 31.26% (166/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
+## Coverage completion roadmap — current workstream
+
+The test-only branch has reached 100% executable-line coverage. Completion now means closing every feasible source-level conditional outcome and documenting runtime-specific Xdebug paths that are not distinct business scenarios. Production source, master and PR/merge scope remain prohibited.
+
+### C0 — Measurement baseline <complete>
+
+- [x] Observe all 13 production PHP files.
+- [x] Correct the executable-line denominator: exclude Xdebug -1 (non-executable) and -2 (dead code).
+- [x] Reach 100% measured executable-line coverage on PHP 7.4, 8.2 and 8.4.
+- [x] Exercise all five KeycloakUser methods excluded by @codeCoverageIgnore through named tests without changing the production annotations.
+
+### C1 — Source-level branch inventory <complete; maintain as tests evolve>
+
+- [x] Inventory conditional/loop families in all 13 source files.
+- [x] Map each meaningful input/condition outcome to named regression scenarios in tests/BRANCH-MATRIX.md.
+- [x] Cover URL construction variants, route enable/disable combinations, refresh response status, token validation shapes, user-profile iteration and middleware role outcomes.
+- [ ] Reconcile the branch matrix again after each new coverage-focused test batch.
+
+### C2 — Residual Xdebug edge classification <in progress>
+
+- [x] Add source-line-aware edge output and distinguish raw Xdebug edges from the multi-exit heuristic.
+- [x] Document the remaining 8 multi-exit edges on PHP 7.4/8.2 and 16 on PHP 8.4 in tests/COVERAGE-REACHABILITY.md.
+- [ ] Inspect each residual edge's Xdebug opcode metadata and classify it as a genuine uncovered source condition, exception-to-exit edge, loop transition or runtime-specific graph artifact.
+- [ ] Add a test only for a genuine feasible source condition not already represented; do not add redundant tests for an exception/loop outcome already exercised.
+
+### C3 — Feasible path expansion <in progress>
+
+- [ ] Enumerate finite input combinations for KeycloakService Discovery, token exchange, refresh, invalidation and UserInfo flows.
+- [ ] Enumerate Guard authentication/role state transitions and callback state/code/error transitions.
+- [ ] Add separately named cases for feasible combinations that are currently absent.
+- [ ] Keep impossible, mutually exclusive and combinatorially unbounded Xdebug paths documented rather than manufacturing cases solely to raise a percentage.
+
+### C4 — Repeatable matrix validation
+
+- [ ] Run all seven runners and lint on PHP 7.4, 8.2 and 8.4 after each logical test batch.
+- [ ] Confirm every new test passes on all three runtimes and the existing 61 strict regression failures are unchanged unless a test-only harness defect is discovered.
+- [ ] Track line, raw branch-edge, multi-exit and path metrics independently; compare within each PHP runtime.
+- [ ] Add repeatable timing samples separately; hosted-runner single samples are not a performance result.
+
+### C5 — Completion gate
+
+- [x] 100% measured executable-line coverage on all three PHP runtimes.
+- [ ] 100% of feasible source-level conditional outcomes, with residual Xdebug-only edges classified and justified.
+- [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
+- [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
+
+Current checkpoint: 186 cases, 125 passed / 61 strict regression failures; 100% executable lines; raw Xdebug edges 77.38% (PHP 7.4/8.2) and 74.78% (PHP 8.4); multi-exit heuristic 95.60% and 91.92%; path coverage 38.52% and 31.26%. Latest matrix: 47972037795.
+
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
