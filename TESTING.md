@@ -64,8 +64,8 @@ forged signature and plausible `kid`. Both are rejected by the test contract but
 currently accepted by `KeycloakAccessToken::validateIdToken()`. Together with the
 existing unsigned-token case, the three signature regressions fail on PHP 7.4,
 8.2 and 8.4. The JWT parser currently decodes only the payload segment; it does
-not authenticate the JOSE header, resolve a trusted JWKS key or verify the
-signature. The role guard similarly parses access-token claims without
+not authenticate the JOSE header, read the documented static Realm public
+key or verify the signature. The role guard similarly parses access-token claims without
 cryptographic verification; a forged RS256-shaped access token with a plausible `kid`
 now has its own strict regression. The documented static `KEYCLOAK_REALM_PUBLIC_KEY`
 (RS256) setting is not read by the production validator; JWKS retrieval is not
