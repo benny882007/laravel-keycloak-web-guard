@@ -84,6 +84,27 @@ require_once __DIR__ . '/TestReporter.php';
     require __DIR__ . '/../src/Exceptions/KeycloakCallbackException.php';
     require __DIR__ . '/../src/Auth/Guard/KeycloakWebGuard.php';
 
+    class GuardReauthenticationUser implements \Illuminate\Contracts\Auth\Authenticatable
+    {
+    }
+
+    class GuardReauthenticationProvider implements \Illuminate\Contracts\Auth\UserProvider
+    {
+        private $knownUser;
+
+        public function __construct($knownUser)
+        {
+            $this->knownUser = $knownUser;
+        }
+
+        public function retrieveByCredentials($credentials)
+        {
+            return ($credentials['sub'] ?? null) === 'known-subject'
+                ? $this->knownUser
+                : null;
+        }
+    }
+
     $dispatchedEvents = [];
 
     function event($event)
@@ -522,22 +543,8 @@ require_once __DIR__ . '/TestReporter.php';
     });
 
     guardTest('denies re-authentication and clears the previous user when the provider cannot resolve changed credentials', function (): void {
-        $firstUser = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
-        $providerWithConditionalUser = new class($firstUser) implements \Illuminate\Contracts\Auth\UserProvider {
-            private $firstUser;
-
-            public function __construct($firstUser)
-            {
-                $this->firstUser = $firstUser;
-            }
-
-            public function retrieveByCredentials($credentials)
-            {
-                return ($credentials['sub'] ?? null) === 'known-subject'
-                    ? $this->firstUser
-                    : null;
-            }
-        };
+        $firstUser = new GuardReauthenticationUser();
+        $providerWithConditionalUser = new GuardReauthenticationProvider($firstUser);
 
         $guard = newGuard($providerWithConditionalUser);
         \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$profile = ['sub' => 'known-subject'];
