@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **214 test cases**: token/model/provider 59, service 16,
+they currently define **216 test cases**: token/model/provider 61, service 16,
 HTTP/OIDC 76, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
@@ -23,10 +23,10 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), commit
-[`7011e38`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7011e3879d22295173cc0e2fe7671c8037fa23ff), executed all
-214 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 80 failed**
-on each runtime. Per-runner results: token/model/provider 38/21, service
+CI run [48107477007](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48107477007), commit
+[`1ec5743`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1ec5743764f9c6d4be944d17fd3586b7d44a7325), executed all
+216 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 82 failed**
+on each runtime. Per-runner results: token/model/provider 38/23, service
 15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider
 12/0 (passed/failed). The latest two regressions confirm that the refresh path
 accepts an empty replacement `refresh_token` and an array-valued `scope`,
@@ -43,7 +43,7 @@ assertion was changed to obtain a green result.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (59 cases).
+1. `tests/run.php` — token, model and provider tests (61 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (16 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (60 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -55,6 +55,19 @@ Each runner prints one PASS/FAIL line per case and exits non-zero if any case
 fails. Some cases intentionally describe expected secure behavior that the
 current upstream implementation does not yet satisfy. A failing regression
 case is a recorded defect, not a reason to weaken the assertion.
+
+
+
+The 2026-12-08 JWT audit added two explicit signature regressions: an unsecured
+`alg: none` ID Token with an empty signature and an RS256-shaped token with a
+forged signature and plausible `kid`. Both are rejected by the test contract but
+currently accepted by `KeycloakAccessToken::validateIdToken()`. Together with the
+existing unsigned-token case, the three signature regressions fail on PHP 7.4,
+8.2 and 8.4. The JWT parser currently decodes only the payload segment; it does
+not authenticate the JOSE header, resolve a trusted JWKS key or verify the
+signature. The role guard similarly parses access-token claims without
+cryptographic verification. These are security findings, not coverage gaps
+that can be closed by adding more unsigned fixtures.
 
 ## Line coverage
 
@@ -132,7 +145,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 8 | Allowlisted name/email accessors, `getKey()`, `getAuthIdentifier()`, identifier field name, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |
 | User provider | 6 | Configured model instantiation plus explicit rejection of identifier lookup, remember-token lookup/update, password validation and password rehashing. |
-| JWT signature | 1 | An ID token with an unverified signature must be rejected. |
+| JWT signature | 3 | Reject an unverified ID Token, `alg: none`, and a forged signature with a plausible `kid`. |
 | Audience / authorized party | 3 | Multiple audiences with matching `azp`, missing `azp`, and wrong `azp`; separate malformed audience-shape cases are included in ID-token claims. |
 
 **Important limitation:** the signature test is a security regression assertion.
