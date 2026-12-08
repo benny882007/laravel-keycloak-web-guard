@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47951931042](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951682092), on commit `6179aab08b2378baf79b204a45cc54d78ca4d960`, reports **95 passed / 46 failed** on each PHP version (141 cases total). The added incomplete-profile, configured-model hydration and leading-namespace-separator cases pass on PHP 7.4, 8.2 and 8.4. The two identifier assertions still fail because `getKey()` and `getAuthIdentifier()` read an uninitialized property. Lint and coverage-report generation succeed; the workflow remains red because strict regression assertions continue to expose known implementation gaps.
+The latest full matrix run [47951931042](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951931042), on commit `6179aab08b2378baf79b204a45cc54d78ca4d960`, reports **95 passed / 46 failed** on each PHP version (141 cases total). The added incomplete-profile, configured-model hydration and leading-namespace-separator cases pass on PHP 7.4, 8.2 and 8.4. The two identifier assertions still fail because `getKey()` and `getAuthIdentifier()` read an uninitialized property. Lint and coverage-report generation succeed; the workflow remains red because strict regression assertions continue to expose known implementation gaps.
 
 
 To run locally with Xdebug installed:
