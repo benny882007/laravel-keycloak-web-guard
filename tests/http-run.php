@@ -492,6 +492,15 @@ httpTest('refreshes an access token and sends refresh grant fields', function ()
     httpAssertSame('old-refresh', $client->requests[1][2]['form_params']['refresh_token'] ?? null);
 });
 
+httpTest('returns an empty result for a non-200 refresh-token response', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(400, '{"error":"invalid_grant"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->refreshAccessToken(['refresh_token' => 'old-refresh']));
+});
+
 httpTest('returns an empty result for malformed refresh-token JSON', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
