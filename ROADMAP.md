@@ -343,7 +343,7 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - Source-level branch outcomes are tracked separately from Xdebug opcode edges in tests/BRANCH-MATRIX.md; new tests must close a real input/condition gap, not just target an unclassified Xdebug edge.
 
 
-## Integration work continuation — Laravel 11
+## Integration work continuation — Laravel 12
 
 - [x] Add an optional integration job isolated from the dependency-free PHP 7.4/8.2/8.4 regression matrix.
 - [x] Install Laravel 11 through Orchestra Testbench 9 and PHPUnit 10 only in the CI job; do not add Laravel as a production dependency.

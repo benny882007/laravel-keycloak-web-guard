@@ -110,7 +110,7 @@ jobs:
           retention-days: 14
 
   laravel-11-integration:
-    name: Laravel 11 integration (PHP 8.2)
+    name: Laravel 12 integration (PHP 8.2)
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -125,7 +125,7 @@ jobs:
           coverage: none
 
       - name: Install optional Laravel integration dependencies
-        run: composer require --dev orchestra/testbench:^9.0 phpunit/phpunit:^10.5 --with-all-dependencies --no-interaction --no-progress
+        run: composer require --dev orchestra/testbench:^10.0 phpunit/phpunit:^11.5 --with-all-dependencies --no-interaction --no-progress
 
       - name: Run real Laravel integration tests
         run: vendor/bin/phpunit tests/Integration/KeycloakGuardIntegrationTest.php

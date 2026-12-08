@@ -551,8 +551,8 @@ Branch/path denominators reflect each PHP runtime's opcode graph, so percentages
 
 ## Optional real-framework integration
 
-A separate GitHub Actions job installs Orchestra Testbench 9 (Laravel 11) and
-PHPUnit 10 on PHP 8.2 at CI runtime. It does not add Laravel or Testbench to
+A separate GitHub Actions job installs Orchestra Testbench 10 (Laravel 12) and
+PHPUnit 11 on PHP 8.2 at CI runtime. It does not add Laravel or Testbench to
 the package's runtime dependencies and does not change the dependency-free
 PHP 7.4/8.2/8.4 regression matrix.
 
@@ -563,6 +563,6 @@ production implementation reads the default facade guard/user instead of
 the guard instance that performed authentication, so a red assertion is an
 expected production regression, not a reason to weaken the test.
 
-Laravel 5.8 and 7–10 remain unverified in this integration layer. Their README
+Laravel 5.8 and 7–11 remain unverified in this integration layer. An initial Testbench 9 / Laravel 11 dependency resolution was blocked by Packagist security advisories; the workflow does not bypass Composer's security policy. Their README
 support claim is not treated as independently confirmed until compatible
 dependency combinations execute in CI.

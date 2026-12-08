@@ -75,7 +75,7 @@ These are not Xdebug-only edges. They require either additional test doubles wit
 
 | Scenario | Runtime / evidence | Status |
 |---|---|---|
-| Custom guard resolution through Laravel AuthManager | Laravel 11 / Testbench 9 / PHP 8.2 | Added to optional integration job |
+| Custom guard resolution through Laravel AuthManager | Laravel 12 / Testbench 10 / PHP 8.2 | Added to optional integration job |
 | Authenticated event for a non-default named guard | Real AuthManager and event dispatcher; expects the named guard and that guard's user | Strict regression; current source is expected to fail because it reads the default facade guard/user |
 | Session and route middleware pipeline | Real Laravel HTTP kernel and session middleware | Not yet covered; next integration case |
 | Callback state lifecycle in a real session | Real Laravel session and callback route | Not yet covered |
