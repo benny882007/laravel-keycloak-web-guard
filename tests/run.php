@@ -44,11 +44,6 @@ function assertSameValue($expected, $actual, string $message = ''): void
     TestAssertions::same($expected, $actual, $message);
 }
 
-function assertTrueValue($actual, string $message = ''): void
-{
-    assertSameValue(true, $actual, $message);
-}
-
 function assertThrows(callable $callback, string $message = ''): void
 {
     try {
