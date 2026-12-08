@@ -540,6 +540,27 @@ httpTest('rejects a discovery document with a non-string token endpoint', functi
     httpAssertSame(1, count($client->requests));
 });
 
+httpTest('rejects a Discovery issuer that does not match the configured realm', function (): void {
+    $token = userInfoToken('subject-123');
+    $token['id_token'] = httpJwt([
+        'exp' => time() + 300,
+        'iss' => 'https://attacker.example/realms/other',
+        'aud' => 'web-client',
+        'sub' => 'subject-123',
+    ]);
+    $client = new FakeKeycloakHttpClient([
+        new FakeKeycloakResponse(200, json_encode([
+            'token_endpoint' => 'https://attacker.example/token',
+            'issuer' => 'https://attacker.example/realms/other',
+            'userinfo_endpoint' => 'https://attacker.example/userinfo',
+        ])),
+        new FakeKeycloakResponse(200, '{"sub":"subject-123","email":"untrusted@example.test"}'),
+    ]);
+
+    httpAssertSame([], httpService($client)->getUserProfile($token));
+    httpAssertSame(1, count($client->requests));
+});
+
 httpTest('does not trust a malformed cached discovery value', function (): void {
     $cacheKey = 'keycloak_web_guard_openid-test-' . md5('https://identity.example');
     \Illuminate\Support\Facades\Cache::$values[$cacheKey] = ['token_endpoint' => ['invalid']];
