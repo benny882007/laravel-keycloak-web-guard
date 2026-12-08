@@ -40,11 +40,12 @@ refresh-response field handling; no production code or security assertion was ch
 
 The tests do not establish that the package's access-token claims are
 cryptographically trustworthy. Parsing a JWT payload is not signature
-verification. Static source review found no `jwks_uri` retrieval, `kid`
-selection, key cache/rotation, or use of the documented `realm_public_key`
-setting. JWKS behavior is therefore not a feature currently implemented by
-the package; key-discovery expectations must be defined before writing
-misleading rotation tests.
+verification. The documented contract is a static Keycloak Realm RS256 public
+key through `KEYCLOAK_REALM_PUBLIC_KEY`, but production code does not read the
+setting or verify with it. The source also has no `jwks_uri` retrieval,
+`kid`-based selection, key cache or rotation. Do not treat JWKS rotation as a
+current package requirement; first verify the exact encoding accepted for the
+documented static key before adding positive signed fixtures.
 
 ### HTTP and OIDC service — 37 failures
 
