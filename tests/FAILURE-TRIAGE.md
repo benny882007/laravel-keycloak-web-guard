@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default runner matrix: [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), on test commit dd294b661ee031440ec28db816e26ba0bc962213.
+Latest completed default runner matrix: [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), on test commit 7011e3879d22295173cc0e2fe7671c8037fa23ff.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 134 passed / 77 failed (211 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/37,
+seven runners report 134 passed / 80 failed (214 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/40,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
 nested role claims, unresolved-provider re-authentication and refresh-response

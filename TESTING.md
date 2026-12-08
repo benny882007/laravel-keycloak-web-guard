@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **212 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 74, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **214 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 76, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,16 +23,17 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47994217278](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47994217278), commit
-[`1d68ef1`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1d68ef1cec4949f72def55a829667dfb785d2cd8), executed all
-212 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 78 failed**
+CI run [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), commit
+[`7011e38`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7011e3879d22295173cc0e2fe7671c8037fa23ff), executed all
+214 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 80 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP/OIDC 36/38, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). A new malformed-refresh-token regression proves that
-an array-valued optional `refresh_token` is accepted, persisted and followed
-by a UserInfo request; it fails on all three PHP versions. The existing five
-OIDC Core §12.2 refresh ID Token continuity regressions also remain failing.
-Lint succeeds on all runtimes.
+15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). The latest two regressions confirm that the refresh path
+accepts an empty replacement `refresh_token` and an array-valued `scope`,
+persists the malformed response and proceeds to UserInfo. Both fail on all
+three PHP versions. Earlier strict cases also confirm acceptance of an
+array-valued `refresh_token` and `token_type`, plus five OIDC Core §12.2
+refresh ID Token continuity failures. Lint succeeds on all runtimes.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
 394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions:
