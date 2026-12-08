@@ -425,6 +425,35 @@ httpTest('does not reuse cached Discovery data across different realms', functio
     httpAssertSame(2, count(\\Illuminate\\Support\\Facades\\Cache::$puts));
 });
 
+httpTest('does not reuse cached Discovery data across different base URLs', function (): void {
+    $firstClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"first-base-access"}'),
+    ]);
+    (new CachedKeycloakService($firstClient))->getAccessToken('first-code');
+
+    $secondClient = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(200, '{"access_token":"second-base-access"}'),
+    ]);
+    $secondService = new class($secondClient) extends CachedKeycloakService {
+        public function __construct(FakeKeycloakHttpClient $client)
+        {
+            parent::__construct($client);
+            $this->baseUrl = 'https://alternate.example/';
+        }
+    };
+    $token = $secondService->getAccessToken('second-code');
+
+    httpAssertSame('second-base-access', $token['access_token'] ?? null);
+    httpAssertSame(2, count($secondClient->requests));
+    httpAssertSame(
+        'https://alternate.example/realms/test/.well-known/openid-configuration',
+        $secondClient->requests[0][1]
+    );
+});
+
+
 httpTest('does not read or write shared discovery cache when caching is disabled', function (): void {
     \Illuminate\Support\Facades\Cache::reset();
 
