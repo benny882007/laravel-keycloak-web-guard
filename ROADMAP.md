@@ -42,13 +42,13 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 
 **O4 — CI efficiency and observability**
 - [ ] Measure baseline and optimized wall-clock duration on the same PHP matrix.
-- [ ] Avoid running the same lint/test command twice within a job.
+- [x] Avoid running the same lint/test command twice within a job.
 - [x] Preserve independent runner execution so one red runner does not hide later results.
 - [x] Preserve isolated coverage snapshots and fail the job if coverage collection itself is broken.
 - [x] Publish per-runner counts, lint status and coverage summary in the Actions job summary.
 
 **O5 — Coverage and completion review**
-- [ ] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly.
+- [x] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly (13/13 observed; none unobserved).
 - [ ] Add branch coverage only if the available runtime/tooling supports it reliably across the matrix.
 - [ ] Re-run the complete matrix and compare test inventory, failures, coverage and duration with baseline.
 - [ ] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
@@ -247,3 +247,10 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - Found one unreferenced helper: `assertTrueValue()` in `tests/run.php`. Removed it; all active assertions already use `assertSameValue()` / `TestAssertions::same()`.
 - No dead fixture class or removable stub method was confirmed. Methods such as session `save()` and HTTP body accessors are called indirectly by production code under test, so they were retained despite having no direct test-file call site.
 - CI [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) verified the removal on PHP 7.4/8.2/8.4: lint exit 0; all seven runner summaries unchanged at 95 passed / 61 failed; coverage unchanged (88.78% PHP 7.4, 88.25% PHP 8.2/8.4). No production source changed.
+
+
+### O4/O5 execution note — CI cost and source inventory
+
+- The workflow runs `composer lint` once per PHP job, then invokes each of the seven runners once as a separate PHP process. It does not invoke `composer test` in addition, so there is no duplicate lint/test pass within a job.
+- Single-sample wall-clock comparison from GitHub job metadata: baseline run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973) (commit `86d22ad`) completed PHP jobs in 9–10 s; reporting/fixture-refactor run [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) (commit `a9453df`) completed them in 10–12 s. This does not demonstrate a speedup; hosted-runner setup/scheduling noise is larger than the measured difference. The duration task remains open pending repeated, instrumented measurements.
+- Source inventory reconciliation: the recursive `src/` tree contains 13 PHP files, and the coverage report observes all 13/13. No source file is currently unobserved; branch coverage remains unmeasured.
