@@ -79,7 +79,7 @@ All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
 `KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
-Current full matrix [47972037795](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972037795), commit `61b364a36aa0f9764ebf5e759abcef530dd16be5`, reports **125 passed / 61 failed** on each PHP version (186 cases total). All 30 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47972467759](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972467759), commit `cb59e34f68f648de53c1b69ab0cb6361a14b1173`, reports **125 passed / 61 failed** on each PHP version (186 cases total). All 30 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:

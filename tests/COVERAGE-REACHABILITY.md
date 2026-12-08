@@ -1,6 +1,6 @@
 # Residual Xdebug branch/path reachability audit
 
-Audit run: [47972037795](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972037795), commit 61b364a36aa0f9764ebf5e759abcef530dd16be5.
+Audit run: [47972467759](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47972467759), commit cb59e34f68f648de53c1b69ab0cb6361a14b1173.
 
 ## Current measured coverage
 
@@ -49,3 +49,17 @@ Continue to add tests for a source-level path when its input/condition combinati
 ## Coverage-ignore handling
 
 All five KeycloakUser methods marked @codeCoverageIgnore are explicitly invoked by named tests and verified to throw BadMethodCallException. They remain excluded from Xdebug executable-line percentages because the annotations are in production source, which this test-only branch must not modify.
+
+
+## Opcode-level classification notes
+
+The report now prints source line ranges, opcode ranges and outgoing target indexes for every residual multi-exit edge.
+
+- The four KeycloakService edges targeting 2147483645 are exception-to-function-exit transitions. The corresponding Discovery, authorization-token, refresh-token, invalidation and UserInfo exception scenarios are already tested; they are not missing exception test cases.
+- KeycloakService getLoginUrl() and getRegisterUrl() are straight-line URL delegation/replacement methods. Their reported multi-exit edges do not correspond to source-level if/else conditions.
+- KeycloakAccessToken base64UrlDecode() is a straight-line transformation and contains no source-level branch. The PHP 8.4 edge at its body is not a reason to add an artificial test or modify the production helper.
+- KeycloakService buildUrl() has explicit tests for relative URLs, scheme-less authority URLs, missing paths, ports, empty and populated query strings, query fragments without equals signs, embedded equals signs and parameter overrides. Residual loop/edge targets require opcode-level review rather than assuming an untested URL case.
+- KeycloakCanOne::handle() has matching-role, no-match, empty-role guest and empty-role authenticated tests. KeycloakUser::__construct() has empty, single-field, multi-field and extra-field profiles. Residual foreach edges remain despite exercising zero, one and multiple iterations.
+- KeycloakService::__construct() has default-null and subclass-preconfigured property tests. The remaining PHP 8.4 edge at line 113 needs Xdebug opcode interpretation; do not add redundant constructor tests unless a concrete missing input is identified.
+
+No production code, annotations or coverage-ignore markers were changed.
