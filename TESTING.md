@@ -21,8 +21,8 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47987169554](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47987169554), commit
-[`451771d`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/451771dcc4e77489da1a04250ae9c2eddf3694f7), executed all
+CI run [47987766903](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47987766903), commit
+[`9bb027e`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/9bb027e96988f54da5cd2a7e3af0f8bdcf0fa3cc), executed all
 195 dependency-free cases on PHP 7.4, 8.2 and 8.4: **132 passed / 63 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
 15/1, HTTP 35/25, callback 6/6, Guard 19/10, middleware 7/0 and provider
