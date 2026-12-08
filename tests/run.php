@@ -715,5 +715,25 @@ test('rejects ID token audience arrays containing non-string entries', function 
     }, 'Every entry in an aud array must be a string');
 });
 
+
+test('rejects an empty authorized-party claim even with a single audience', function (): void {
+    $token = new KeycloakAccessToken([
+        'id_token' => jwt([
+            'exp' => time() + 300,
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+            'azp' => '',
+            'sub' => 'user-1',
+        ]),
+    ]);
+
+    assertThrows(function () use ($token): void {
+        $token->validateIdToken([
+            'iss' => 'https://id.example/realms/demo',
+            'aud' => 'web-client',
+        ]);
+    }, 'A present but empty azp claim must not be treated as if it were absent');
+});
+
 echo "\nResult: {$passed} passed, {$failed} failed\n";
 exit($failed === 0 ? 0 : 1);
