@@ -350,7 +350,7 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - [x] Add a real AuthManager guard-resolution test.
 - [x] Add a strict named-guard Authenticated-event regression using Laravel's real event dispatcher. The assertion is expected to fail against the current event payload implementation; do not alter production source on this branch.
 - [x] Execute the optional job; Testbench 10 / Laravel 12 resolves and boots successfully on PHP 8.2. The real AuthManager resolution test passes; the named-guard event-name assertion fails as expected (actual event guard is `web`). The Laravel 11 / Testbench 9 attempt is separately documented as blocked by Packagist advisories.
-- [x] Add a real HTTP-kernel/session route test for the package middleware group; validate its CI result before marking the behavior covered.
+- [ ] Add and validate a real HTTP-kernel/session route test for the package middleware group.
 - [ ] Add callback state consumption/replay tests through the real session and route pipeline.
 - [ ] Expand the integration matrix to Laravel 5.8 and 7–10 only after each Testbench/PHP combination resolves and runs successfully.
 

@@ -92,11 +92,12 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_keycloak_middleware_group_uses_the_real_session_and_route_pipeline(): void
     {
-        \\Illuminate\\Support\\Facades\\Route::middleware('keycloak-web')
+        \Illuminate\Support\Facades\Route::middleware('keycloak-web')
             ->get('/integration/protected', function () {
                 return 'protected';
             });
 
         $this->get('/integration/protected')
             ->assertRedirect(route('keycloak.login'));
-    }}
+    }
+}
