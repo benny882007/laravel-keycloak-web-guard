@@ -78,7 +78,12 @@ foreach ($snapshots as $snapshot) {
                 }
                 $branchKey = $realPath . "\0" . $functionName . "\0" . $branchId;
                 if (!isset($branchCombined[$branchKey])) {
-                    $branchCombined[$branchKey] = array('out' => $branch['out'], 'hits' => array());
+                    $branchCombined[$branchKey] = array(
+                        'out' => $branch['out'],
+                        'hits' => array(),
+                        'line_start' => isset($branch['line_start']) ? $branch['line_start'] : null,
+                        'line_end' => isset($branch['line_end']) ? $branch['line_end'] : null
+                    );
                 }
                 foreach ($branch['out'] as $edgeIndex => $target) {
                     if (!array_key_exists($edgeIndex, $branchCombined[$branchKey]['hits'])) {
@@ -180,7 +185,7 @@ if ($branchCovered < $branchTotal) {
         list($path, $functionName, $branchId) = explode("\0", $branchKey);
         foreach ($branch['out'] as $edgeIndex => $target) {
             if (empty($branch['hits'][$edgeIndex])) {
-                printf("  %s :: %s branch %s edge %s -> %s\n", substr($path, strlen($sourcePrefix)), $functionName, $branchId, $edgeIndex, (string) $target);
+                printf("  %s:%s-%s :: %s branch %s edge %s -> %s\n", substr($path, strlen($sourcePrefix)), $branch["line_start"], $branch["line_end"], $functionName, $branchId, $edgeIndex, (string) $target);
             }
         }
     }
