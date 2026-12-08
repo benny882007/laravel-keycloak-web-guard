@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestFixtures.php';
 
 require __DIR__ . '/IlluminateAuthStub.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
@@ -60,11 +61,7 @@ function assertThrows(callable $callback, string $message = ''): void
 
 function jwt(array $claims): string
 {
-    $encode = function (array $value): string {
-        return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
-    };
-
-    return $encode(['alg' => 'none']) . '.' . $encode($claims) . '.signature';
+    return TestFixtures::unsignedJwt($claims, 'signature');
 }
 
 test('reads access, refresh and ID tokens', function (): void {

@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/TestAssertions.php';
+require_once __DIR__ . '/TestFixtures.php';
 
 require __DIR__ . '/IlluminateServiceStubs.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
@@ -386,11 +387,7 @@ httpTest('returns false when refresh-token invalidation receives a Guzzle except
 
 function httpJwt(array $claims): string
 {
-    $encode = function (array $value): string {
-        return rtrim(strtr(base64_encode(json_encode($value)), '+/', '-_'), '=');
-    };
-
-    return $encode(['alg' => 'none']) . '.' . $encode($claims) . '.unverified-signature';
+    return TestFixtures::unsignedJwt($claims, 'unverified-signature');
 }
 
 function userInfoToken(string $subject): array

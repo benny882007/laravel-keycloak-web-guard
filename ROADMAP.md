@@ -195,3 +195,10 @@ Latest completed matrix: [47963575973](https://github.com/benny882007/laravel-ke
 - Audited per-case resets: service and HTTP reset session/cache; callback resets facade/auth fakes and event state; Guard resets token/profile/auth/config/event state; middleware resets auth state; provider fixture resets provider/router/config state. Main runner's temporary error handlers are restored in `finally` blocks.
 - Verified actual `RUNNER_EXIT` values in CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856) on PHP 7.4, 8.2 and 8.4: run.php/http/callback/guard return 1 for failing assertions; service/middleware/provider return 0. Lint and coverage-report exit 0 on all three versions.
 - This confirms failure propagation and the existing isolation/reset design. It does not yet prove alternate-order independence; that remains an explicit O2 item.
+
+
+### O3 execution note — shared unsigned JWT fixture encoder
+
+- Extracted the byte-identical base64url/compact-token construction duplicated by `tests/run.php::jwt()` and `tests/http-run.php::httpJwt()` into `tests/TestFixtures.php`.
+- The wrappers and their distinct final-segment markers are preserved, so existing fixture strings and test intent remain unchanged. The shared method is deliberately named `unsignedJwt`; its documentation states that the final segment is only a marker, not a cryptographic signature. Real signature-verification positives must use separately signed fixtures.
+- Added the fixture helper to Composer lint. No test cases or production files changed.
