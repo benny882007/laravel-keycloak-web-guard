@@ -6,7 +6,7 @@ HTTP/OIDC 74, callback 12, Guard 32, middleware 7 and service-provider 12. They 
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
-A further strict HTTP regression now covers a refresh response whose optional `refresh_token` is a JSON array rather than a string. Its CI execution is pending; the last verified matrix below remains the 211-case baseline.
+A strict HTTP regression covers a refresh response whose optional `refresh_token` is a JSON array rather than a string. It fails on PHP 7.4, 8.2 and 8.4: the implementation accepts the malformed credential and proceeds to UserInfo.
 
 ## Running the suite
 

@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default runner matrix: [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), on test commit dd294b661ee031440ec28db816e26ba0bc962213.
+Latest completed default runner matrix: [47994217278](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47994217278), on test commit 1d68ef1cec4949f72def55a829667dfb785d2cd8.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 134 passed / 77 failed (211 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/37,
+seven runners report 134 passed / 78 failed (212 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/38,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
 nested role claims, unresolved-provider re-authentication and refresh-response
@@ -74,6 +74,7 @@ misleading rotation tests.
 | Successful OIDC refresh response changes `nonce` | OIDC Core §12.2 says a refreshed ID Token should not contain `nonce`; if present, it must equal the original value. Current validation ignores it. Strict regression; keep. |
 | Successful refresh response omits `token_type` | RFC 6749 §5.1 marks `token_type` REQUIRED. The current refresh path accepts the response and proceeds to UserInfo without validating this required field. Strict regression; keep. |
 | Successful refresh response contains a non-string `token_type` | RFC 6749 §§5.1 and 7.1 require a token-type value, not an array. The current refresh path accepts it and proceeds to UserInfo. Strict regression; keep. |
+| Successful refresh response contains a non-string `refresh_token` | Token-response parameters are JSON string values. The current refresh path accepts an array-valued rotated token, persists it with the replacement access token and proceeds to UserInfo. New strict regression; FAIL on PHP 7.4, 8.2 and 8.4; keep. |
 | Refresh response omits `expires_in` | RFC 6749 §5.1 marks `expires_in` RECOMMENDED, not REQUIRED. Access-token expiry is derived from the JWT `exp` claim; do not copy a previous relative lifetime as though it applied to the new token. No stale-value preservation test is asserted. |
 | UserInfo subject mismatch is ignored | Confirmed identity-binding gap; the result of `validateSub()` is ignored. |
 | UserInfo without `sub`, with empty `sub`, or non-string `sub` is accepted | UserInfo subject validation gap; keep strict. |
