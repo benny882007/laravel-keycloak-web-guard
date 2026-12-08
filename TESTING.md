@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **147 test cases**. They exercise package classes using
+they currently define **149 test cases**. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -20,7 +20,7 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (39 cases).
+1. `tests/run.php` — token, model and provider tests (41 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (9 cases).
 3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (43 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
@@ -89,7 +89,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-The latest full matrix run [47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312), on commit `6ba83dc4bb623b049dbe1e1702695552c8ab0af5`, reports **95 passed / 52 failed** on each PHP version (147 cases total). The two new ID-token `iat` regressions fail on all three runtimes: a future issued-at time and a missing required `iat` claim are currently accepted. Existing signature, `nbf`, `sub`, parser, HTTP/OIDC, callback and Guard regressions remain failing. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
+The latest full matrix run [47960750960](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960750960), on commit `a50282ed554c9d8f15470198cfde77bdd7c1d282`, reports **95 passed / 54 failed** on each PHP version (149 cases total). Four new ID-token NumericDate regressions fail on all three runtimes: future/missing/non-numeric `iat` and a string `exp` are accepted. Existing signature, `nbf`, `sub`, parser, HTTP/OIDC, callback and Guard regressions remain failing. Lint and coverage-report generation succeed; the workflow remains red because strict security and correctness expectations continue to expose implementation gaps.
 
 
 To run locally with Xdebug installed:
@@ -115,7 +115,7 @@ php tests/coverage-report.php /tmp/keycloak-coverage
 | Token accessors | 1 | Access, refresh and ID token values are read from the token data. |
 | Access-token claims | 1 | Compact-token payload claims and nested role claims are parsed. |
 | Access-token expiry | 3 | Unexpired, expired and missing-`exp` tokens. |
-| ID-token claims | 7 | Matching issuer/audience, wrong issuer, expired token, future `iat`, missing `iat`, future `nbf`, empty payload. |
+| ID-token claims | 9 | Matching issuer/audience, wrong issuer, expired token, future/missing/non-numeric `iat`, string `exp`, future `nbf`, empty payload. |
 | Malformed JWT input | 5 | Non-compact input, missing payload segment, invalid JSON, scalar JSON payload and extra compact segments; warning-free rejection is required. |
 | Userinfo subject binding | 2 | Matching subject and mismatched/missing subject behavior. |
 | User model | 8 | Allowlisted name/email accessors, `getKey()`, `getAuthIdentifier()`, identifier field name, non-fillable field filtering, missing-email behavior, and role-check delegation to the Auth facade. |

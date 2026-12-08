@@ -5,8 +5,8 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312),
-reports 95 passed / 52 failed (147 cases) on each runtime. The two latest ID-token `iat` regressions fail on all three runtimes, as do the existing signature, `nbf`, and missing-`sub` expectations. References below saying a test
+[47960750960](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960750960),
+reports 95 passed / 54 failed (149 cases) on each runtime. Four ID-token NumericDate regressions (future, missing and non-numeric `iat`, plus string `exp`) fail on all three runtimes, as do the existing signature, `nbf`, and missing-`sub` expectations. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -33,9 +33,9 @@ change production parsing code.
 ### High: ID-token not-before claim is not validated
 
 `KeycloakAccessToken::validateIdToken()` checks `exp`, issuer and audience,
-but does not validate `nbf` or the required `iat` claim. A token with a future
-`iat`, a missing `iat`, or a future `nbf` can therefore pass when its other
-checked claims match. Three expected-failure regressions cover these cases;
+but does not validate `nbf`, the required `iat` claim, or NumericDate types.
+A token with a future/missing/non-numeric `iat`, string-valued `exp`, or future
+`nbf` can therefore pass when its other checked claims match. Four expected-failure regressions cover the `iat`/`exp` cases, alongside the future-`nbf` case;
 no production code was changed on this branch.
 
 ### Critical: JWT signatures are not verified

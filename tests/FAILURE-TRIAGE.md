@@ -4,21 +4,23 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47960483312](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960483312), on test commit `6ba83dc4bb623b049dbe1e1702695552c8ab0af5`.
+Latest completed test matrix: [47960750960](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47960750960), on test commit `a50282ed554c9d8f15470198cfde77bdd7c1d282`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 95 passed / 52 failed (147 cases). The latest additions
+seven runners report 95 passed / 54 failed (149 cases). The latest additions
 cover incomplete Keycloak user profiles and full profile hydration through a
 configured user model; the profile hydration and leading-separator cases pass on all three runtimes. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
 
 ## Classification
 
-### JWT and KeycloakUser — 12 failures
+### JWT and KeycloakUser — 14 failures
 
 | Finding | Assessment |
 |---|---|
 | ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
 | ID-token `iat` is in the future | The validator currently accepts a future issued-at timestamp. The expected-failure regression remains strict. |
+| ID-token `iat` is not numeric | The validator currently ignores the claim type and accepts a non-NumericDate string. Keep strict. |
+| ID-token `exp` is a string | The validator casts `exp` to integer and accepts a future numeric string, although JWT NumericDate is numeric. Keep strict. |
 | ID-token `nbf` is ignored | Confirmed validation gap; keep strict. |
 | Compact JWT with missing segments emits an undefined-index warning | Confirmed parser robustness gap; keep strict. |
 | Missing payload, invalid JSON and scalar JSON are not normalized to an empty claims object | Confirmed parser shape/robustness gaps; keep strict. |
