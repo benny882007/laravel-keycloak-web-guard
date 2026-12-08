@@ -52,7 +52,7 @@ Do not add tests for `jku`/`x5u` behavior as if the package supports remote-key 
 - logout clears local credentials and exercises the intended refresh-token revocation behavior;
 - authentication events identify the actual named guard and its user, not the default guard.
 
-PKCE S256 deserves a separate feature/security item: RFC 9700 recommends it for confidential clients and requires it for public clients. The inspected login flow currently sends Authorization Code parameters and state but no `code_challenge`; do not mark PKCE as covered. Add PKCE tests only alongside an explicitly authorized implementation, including verifier binding, wrong/missing verifier, downgrade and one-time use.
+PKCE S256 deserves a separate feature/security item: RFC 9700 recommends it for confidential clients and requires it for public clients. The inspected login flow currently sends Authorization Code parameters and state but no `code_challenge`; do not mark PKCE as covered. Add client-side tests only alongside an explicitly authorized implementation: generate a transaction-specific S256 challenge, bind it to the initiating session/state, send the verifier only to the token endpoint, and reject/retry safely on token-exchange failure. Downgrade enforcement is primarily an authorization-server responsibility and belongs in an external conformance test, not a package-client unit test.
 
 ### P1 — Discovery and HTTP boundaries
 
