@@ -550,6 +550,17 @@ test('KeycloakUser rejects password attribute name retrieval', function (): void
     throw new RuntimeException('Expected BadMethodCallException from getAuthPasswordName');
 });
 
+test('KeycloakUser maps multiple allowlisted profile fields and discards extras', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([
+        'name' => 'Example User',
+        'email' => 'user@example.test',
+        'admin' => true,
+    ]);
+    assertSameValue('Example User', $user->name);
+    assertSameValue('user@example.test', $user->email);
+    assertSameValue(false, isset($user->admin));
+});
+
 test('KeycloakUser handles an empty profile without creating attributes', function (): void {
     $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
     assertSameValue(null, $user->name);

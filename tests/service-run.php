@@ -162,5 +162,13 @@ serviceTest('skips existing query fragments without an equals sign', function ()
     serviceAssertSame('https://identity.example/authorize?prompt=none&client_id=web-client', $service->buildUrl('https://identity.example/authorize?flag&prompt=none', ['client_id' => 'web-client']));
 });
 
+serviceTest('preserves equals signs inside existing query values', function (): void {
+    $service = newKeycloakService();
+    serviceAssertSame(
+        'https://identity.example/authorize?next=a%3Db&prompt=none&client_id=web-client',
+        $service->buildUrl('https://identity.example/authorize?next=a=b&prompt=none', ['client_id' => 'web-client'])
+    );
+});
+
 \TestReporter::summary('Service', $passed, $failed);
 exit($failed === 0 ? 0 : 1);
