@@ -4,7 +4,7 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47974719059](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47974719059), on test commit c204eebcf64e010585f60fc2f0ad2db5af1f7536.
+Latest completed default matrix: [47979653673](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673), on test commit 5dc04f8d7e5328936f047bc9934873cef0a1bf95.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
 seven runners report 129 passed / 62 failed (191 cases). The latest mixed numeric/string role-array regression fails on all three runtimes: integer 123 inside a mixed role list satisfies a requested string role '123'. This is a separate strict case for the existing type-coercion authorization defect; no production code or prior assertion was changed.
 
@@ -117,3 +117,26 @@ merge is created.
 
 
 Harness optimization verification (CI run [47964983856](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47964983856)): all 156 registered scenario names and ordering are unchanged from baseline `db973ee`; per-runner exit statuses correctly reflect failing vs clean runners on PHP 7.4, 8.2 and 8.4. No production changes or assertion weakening.
+
+
+### Laravel 12 real-framework integration — 6 failures
+
+CI run [47979653673](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673)
+executed 9 tests / 33 assertions under Laravel 12 / Testbench 10 / PHP 8.2.
+Three tests pass (real AuthManager guard resolution, configured-default-guard
+event control, and the real middleware/session route pipeline); six strict
+assertions fail:
+
+| Finding | Evidence |
+|---|---|
+| Named-guard event reports the default guard | Authenticated::$guard is web, not keycloak-integration. |
+| Named-guard event omits the authenticated user | Authenticated::$user is null, not the KeycloakUser returned by the named guard. |
+| Successful callback does not consume OAuth state | _keycloak_state remains in the real session after a successful authorization callback. |
+| Provider-error callback does not consume OAuth state | _keycloak_state remains after the provider returns access_denied. |
+| Token-exchange exception does not consume OAuth state | _keycloak_state remains after getAccessToken() throws. |
+| Failed authentication does not consume OAuth state | _keycloak_state remains when Laravel Auth::validate() returns false. |
+
+The default dependency-free callback runner separately has a strict replay
+regression. In the Laravel integration success test, the state-retention
+assertion fails before the subsequent replay assertion can execute. No
+production code or security assertion was changed.

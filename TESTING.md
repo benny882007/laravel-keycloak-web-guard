@@ -600,7 +600,22 @@ The Laravel 12 integration suite now drives the package's registered `/login` an
 A session-backed test service keeps the OAuth state in the same session key used
 by KeycloakService, without making network calls to Keycloak.
 
-Two strict regressions require state cleanup after a successful callback and
-after a provider error, and reject replay of a previously accepted state. These
-assertions intentionally remain red until the production callback lifecycle is
-corrected; this test-only branch does not change controller or service code.
+Strict regressions require state cleanup after a successful callback, provider
+error, token-exchange exception and failed authentication, and reject replay of
+a previously accepted state in the dependency-free callback runner. CI run
+[47979653673](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673)
+executed all 9 Laravel integration tests (33 assertions): 3 passed and 6 failed.
+The four real-session terminal-path checks each observed _keycloak_state
+remaining in session. The two named-guard event assertions also remain failing.
+These are expected production regressions; this test-only branch does not
+change controller, guard or service code.
+
+
+Fourth Laravel 12 integration execution (commit 5dc04f8d7e5328936f047bc9934873cef0a1bf95):
+9 tests / 33 assertions, 3 passed and 6 failed. The AuthManager resolution, default-guard
+event control and middleware/session route-pipeline test pass. The named-guard event
+still reports web and null. Four session-backed callback terminal paths — successful
+authorization, provider error, token-exchange exception and failed authentication —
+all leave the OAuth state in session. The dependency-free regression matrix remains
+129 passed / 62 failed on PHP 7.4, 8.2 and 8.4. Workflow:
+https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47979653673
