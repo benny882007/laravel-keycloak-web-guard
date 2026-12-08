@@ -4,20 +4,21 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed test matrix: [47962639714](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962639714), on test commit `4b95f09c9d11caf5ad1333fcf7622419767717c6`.
+Latest completed test matrix: [47962971896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47962971896), on test commit `5d811b7dd65dbd0af4b7acc6559042d5336e3924`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 95 passed / 60 failed (155 cases). The latest additions
+seven runners report 95 passed / 61 failed (156 cases). The latest additions
 cover incomplete Keycloak user profiles and full profile hydration through a
 configured user model; the profile hydration and leading-separator cases pass on all three runtimes. This is a completed red regression
 matrix; failures are retained as documented findings, not treated as CI setup errors.
 
 ## Classification
 
-### JWT and KeycloakUser — 20 failures
+### JWT and KeycloakUser — 21 failures
 
 | Finding | Assessment |
 |---|---|
-| ID-token `aud` is an object rather than a string or JSON array | The parser decodes objects and arrays both as PHP associative arrays. The validator then treats object values as audience members and accepts the malformed claim when `azp` matches. Keep strict. |\n| ID-token `aud` array contains a non-string entry | The validator checks only whether the configured client ID appears in the cast array; it does not reject other non-string members. Keep strict. |\n| ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
+| ID-token `aud` is an object rather than a string or JSON array | The parser decodes objects and arrays both as PHP associative arrays. The validator then treats object values as audience members and accepts the malformed claim when `azp` matches. Keep strict. |
+| ID-token `aud` array contains a non-string entry | The validator checks only whether the configured client ID appears in the cast array; it does not reject other non-string members. Keep strict. |\n| ID-token `azp` is present but empty with a single audience | The validator uses `empty()` to decide whether `azp` is present, so an empty string bypasses the required check. A present `azp` must be a non-empty string and identify the client. Keep strict. |\n| ID-token `iat` is missing | OIDC ID Tokens require an `iat` claim; the validator currently accepts a token without it. The expected-failure regression remains strict. |
 | ID-token `iat` is in the future | The validator currently accepts a future issued-at timestamp. The expected-failure regression remains strict. |
 | ID-token `iat` is not numeric | The validator currently ignores the claim type and accepts a non-NumericDate string. Keep strict. |
 | ID-token `exp` is a string | The validator casts `exp` to integer and accepts a future numeric string, although JWT NumericDate is numeric. Keep strict. |
