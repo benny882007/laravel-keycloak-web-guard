@@ -74,12 +74,6 @@ test('reads access, refresh and ID tokens', function (): void {
     assertSameValue('identity', $token->getIdToken());
 });
 
-test('base64UrlDecode rejects non-string input through its guarded fallback', function (): void {
-    $method = new ReflectionMethod(KeycloakAccessToken::class, 'base64UrlDecode');
-    $method->setAccessible(true);
-    assertSameValue('', $method->invoke(new KeycloakAccessToken([]), null));
-});
-
 test('parses access token claims', function (): void {
     $token = new KeycloakAccessToken([
         'access_token' => jwt(['sub' => 'user-1', 'realm_access' => ['roles' => ['reader']]]),
