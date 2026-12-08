@@ -26,6 +26,10 @@ This matrix records meaningful, finite combinations of inputs and outcomes. It i
 | Refresh response omits `scope` | Preserve the originally granted scope because the refresh request omits a scope override | New strict HTTP regression: FAIL — saved credentials lose the original scope |
 | Refresh response omits `id_token` | OpenID Connect permits omission; retain the current unexpired ID Token for identity binding | New strict HTTP regression: FAIL — saved credentials lose the ID Token and UserInfo validation fails |
 | Refresh response returns a new ID Token with a different `sub` | Require the refreshed subject to equal the original ID Token subject | New strict HTTP regression: FAIL — new token and matching UserInfo can switch the authenticated subject |
+| Refresh response returns an ID Token with stale `iat` | Require `iat` to represent issuance time of the new ID Token | New strict HTTP regression: FAIL — old issuance timestamp is accepted |
+| Refresh response changes ID Token `aud` | Require audience to remain identical to the original ID Token | New strict HTTP regression: FAIL — additional audience is accepted when configured client ID and `azp` match |
+| Refresh response changes ID Token `auth_time` | Preserve original authentication time when the original token contains `auth_time` | New strict HTTP regression: FAIL — changed authentication time is accepted |
+| Refresh response changes ID Token `nonce` | If returned, nonce must match the original ID Token nonce | New strict HTTP regression: FAIL — changed nonce is accepted |
 | Refresh response omits required `token_type` | Reject the successful OAuth token response before UserInfo | New strict HTTP regression: FAIL — response is accepted and UserInfo is requested |
 | Refresh response contains non-string `token_type` | Reject the malformed successful OAuth token response before UserInfo | New strict HTTP regression: FAIL — array value is accepted and UserInfo is requested |
 | Refresh response explicitly changes `scope` | Store the scope actually returned by the authorization server, replacing the prior scope | New positive HTTP regression: PASS on PHP 7.4/8.2/8.4 |

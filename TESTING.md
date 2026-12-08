@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **207 test cases**: token/model/provider 59, service 16,
-HTTP/OIDC 69, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **211 test cases**: token/model/provider 59, service 16,
+HTTP/OIDC 73, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,23 +21,23 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47993437990](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993437990), commit
-[`3be9c8a`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/3be9c8ac3fb108e15109d30096aa2bab4c66eedc), executed all
-207 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 73 failed**
+CI run [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), commit
+[`dd294b6`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/dd294b661ee031440ec28db816e26ba0bc962213), executed all
+211 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 77 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
-15/1, HTTP/OIDC 36/33, callback 6/6, Guard 20/12, middleware 7/0 and provider
-12/0 (passed/failed). A new refresh regression confirms that the implementation
-accepts a replacement ID Token whose `sub` differs from the original ID Token;
-this violates OIDC Core §12.2 and fails on all three PHP versions. Explicit
-replacement `scope` is correctly persisted (PASS), while non-string
-`token_type` is accepted in both authorization-code and refresh responses
-(FAIL). Lint succeeds on all three runtimes.
+15/1, HTTP/OIDC 36/37, callback 6/6, Guard 20/12, middleware 7/0 and provider
+12/0 (passed/failed). Four new refresh-response regressions prove that the
+implementation accepts ID Tokens whose `iat`, `aud`, `auth_time`, or
+`nonce` differs from the original authentication context. All four fail on
+all three PHP versions. Together with the changed-`sub` test, these cover
+five OIDC Core §12.2 continuity requirements. Lint succeeds on all runtimes.
 
 Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
-394/394, PHP 8.4 394/394. The Laravel 12 integration job executed 15 tests /
-63 assertions: 6 passed, 9 failed. CI is intentionally red because strict
-regression expectations expose current implementation defects; no production
-code or security assertion was changed to obtain a green result.
+394/394, PHP 8.4 394/394. The Laravel 12 integration job is still running in
+this matrix; its latest completed result was 15 tests / 63 assertions, 6 passed
+and 9 failed. CI is intentionally red because strict regression expectations
+expose current implementation defects; no production code or security
+assertion was changed to obtain a green result.
 
 Composer executes the runners in this order:
 

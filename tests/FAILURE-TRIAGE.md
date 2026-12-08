@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default matrix: [47993437990](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993437990), on test commit 3be9c8ac3fb108e15109d30096aa2bab4c66eedc.
+Latest completed default runner matrix: [47993612405](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47993612405), on test commit dd294b661ee031440ec28db816e26ba0bc962213.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 134 passed / 73 failed (207 cases). Per-runner results
-(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/33,
+seven runners report 134 passed / 77 failed (211 cases). Per-runner results
+(passed/failed): token/model/provider 38/21, service 15/1, HTTP/OIDC 36/37,
 callback 6/6, Guard 20/12, middleware 7/0 and provider 12/0. The Guard suite
 contains 32 named cases. The latest strict regressions include malformed
 nested role claims, unresolved-provider re-authentication and refresh-response
@@ -45,7 +45,7 @@ setting. JWKS behavior is therefore not a feature currently implemented by
 the package; key-discovery expectations must be defined before writing
 misleading rotation tests.
 
-### HTTP and OIDC service — 33 failures
+### HTTP and OIDC service — 37 failures
 
 | Finding | Assessment |
 |---|---|
@@ -68,6 +68,10 @@ misleading rotation tests.
 | Successful refresh response explicitly returns a changed `scope` | Positive control: the replacement scope must overwrite the previous scope. This test passes on PHP 7.4, 8.2 and 8.4; keep to prevent a future merge-based fix from retaining stale authorization scope. |
 | Successful OIDC refresh response omits `id_token` and the current ID Token is discarded | OpenID Connect Core §12.2 explicitly permits omission of `id_token` in a refresh response. The test expects the current still-valid ID Token to remain available for subject binding; current replacement loses it and UserInfo processing fails. Strict regression; keep. |
 | Successful OIDC refresh response returns an ID Token with a different `sub` from the original authentication | OIDC Core §12.2 requires the refreshed ID Token subject to match the original ID Token subject. Current code validates UserInfo against the new ID Token only and accepts a switch from `user-123` to `user-456`. Strict regression; keep. |
+| Successful OIDC refresh response returns an ID Token with stale `iat` | OIDC Core §12.2 requires `iat` to represent issuance time of the new ID Token. Current validation ignores the claim and accepts the old timestamp. Strict regression; keep. |
+| Successful OIDC refresh response changes `aud` | OIDC Core §12.2 requires the refreshed ID Token audience to equal the original ID Token audience. Current validation only checks that the configured client ID appears and accepts an added audience with matching `azp`. Strict regression; keep. |
+| Successful OIDC refresh response changes `auth_time` | If the original ID Token contains `auth_time`, OIDC Core §12.2 requires the refreshed token to preserve the original authentication time. Current validation does not compare it. Strict regression; keep. |
+| Successful OIDC refresh response changes `nonce` | OIDC Core §12.2 says a refreshed ID Token should not contain `nonce`; if present, it must equal the original value. Current validation ignores it. Strict regression; keep. |
 | Successful refresh response omits `token_type` | RFC 6749 §5.1 marks `token_type` REQUIRED. The current refresh path accepts the response and proceeds to UserInfo without validating this required field. Strict regression; keep. |
 | Successful refresh response contains a non-string `token_type` | RFC 6749 §§5.1 and 7.1 require a token-type value, not an array. The current refresh path accepts it and proceeds to UserInfo. Strict regression; keep. |
 | Refresh response omits `expires_in` | RFC 6749 §5.1 marks `expires_in` RECOMMENDED, not REQUIRED. Access-token expiry is derived from the JWT `exp` claim; do not copy a previous relative lifetime as though it applied to the new token. No stale-value preservation test is asserted. |
