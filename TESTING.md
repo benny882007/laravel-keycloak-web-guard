@@ -77,12 +77,7 @@ The current PHP 8.2/8.4 per-file report:
 
 All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
-`KeycloakCanException` test checks its Laravel authentication-exception type
-and inherited message behavior. Its only 50%-covered executable-line count is
-expected: the source declares `sss__construct()`, not PHP's
-`__construct()`, and the misspelled no-op method is deliberately not called
-or treated as a valid constructor. This remains a production finding; the
-test-only branch does not correct it.
+`KeycloakCanException` test checks its Laravel authentication-exception type and inherited message behavior. The source declares `sss__construct()`, not PHP's `__construct()`; the misspelled method is an empty no-op and has no executable body statement. The test-only branch does not call it as a valid constructor or correct the production finding.
 
 Current full matrix [47971229687](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971229687), commit `d8afb952b33b76ee68070a3d43d3185fb712a735`, reports **124 passed / 61 failed** on each PHP version (185 cases total). All 29 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
