@@ -206,8 +206,8 @@ require_once __DIR__ . '/TestReporter.php';
 
     guardTest('does not authorize roles from an access token with a forged signature', function () use ($provider): void {
         $guard = newGuard($provider);
-        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
-        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken(
+        $guard->setUser(new class implements \Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken(
             ['realm_access' => ['roles' => ['administrator']]],
             ['alg' => 'RS256', 'typ' => 'JWT', 'kid' => 'trusted-key'],
             'forged-signature'
