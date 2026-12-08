@@ -451,6 +451,28 @@ require_once __DIR__ . '/TestReporter.php';
         guardAssertSame(false, $guard->hasRole(['administrator']));
     });
 
+    guardTest('rejects a scalar resource client role container safely', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => ['web-client' => 'invalid'],
+            'realm_access' => [],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
+    guardTest('rejects scalar realm roles safely', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \\Illuminate\\Contracts\\Auth\\Authenticatable {});
+        \\Vizir\\KeycloakWebGuard\\Facades\\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => [],
+            'realm_access' => ['roles' => 'administrator'],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['administrator']));
+    });
+
     guardTest('does not coerce numeric role claims into string role grants', function () use ($provider): void {
         $guard = newGuard($provider);
         $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
