@@ -34,7 +34,8 @@ second compact-token segment. It does not parse or constrain the JOSE header,
 resolve `kid` against trusted JWKS, or verify the signature. `validateIdToken()`
 checks selected claims but does not authenticate the token first. The guard
 also extracts authorization roles from the access-token payload without
-cryptographic verification. Three strict regressions now cover an unverified
+cryptographic verification. A separate Guard regression now supplies a forged RS256-shaped access token
+with a plausible `kid` and privileged role claim; it must not authorize the role. Three strict regressions now cover an unverified
 ID Token, `alg: none` with an empty signature, and an RS256-shaped token with a
 forged signature and plausible `kid`; all three currently fail because the
 implementation accepts the token. This is a confirmed security defect, not
