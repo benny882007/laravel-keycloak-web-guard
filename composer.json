@@ -54,6 +54,7 @@
             "php -l tests/run.php",
             "php -l tests/service-run.php",
             "php -l tests/http-run.php",
+            "php -l tests/guzzle-contract-run.php",
             "php -l tests/callback-run.php",
             "php -l tests/guard-run.php",
             "php -l tests/middleware-run.php",
