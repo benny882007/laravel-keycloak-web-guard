@@ -500,6 +500,56 @@ test('KeycloakUser keeps email as the identifier when email is absent', function
     assertSameValue(null, $user->getKey());
 });
 
+test('KeycloakUser rejects password retrieval', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    try {
+        $user->getAuthPassword();
+    } catch (\BadMethodCallException $exception) {
+        return;
+    }
+    throw new RuntimeException('Expected BadMethodCallException from getAuthPassword');
+});
+
+test('KeycloakUser rejects remember-token retrieval', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    try {
+        $user->getRememberToken();
+    } catch (\BadMethodCallException $exception) {
+        return;
+    }
+    throw new RuntimeException('Expected BadMethodCallException from getRememberToken');
+});
+
+test('KeycloakUser rejects remember-token updates', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    try {
+        $user->setRememberToken('remember-token');
+    } catch (\BadMethodCallException $exception) {
+        return;
+    }
+    throw new RuntimeException('Expected BadMethodCallException from setRememberToken');
+});
+
+test('KeycloakUser rejects remember-token name retrieval', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    try {
+        $user->getRememberTokenName();
+    } catch (\BadMethodCallException $exception) {
+        return;
+    }
+    throw new RuntimeException('Expected BadMethodCallException from getRememberTokenName');
+});
+
+test('KeycloakUser rejects password attribute name retrieval', function (): void {
+    $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
+    try {
+        $user->getAuthPasswordName();
+    } catch (\BadMethodCallException $exception) {
+        return;
+    }
+    throw new RuntimeException('Expected BadMethodCallException from getAuthPasswordName');
+});
+
 test('KeycloakUser handles an empty profile without creating attributes', function (): void {
     $user = new \Vizir\KeycloakWebGuard\Models\KeycloakUser([]);
     assertSameValue(null, $user->name);
