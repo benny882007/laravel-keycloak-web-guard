@@ -543,3 +543,18 @@ A cross-runner reference scan found one unused standalone helper, `assertTrueVal
 ### CI duration and source inventory audit
 
 The baseline matrix run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973) had PHP job wall-clock durations of 9–10 seconds; the optimized harness run [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) had durations of 10–12 seconds. This is a single hosted-runner sample and does not establish a performance improvement; repeatable timing instrumentation is still needed. Each job runs Composer lint once and each regression runner once, with no second aggregate test invocation. The source tree contains 13 PHP files and the combined coverage report observes all 13/13; no source files are unobserved. Branch coverage is not measured.
+
+
+### Branch and path coverage
+
+Branch/path collection is enabled through Xdebug's `XDEBUG_CC_BRANCH_CHECK`. The report merges each runner's isolated snapshot and unions executed branch edges and paths while retaining the existing line-coverage calculation. It supports the branch-aware file shape and line-only file shape; coverage-report exits non-zero if no branch/path data is produced.
+
+Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47968273720):
+
+| PHP | Line coverage | Branch-edge coverage | Path coverage |
+|---|---:|---:|---:|
+| 7.4 | 88.78% (348/392) | 59.94% (202/337) | 25.24% (134/531) |
+| 8.2 | 88.25% (353/400) | 62.95% (192/305) | 31.09% (134/431) |
+| 8.4 | 88.25% (353/400) | 62.95% (192/305) | 31.09% (134/431) |
+
+Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. These are descriptive metrics only; no threshold is imposed. All 13 source PHP files remain observed.

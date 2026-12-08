@@ -49,7 +49,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 
 **O5 — Coverage and completion review**
 - [x] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly (13/13 observed; none unobserved).
-- [ ] Add branch coverage only if the available runtime/tooling supports it reliably across the matrix.
+- [x] Add branch coverage; Xdebug branch-edge and path data are available and validated on PHP 7.4, 8.2 and 8.4.
 - [ ] Re-run the complete matrix and compare test inventory, failures, coverage and duration with baseline.
 - [ ] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
 
@@ -254,3 +254,11 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - The workflow runs `composer lint` once per PHP job, then invokes each of the seven runners once as a separate PHP process. It does not invoke `composer test` in addition, so there is no duplicate lint/test pass within a job.
 - Single-sample wall-clock comparison from GitHub job metadata: baseline run [47963575973](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47963575973) (commit `86d22ad`) completed PHP jobs in 9–10 s; reporting/fixture-refactor run [47967775247](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967775247) (commit `a9453df`) completed them in 10–12 s. This does not demonstrate a speedup; hosted-runner setup/scheduling noise is larger than the measured difference. The duration task remains open pending repeated, instrumented measurements.
 - Source inventory reconciliation: the recursive `src/` tree contains 13 PHP files, and the coverage report observes all 13/13. No source file is currently unobserved; branch coverage remains unmeasured.
+
+
+### O5 execution note — branch/path coverage
+
+- Enabled `XDEBUG_CC_BRANCH_CHECK` alongside the existing unused/dead-code flags and extended the snapshot merger to combine line, branch-edge and path data across isolated runner processes.
+- The report accepts both Xdebug's branch-aware `lines/functions` shape and the line-only shape, unions hits across snapshots, and fails coverage collection if no branch/path data is present.
+- Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47968273720): lint exit 0 and coverage-report exit 0 on all three PHP versions. PHP 7.4: 202/337 branch edges (59.94%), 134/531 paths (25.24%). PHP 8.2 and 8.4: 192/305 edges (62.95%), 134/431 paths (31.09%). Line coverage remains 88.78% on PHP 7.4 and 88.25% on PHP 8.2/8.4.
+- Branch/path denominators differ by PHP runtime because they reflect runtime-specific opcode/control-flow graphs; report them per PHP version and do not compare raw denominators across versions. No coverage threshold was introduced.
