@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/TestAssertions.php';
+
 require __DIR__ . '/IlluminateServiceStubs.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
 require __DIR__ . '/../src/Services/KeycloakService.php';
@@ -96,9 +98,7 @@ function httpTest(string $name, callable $callback): void
 
 function httpAssertSame($expected, $actual, string $message = ''): void
 {
-    if ($expected !== $actual) {
-        throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-    }
+    TestAssertions::same($expected, $actual, $message);
 }
 
 function httpService(FakeKeycloakHttpClient $client): KeycloakService

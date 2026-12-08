@@ -1,5 +1,7 @@
 <?php
 
+require_once __DIR__ . '/TestAssertions.php';
+
 require __DIR__ . '/IlluminateAuthStub.php';
 require __DIR__ . '/../src/Auth/KeycloakAccessToken.php';
 require __DIR__ . '/../src/Models/KeycloakUser.php';
@@ -37,9 +39,7 @@ function test(string $name, callable $callback): void
 
 function assertSameValue($expected, $actual, string $message = ''): void
 {
-    if ($expected !== $actual) {
-        throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-    }
+    TestAssertions::same($expected, $actual, $message);
 }
 
 function assertTrueValue($actual, string $message = ''): void

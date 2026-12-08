@@ -81,6 +81,8 @@ namespace Illuminate\Session\Middleware {
 }
 
 namespace {
+    require_once __DIR__ . '/TestAssertions.php';
+
     use Vizir\KeycloakWebGuard\KeycloakWebGuardServiceProvider;
 
     require __DIR__ . '/IlluminateAuthStub.php';
@@ -263,9 +265,7 @@ namespace {
 
     function providerAssertSame($expected, $actual, $message = '')
     {
-        if ($expected !== $actual) {
-            throw new RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-        }
+        \TestAssertions::same($expected, $actual, (string) $message);
     }
 
     function config_path($path)

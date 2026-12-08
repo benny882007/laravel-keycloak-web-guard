@@ -44,6 +44,8 @@ namespace Illuminate\Support\Facades {
 }
 
 namespace {
+    require_once __DIR__ . '/TestAssertions.php';
+
     require __DIR__ . '/../src/Middleware/KeycloakAuthenticated.php';
     require __DIR__ . '/../src/Middleware/KeycloakCan.php';
     require __DIR__ . '/../src/Middleware/KeycloakCanOne.php';
@@ -71,9 +73,7 @@ namespace {
 
     function middlewareAssertSame($expected, $actual, string $message = ''): void
     {
-        if ($expected !== $actual) {
-            throw new \RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-        }
+        \TestAssertions::same($expected, $actual, $message);
     }
 
     function middlewareAssertForbidden(callable $callback): void

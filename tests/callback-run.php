@@ -122,6 +122,8 @@ namespace Vizir\KeycloakWebGuard\Facades {
 }
 
 namespace {
+    require_once __DIR__ . '/TestAssertions.php';
+
     require __DIR__ . '/../src/Exceptions/KeycloakCallbackException.php';
     require __DIR__ . '/../src/Controllers/AuthController.php';
 
@@ -199,9 +201,7 @@ namespace {
 
     function callbackAssertSame($expected, $actual, string $message = ''): void
     {
-        if ($expected !== $actual) {
-            throw new \RuntimeException($message ?: 'Expected ' . var_export($expected, true) . ', got ' . var_export($actual, true));
-        }
+        \TestAssertions::same($expected, $actual, $message);
     }
 
     function callbackAssertThrows(callable $callback, string $messagePart): void
