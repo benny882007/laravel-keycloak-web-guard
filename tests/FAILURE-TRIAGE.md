@@ -69,11 +69,12 @@ The OIDC identity checks are separate from mere JSON parsing.
 |---|---|
 | Provider error callback is processed before state validation | CSRF/state validation bypass; keep strict. |
 | State is not consumed on provider-error, success, failed-authentication or missing-code paths | State lifecycle gap; keep strict. |
-| Replaying a previously successful callback state is not rejected | Replay protection gap; keep strict. |
+| Replaying a previously successful callback state is not accepted as another successful callback | Independent dependency-free and real Laravel integration replay checks pass; keep the positive regression test. The separate state-consumption assertions still fail. |
 
-The service's isolated state validation tests pass. The failures are in the
-controller's callback flow: it does not consistently validate and consume
-state on every callback path.
+The service's isolated state validation tests pass. The remaining callback
+failures are in the controller's callback flow: it does not consistently
+validate and consume state on every callback path. Replay rejection is covered
+by an independent test and passes; it is not part of the confirmed failure set.
 
 ### Guard and role handling — 10 failures
 
@@ -149,9 +150,10 @@ execute. No production code or security assertion was changed.
 
 ### Callback replay and session-isolation harness status
 
-The independent replay test passes in Laravel 12 integration CI: the second
-callback request is executed separately from the state-cleanup assertion and
-is not accepted as a successful /admin redirect.
+The independent replay test passes in both the dependency-free callback runner
+and Laravel 12 integration CI: the second callback request is executed
+separately from the state-cleanup assertion and is not accepted as a successful
+/admin redirect.
 
 The attempted in-process two-session test was removed after Testbench
 exposed state written in session A through a request carrying a different
