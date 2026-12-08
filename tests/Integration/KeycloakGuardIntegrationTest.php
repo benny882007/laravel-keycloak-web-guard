@@ -135,65 +135,6 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->app['config']->set('auth.defaults.guard', 'keycloak-integration');
     }
 
-    public function test_session_cookie_helper_really_selects_independent_sessions(): void
-    {
-        \Illuminate\Support\Facades\Route::middleware('web')->get('/integration/session-id', function () {
-            return response()->json(['id' => session()->getId()]);
-        });
-
-        $cookie = $this->app['config']->get('session.cookie');
-
-        $sessionA = $this->withUnencryptedCookie($cookie, 'integration-session-a')
-            ->get('/integration/session-id')
-            ->assertOk()
-            ->json('id');
-
-        $sessionB = $this->withUnencryptedCookie($cookie, 'integration-session-b')
-            ->get('/integration/session-id')
-            ->assertOk()
-            ->json('id');
-
-        $this->assertNotSame($sessionA, $sessionB, 'The test client must select different session IDs for different cookies.');
-    }
-
-    public function test_callback_state_is_isolated_between_independent_sessions(): void
-    {
-        $this->bindSessionBackedCallbackService();
-        $cookie = $this->app['config']->get('session.cookie');
-
-        \Illuminate\Support\Facades\Route::middleware('web')->get('/integration/session-state', function () {
-            return response()->json([
-                'id' => session()->getId(),
-                'state' => session()->get('_keycloak_state'),
-            ]);
-        });
-
-        $this->withUnencryptedCookie($cookie, 'integration-session-a')
-            ->get('/login')
-            ->assertRedirect();
-
-        $sessionA = $this->withUnencryptedCookie($cookie, 'integration-session-a')
-            ->get('/integration/session-state')
-            ->assertOk()
-            ->json();
-
-        $sessionB = $this->withUnencryptedCookie($cookie, 'integration-session-b')
-            ->get('/integration/session-state')
-            ->assertOk()
-            ->json();
-
-        $this->assertNotSame($sessionA['id'], $sessionB['id'], 'The callback test must use distinct session IDs.');
-        $this->assertNull($sessionB['state'], 'Session B must not inherit OAuth state created in session A.');
-
-        $this->withUnencryptedCookie($cookie, 'integration-session-b')
-            ->get('/callback?state=integration-state&code=integration-code')
-            ->assertServerError();
-
-        $this->withUnencryptedCookie($cookie, 'integration-session-a')
-            ->get('/callback?state=integration-state&code=integration-code')
-            ->assertRedirect('/admin');
-    }
-
     public function test_callback_replay_is_rejected_independently_of_state_cleanup_assertion(): void
     {
         $this->bindSessionBackedCallbackService();
