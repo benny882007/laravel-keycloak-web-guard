@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **182 test cases**: token/model/provider 57, service 14,
-HTTP/OIDC 53, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **185 test cases**: token/model/provider 58, service 15,
+HTTP/OIDC 54, callback 12, Guard 27, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -21,9 +21,9 @@ and consistently across supported PHP runtimes.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (57 cases).
-2. `tests/service-run.php` — state/session and URL helper tests (14 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (53 cases).
+1. `tests/run.php` — token, model and provider tests (58 cases).
+2. `tests/service-run.php` — state/session and URL helper tests (15 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (54 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation and debug-mode callback exception handling (27 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
@@ -62,18 +62,18 @@ The PHP 8.2/8.4 per-file report:
 | Source file | Covered / executable lines | Coverage |
 |---|---:|---:|
 | `Auth/Guard/KeycloakWebGuard.php` | 50 / 50 | 100.00% |
-| `Auth/KeycloakAccessToken.php` | 45 / 46 | 97.83% |
+| `Auth/KeycloakAccessToken.php` | 46 / 46 | 100.00% |
 | `Auth/KeycloakWebUserProvider.php` | 11 / 11 | 100.00% |
 | `Controllers/AuthController.php` | 25 / 25 | 100.00% |
 | `Exceptions/KeycloakCallbackException.php` | 4 / 4 | 100.00% |
-| `Exceptions/KeycloakCanException.php` | 1 / 2 | 50.00% |
+| `Exceptions/KeycloakCanException.php` | 1 / 1 | 100.00% |
 | `Facades/KeycloakWeb.php` | 2 / 2 | 100.00% |
-| `KeycloakWebGuardServiceProvider.php` | 35 / 40 | 87.50% |
-| `Middleware/KeycloakAuthenticated.php` | 1 / 2 | 50.00% |
+| `KeycloakWebGuardServiceProvider.php` | 36 / 36 | 100.00% |
+| `Middleware/KeycloakAuthenticated.php` | 1 / 1 | 100.00% |
 | `Middleware/KeycloakCan.php` | 7 / 7 | 100.00% |
-| `Middleware/KeycloakCanOne.php` | 7 / 8 | 87.50% |
-| `Models/KeycloakUser.php` | 12 / 17 | 70.59% |
-| `Services/KeycloakService.php` | 153 / 186 | 82.26% |
+| `Middleware/KeycloakCanOne.php` | 8 / 8 | 100.00% |
+| `Models/KeycloakUser.php` | 17 / 17 | 100.00% |
+| `Services/KeycloakService.php` | 186 / 186 | 100.00% |
 
 All 13 production PHP files are now loaded by at least one runner.
 The facade has a contract test for its registered service accessor. The
@@ -84,7 +84,7 @@ expected: the source declares `sss__construct()`, not PHP's
 or treated as a valid constructor. This remains a production finding; the
 test-only branch does not correct it.
 
-Current full matrix [47970612354](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47970612354), commit `ba6be50325554590476349d2525fd8c63c74121d`, reports **121 passed / 61 failed** on each PHP version (182 cases total). All 26 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
+Current full matrix [47971229687](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971229687), commit `d8afb952b33b76ee68070a3d43d3185fb712a735`, reports **124 passed / 61 failed** on each PHP version (185 cases total). All 29 cases added after the 156-case baseline pass. The 61 strict failures are unchanged production regressions. Lint and coverage-report generation succeed; CI remains red because security and correctness expectations are intentionally not weakened.
 
 
 To run locally with Xdebug installed:
@@ -547,8 +547,8 @@ Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak
 
 | PHP | Line coverage | Raw Xdebug branch edges | Multi-exit edges (heuristic) | Path coverage |
 |---|---:|---:|---:|---:|
-| 7.4 | 100.00% (386/386) | 77.05% (235/305) | 95.05% (173/182) | 38.28% (165/431) |
-| 8.2 | 100.00% (394/394) | 77.05% (235/305) | 95.05% (173/182) | 38.28% (165/431) |
-| 8.4 | 100.00% (394/394) | 74.48% (251/337) | 91.41% (181/198) | 31.07% (165/531) |
+| 7.4 | 100.00% (386/386) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (166/431) |
+| 8.2 | 100.00% (394/394) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (166/431) |
+| 8.4 | 100.00% (394/394) | 74.78% (252/337) | 91.92% (182/198) | 31.26% (166/531) |
 
-Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed.
+Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed. The latest residual multi-exit edges and their reachability classification are tracked in tests/COVERAGE-REACHABILITY.md.

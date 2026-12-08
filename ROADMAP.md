@@ -50,7 +50,7 @@ This workstream optimizes maintainability, runtime, diagnostic quality and confi
 **O5 — Coverage and completion review**
 - [x] Reconcile source-file inventory against files loaded by tests; list unobserved files explicitly (13/13 observed; none unobserved).
 - [x] Add branch coverage; Xdebug branch-edge and path data are available and validated on PHP 7.4, 8.2 and 8.4.
-- [ ] Re-run the complete matrix and compare test inventory, failures, coverage and duration with baseline.
+- [x] Re-run the complete matrix and compare test inventory, failures and coverage with baseline; duration comparison remains tracked in O4.
 - [x] Review final diff: tests/config/docs only; no `src/`, no default-branch changes, no PR/merge.
 
 ### Acceptance criteria
@@ -95,7 +95,7 @@ Exit: isolated, deterministic tests and one reliable suite command.
 - [x] Add an expected-failure regression for an ID token whose `nbf` is in the future; the current validator ignores this claim.
 - [x] Add expected-failure parser regressions for scalar JSON payloads and compact tokens with extra segments.
 - [x] Add an expected-failure Guard regression proving that unsigned access-token role claims cannot grant authorization.
-- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, unverified signatures, object-shaped `aud`, non-string audience-array entries, and empty `azp`.
+- [x] Add expected-failure ID-token regressions for missing/future/non-numeric/string `iat`, string `exp`, future/non-numeric `nbf`, missing/empty/non-string `sub`, missing expected issuer/audience, unverified signatures, object-shaped `aud`, non-string audience-array entries, and empty `azp`.
 - [ ] Establish whether signing keys are intended to come from configured `realm_public_key` or Discovery `jwks_uri`; then test signature verification, algorithm policy, `kid` selection and rotation. Production currently implements neither JWKS retrieval nor static-key verification.
 - [ ] Ensure role claims are trusted only after signature verification.
 
@@ -130,8 +130,8 @@ Exit: malformed remote responses never become trusted credentials or profiles.
 
 ## Phase 5 — Service helpers and middleware (medium)
 
-- [x] Cover absolute URLs, explicit ports and query-bearing URL joins; relative and scheme-less host semantics remain to be specified.
-- [ ] Cover state/session helper edge cases.
+- [x] Cover absolute, relative, scheme-less, host-only URLs, explicit ports, query merging (including embedded equals signs), and login/register/logout URL construction.
+- [x] Cover state/session creation, validation, mismatch, missing state and removal cases.
 - [ ] Test all-role/any-role middleware through a Laravel route pipeline.
 - [ ] Verify guard selection, exception rendering and guest behavior.
 
@@ -167,7 +167,7 @@ Exit: each production change has regression evidence and documented compatibilit
 
 The current inventory contains 182 defined cases across seven runners: token/model/provider 57, service 14, HTTP/OIDC 53, callback 12, Guard 27, middleware 7 and service-provider 12. This is a source-level count, not a passing-test count.
 
-Latest completed matrix: [47970612354](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47970612354), commit `ba6be50325554590476349d2525fd8c63c74121d`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 121 passed / 61 failed across 182 cases. Runner totals (passed/failed): token/model/provider 36/21, Service 14/0, HTTP/OIDC 28/25, Callback 6/6, Guard 18/9, Middleware 7/0 and Provider 12/0. The 26 cases added since the original 156-case baseline all pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.05% (235/305) on PHP 7.4/8.2 and 74.48% (251/337) on PHP 8.4. The additional multi-exit edge metric is 95.05% (173/182) on PHP 7.4/8.2 and 91.41% (181/198) on PHP 8.4. Path coverage: 38.28% (165/431) on PHP 7.4/8.2 and 31.07% (165/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
+Latest completed matrix: [47971229687](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47971229687), commit `d8afb952b33b76ee68070a3d43d3185fb712a735`. PHP 7.4, 8.2 and 8.4 completed lint and all seven runners with 124 passed / 61 failed across 185 cases. Runner totals (passed/failed): token/model/provider 37/21, Service 15/0, HTTP/OIDC 29/25, Callback 6/6, Guard 18/9, Middleware 7/0 and Provider 12/0. All 29 cases added since the original 156-case baseline pass; the 61 strict failures remain the same production regressions and have not been weakened. Line coverage is 100% on all runtimes: PHP 7.4 386/386, PHP 8.2 394/394, PHP 8.4 394/394. Raw Xdebug branch-edge coverage: 77.38% (236/305) on PHP 7.4/8.2 and 74.78% (252/337) on PHP 8.4. The additional multi-exit edge metric is 95.60% (174/182) on PHP 7.4/8.2 and 91.92% (182/198) on PHP 8.4. Path coverage: 38.52% (166/431) on PHP 7.4/8.2 and 31.26% (166/531) on PHP 8.4. Five KeycloakUser methods marked `@codeCoverageIgnore` are also explicitly exercised and verified to throw `BadMethodCallException`; they are outside Xdebug's executable-line denominator. No production files were changed; CI remains red because the same strict regression expectations expose existing defects.
 ### Contract compatibility follow-up
 
 - [x] Compare Guard, Authenticatable and UserProvider contract method sets in Laravel 5.8, 7, 8, 9, 10 and 11 source.
@@ -290,3 +290,5 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - New tests now cover preconfigured service constructor properties, relative/scheme-less/host-only URL handling, query fragments, login/register/logout URL construction, client-secret branches, Guzzle exception logging with/without request accessors, provider route enable/disable combinations, authenticated empty-role middleware behavior, empty user profiles, missing issuer/audience expectations, refresh token states and unsupported KeycloakUser methods.
 - The current 61 failing assertions are unchanged from the baseline; no production defect was fixed or masked. The latest matrix has 121 passed / 61 failed (182 total).
 - Remaining coverage work is concentrated in KeycloakService control-flow combinations, the remaining Xdebug multi-exit edges, and feasible path combinations. Exception-to-exit edges and loop exit paths must be assessed for actual reachability before adding tests solely to chase a percentage.
+- The latest raw Xdebug report still has 8 multi-exit edges not hit on PHP 7.4/8.2 and 16 on PHP 8.4. Several are exception-to-exit or loop-exit edges even though corresponding exception/no-match/empty-and-multi-item tests execute; see tests/COVERAGE-REACHABILITY.md before adding more tests solely to chase these counters.
+- Full line coverage is now achieved. The remaining coverage phase targets every feasible source-level conditional edge and the explicitly enumerated feasible path combinations. Xdebug path percentages remain diagnostic until runtime-specific opcode paths have been classified; do not treat every Xdebug path as a distinct business scenario.
