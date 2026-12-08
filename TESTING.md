@@ -23,7 +23,7 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [47996915412](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), commit
+CI run [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47996915412), commit
 [`7011e38`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7011e3879d22295173cc0e2fe7671c8037fa23ff), executed all
 214 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 80 failed**
 on each runtime. Per-runner results: token/model/provider 38/21, service
@@ -693,3 +693,16 @@ success, provider error, token-exchange exception, failed authentication and
 missing code; plus provider-error handling before state validation. Named-guard
 event payload assertions also fail. No production code or security assertion
 was changed.
+
+
+Refresh/session consistency regressions and fixture cleanup (2026-12-08):
+CI run [48002650481](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48002650481)
+re-ran all 214 dependency-free cases on PHP 7.4, 8.2 and 8.4. Each runtime
+reported 134 passed / 80 failed, with 36/40 in HTTP/OIDC; lint passed and
+executable-line coverage remained 100% (386/386 on PHP 7.4; 394/394 on PHP
+8.2/8.4). Two new strict session-integrity cases fail as intended: refreshed
+credentials remain in session after a replacement ID Token issuer mismatch,
+and after UserInfo returns HTTP 503. The test fixtures for these cases now
+share focused helpers; the UserInfo case also asserts the third request uses
+the refreshed bearer token. Laravel 12 integration remains 15 tests / 63
+assertions, 6 passed / 9 failed. No production source or assertion was changed.
