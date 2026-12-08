@@ -161,7 +161,7 @@ class KeycloakGuardIntegrationTest extends TestCase
         $this->bindSessionBackedCallbackService();
         $cookie = $this->app['config']->get('session.cookie');
 
-        \\Illuminate\\Support\\Facades\\Route::middleware('web')->get('/integration/session-state', function () {
+        \Illuminate\Support\Facades\Route::middleware('web')->get('/integration/session-state', function () {
             return response()->json([
                 'id' => session()->getId(),
                 'state' => session()->get('_keycloak_state'),
