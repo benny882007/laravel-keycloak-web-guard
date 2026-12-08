@@ -56,6 +56,7 @@ Exit: callback/session transitions are one-time and fail closed.
 ## Phase 4 — HTTP, Discovery and refresh (high)
 
 - [x] Add regression coverage for scalar Discovery JSON, invalid token endpoint types and malformed cached Discovery values.
+- [x] Add a strict regression proving that Discovery issuer substitution can redirect UserInfo to an untrusted endpoint; the current implementation fails this expectation.
 - [x] Add regression coverage for missing and non-string UserInfo endpoint values.
 - [ ] Validate Discovery object shape, issuer consistency and all required endpoint URLs before use.
 - [x] Cover cache hit/miss and malformed cached configuration.

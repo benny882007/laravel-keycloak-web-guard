@@ -5,10 +5,10 @@ the regression branch. Findings are not a substitute for runtime reproduction.
 
 **Execution update (2026-12-08):** all seven runners and lint have been executed
 in GitHub Actions on PHP 7.4, 8.2 and 8.4. The latest completed full matrix,
-[47951931042](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951931042),
-reports 95 passed / 46 failed (141 cases) on each runtime. The latest additions verify incomplete user-profile accessors, unchanged
+[47952446231](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47951931042),
+reports 95 passed / 47 failed (142 cases) on each runtime. The latest additions verify incomplete user-profile accessors, unchanged
 profile hydration into a configured provider model, and resolution of a
-fully qualified model name with a leading namespace separator; all pass. References below saying a test
+fully qualified model name with a leading namespace separator; all pass. A new Discovery issuer-substitution test fails on all three runtimes. References below saying a test
 has not yet run are historical notes superseded by this execution update;
 current per-finding status is in `tests/FAILURE-TRIAGE.md`.
 
@@ -58,6 +58,17 @@ decoded, not cryptographically authenticated by this class.
 but `getKey()` and `getAuthIdentifier()` return the separate protected
 property `$email`, which is never assigned. The model's authentication
 identifier is therefore null for ordinary profiles.
+
+### High: OpenID Discovery issuer and UserInfo endpoint are not bound to the configured realm
+
+`KeycloakService::getOpenIdConfiguration()` trusts the Discovery document's
+`issuer` and endpoint values. `getUserProfile()` then uses that returned
+issuer as the expected ID-token issuer and sends the UserInfo request to the
+returned endpoint. A substituted Discovery response can therefore provide an
+attacker-controlled issuer and UserInfo endpoint; a token carrying the same
+untrusted issuer claim passes the current comparison and the returned profile
+is accepted. A strict regression test reproduces this behavior. Production
+code remains unchanged on the test-only branch.
 
 ### High: userinfo subject mismatch is ignored
 
