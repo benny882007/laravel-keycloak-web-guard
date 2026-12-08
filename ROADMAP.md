@@ -399,3 +399,10 @@ Detailed recommendation matrix: [tests/RECOMMENDED-TESTS.md](tests/RECOMMENDED-T
 - [ ] Run OpenID Foundation RP conformance tests against a disposable Keycloak realm/test client.
 
 Do not turn unsupported features into passing tests by relaxing assertions. Keep protocol requirements, package security policy and future feature proposals separately labeled.
+
+## Dependency compatibility follow-up
+
+- [x] Add real Guzzle 7 request/response contract tests, independently of the dependency-free fake-client runner.
+- [x] Verify Composer security policy for the declared Guzzle 6.5 range.
+- [ ] Resolve the declared Guzzle 6.5 support policy with explicit approval: either remove that production compatibility claim or identify a safe maintained alternative. Do not bypass Composer security advisories to keep the old range installable.
+- [ ] Extend the real-client contract suite to any future supported Guzzle major/minor range after dependency review.
