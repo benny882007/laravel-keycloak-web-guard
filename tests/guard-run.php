@@ -499,6 +499,17 @@ require_once __DIR__ . '/TestReporter.php';
         guardAssertSame('second-access', \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$savedToken['access_token'] ?? null);
     });
 
+    guardTest('does not coerce numeric entries in mixed role arrays into string grants', function () use ($provider): void {
+        $guard = newGuard($provider);
+        $guard->setUser(new class implements \Illuminate\Contracts\Auth\Authenticatable {});
+        \Vizir\KeycloakWebGuard\Facades\KeycloakWeb::$storedToken = roleToken([
+            'resource_access' => ['web-client' => ['roles' => [123, 'reader']]],
+            'realm_access' => [],
+        ]);
+
+        guardAssertSame(false, $guard->hasRole(['123']));
+    });
+
     guardTest('reuses a successfully authenticated user on repeated check calls', function (): void {
         $user = new class implements \Illuminate\Contracts\Auth\Authenticatable {};
         $providerWithCounter = new class($user) implements \Illuminate\Contracts\Auth\UserProvider {
