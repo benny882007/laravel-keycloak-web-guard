@@ -54,9 +54,23 @@ key: `config/keycloak-web.php` exposes `realm_public_key`, the environment
 variable is `KEYCLOAK_REALM_PUBLIC_KEY`, and the config/README identify the
 Keycloak Realm Settings RS256 public key. The production source does not read
 this setting or verify with it. Static RS256 verification is therefore the
-documented but unimplemented contract. The source also has no `jwks_uri`
-retrieval, key-set cache or rotation handling; those are not current package
-requirements. README calls the environment value a string copied from Realm Settings > Keys > RS256 > Public Key. That wording does not define whether the copied value is bare base64 or PEM. Keycloak 23.0.7's legacy adapter guide is itself ambiguous: its example shows a base64-looking value without PEM markers, while the option description calls the value PEM. That adapter setting is separate from this package's environment variable, so it does not settle this package's input contract. Keep the encoding unresolved until verified against the package's intended consumer/API; do not generate positive signed fixtures from an assumed conversion. Do not impose JWKS rotation or mandatory `kid` selection on the static-key contract.
+documented but unimplemented contract.
+
+A source/dependency inspection confirms there is no existing key parser or
+verification consumer from which to infer the input encoding. `composer.json`
+declares Guzzle as the package's only runtime dependency, and `composer.lock`
+contains no dedicated JWT/JWS/JWK or PHP cryptography library. The current
+`KeycloakAccessToken::parseToken()` only splits the compact token, Base64URL-
+decodes its second segment and JSON-decodes the payload; it does not parse the
+JOSE header or signature. The configured static key is not passed to any
+parser or verifier. Consequently, the repository itself provides no evidence
+that `KEYCLOAK_REALM_PUBLIC_KEY` should be bare base64, PEM, or another form.
+
+The source also has no `jwks_uri` retrieval, key-set cache or rotation
+handling; those are not current package requirements. README calls the
+environment value a string copied from Realm Settings > Keys > RS256 > Public
+Key. That wording does not define whether the copied value is bare base64 or
+PEM. Keycloak 23.0.7's legacy adapter guide is itself ambiguous: its example shows a base64-looking value without PEM markers, while the option description calls the value PEM. That adapter setting is separate from this package's environment variable, so it does not settle this package's input contract. Keep the encoding unresolved until verified against the package's intended consumer/API; do not generate positive signed fixtures from an assumed conversion. Do not impose JWKS rotation or mandatory `kid` selection on the static-key contract.
 
 Keycloak's current Server Administration Guide documents active and passive
 realm keys and recommends regular rotation; passive keys remain available to
