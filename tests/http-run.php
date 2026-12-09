@@ -334,6 +334,22 @@ httpTest('includes the configured client secret in refresh and invalidation requ
     httpAssertSame('configured-secret', $client->requests[1][2]['form_params']['client_secret'] ?? null);
 });
 
+httpTest('omits the client secret from refresh-token invalidation when it is not configured', function (): void {
+    $client = new FakeKeycloakHttpClient([
+        discoveryResponse(),
+        new FakeKeycloakResponse(204, ''),
+    ]);
+    $service = httpService($client);
+
+    httpAssertSame(true, $service->invalidateRefreshToken('refresh-value'));
+    httpAssertSame('POST', $client->requests[1][0]);
+    httpAssertSame('https://identity.example/logout', $client->requests[1][1]);
+    httpAssertSame([
+        'client_id' => 'client',
+        'refresh_token' => 'refresh-value',
+    ], $client->requests[1][2]['form_params']);
+});
+
 httpTest('logs Guzzle errors with a response when the exception has no request accessor', function (): void {
     $client = new FakeKeycloakHttpClient([
         discoveryResponse(),
