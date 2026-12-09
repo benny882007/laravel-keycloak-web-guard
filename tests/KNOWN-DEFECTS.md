@@ -1,5 +1,7 @@
 # Known regression defects and triage
 
+Русская версия: [KNOWN-DEFECTS-RU.md](KNOWN-DEFECTS-RU.md). Общее руководство по тестированию на русском: [../TESTING-RU.md](../TESTING-RU.md).
+
 This is a test-only triage inventory, not a diagnosis of every production root cause
 and not authorization to change production code.
 
