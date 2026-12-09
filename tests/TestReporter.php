@@ -45,7 +45,7 @@ final class TestReporter
         return 'PASS';
     }
 
-    public static function failed(string $name, \\Throwable $exception): string
+    public static function failed(string $name, \Throwable $exception): string
     {
         $expected = self::expected($name);
         if ($expected !== null && in_array(get_class($exception), $expected['types'], true)) {

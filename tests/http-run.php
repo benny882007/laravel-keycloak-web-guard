@@ -135,9 +135,9 @@ function httpTest(string $name, callable $callback): void
         \Illuminate\Support\Facades\Cache::reset();
         session()->reset();
         $callback();
-                    $status = \\TestReporter::passed($name);
-        } catch (\\Throwable $exception) {
-            $status = \\TestReporter::failed($name, $exception);
+                    $status = \TestReporter::passed($name);
+        } catch (\Throwable $exception) {
+            $status = \TestReporter::failed($name, $exception);
         }
 
         if ($status === 'PASS' || $status === 'XFAIL') {
@@ -1428,4 +1428,4 @@ httpTest('does not use a refreshed token with a non-string access token', functi
 });
 
 \TestReporter::summary('HTTP', $passed, $failed);
-exit(\\TestReporter::exitCode());
+exit(\TestReporter::exitCode());

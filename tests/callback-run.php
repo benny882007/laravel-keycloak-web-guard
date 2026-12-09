@@ -193,9 +193,9 @@ require_once __DIR__ . '/TestReporter.php';
         try {
 
             $callback();
-                        $status = \\TestReporter::passed($name);
-        } catch (\\Throwable $exception) {
-            $status = \\TestReporter::failed($name, $exception);
+                        $status = \TestReporter::passed($name);
+        } catch (\Throwable $exception) {
+            $status = \TestReporter::failed($name, $exception);
         }
 
         if ($status === 'PASS' || $status === 'XFAIL') {
@@ -346,5 +346,5 @@ require_once __DIR__ . '/TestReporter.php';
     });
 
     \TestReporter::summary('Callback', $passed, $failed);
-    exit(\\TestReporter::exitCode());
+    exit(\TestReporter::exitCode());
 }

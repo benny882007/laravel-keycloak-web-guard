@@ -156,7 +156,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_callback_consumes_state_after_success_and_rejects_replay(): void
     {
-        $this->expectKnownFailure('callback_consumes_state_after_success_and_rejects_replay', 'Failed asserting that \\'integration-state\\' is null.', function (): void {
+        $this->expectKnownFailure('callback_consumes_state_after_success_and_rejects_replay', 'Failed asserting that \'integration-state\' is null.', function (): void {
         $this->bindSessionBackedCallbackService();
         $this->get('/login')->assertRedirect();
         $this->assertSame('integration-state', session()->get('_keycloak_state'));
@@ -170,7 +170,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_callback_consumes_state_when_provider_returns_an_error(): void
     {
-        $this->expectKnownFailure('callback_consumes_state_when_provider_returns_an_error', 'Failed asserting that \\'integration-state\\' is null.', function (): void {
+        $this->expectKnownFailure('callback_consumes_state_when_provider_returns_an_error', 'Failed asserting that \'integration-state\' is null.', function (): void {
         $this->bindSessionBackedCallbackService();
         $this->get('/login')->assertRedirect();
         $this->assertSame('integration-state', session()->get('_keycloak_state'));
@@ -206,7 +206,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_callback_consumes_state_when_token_exchange_throws(): void
     {
-        $this->expectKnownFailure('callback_consumes_state_when_token_exchange_throws', 'Failed asserting that \\'integration-state\\' is null.', function (): void {
+        $this->expectKnownFailure('callback_consumes_state_when_token_exchange_throws', 'Failed asserting that \'integration-state\' is null.', function (): void {
         $this->bindSessionBackedCallbackService(true);
         $this->get('/login')->assertRedirect();
         $this->assertSame('integration-state', session()->get('_keycloak_state'));
@@ -220,7 +220,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_callback_consumes_state_when_authentication_fails(): void
     {
-        $this->expectKnownFailure('callback_consumes_state_when_authentication_fails', 'Failed asserting that \\'integration-state\\' is null.', function (): void {
+        $this->expectKnownFailure('callback_consumes_state_when_authentication_fails', 'Failed asserting that \'integration-state\' is null.', function (): void {
         $this->bindSessionBackedCallbackService();
         Auth::shouldReceive('validate')->once()->andReturn(false);
 
@@ -253,7 +253,7 @@ class KeycloakGuardIntegrationTest extends TestCase
 
     public function test_callback_consumes_state_when_authorization_code_is_missing(): void
     {
-        $this->expectKnownFailure('callback_consumes_state_when_authorization_code_is_missing', 'Failed asserting that \\'integration-state\\' is null.', function (): void {
+        $this->expectKnownFailure('callback_consumes_state_when_authorization_code_is_missing', 'Failed asserting that \'integration-state\' is null.', function (): void {
         $this->bindSessionBackedCallbackService();
         $this->get('/login')->assertRedirect();
         $this->assertSame('integration-state', session()->get('_keycloak_state'));
@@ -355,16 +355,16 @@ class KeycloakGuardIntegrationTest extends TestCase
     {
         try {
             $scenario();
-        } catch (\\PHPUnit\\Framework\\AssertionFailedError $exception) {
+        } catch (\PHPUnit\Framework\AssertionFailedError $exception) {
             if (strpos($exception->getMessage(), $messageFragment) === false) {
                 throw $exception;
             }
-            fwrite(STDOUT, "XFAIL: {$id} — known integration defect reproduced\\n");
+            fwrite(STDOUT, "XFAIL: {$id} — known integration defect reproduced\n");
             $this->addToAssertionCount(1);
             return;
         }
 
-        fwrite(STDOUT, "XPASS: {$id} — expected defect no longer reproduced; review required\\n");
+        fwrite(STDOUT, "XPASS: {$id} — expected defect no longer reproduced; review required\n");
         $this->fail('XPASS: ' . $id . ' — remove the expected-failure wrapper after reviewing the fix.');
     }
 }

@@ -21,9 +21,9 @@ function serviceTest(string $name, callable $callback): void
         session()->reset();
         \Illuminate\Support\Facades\Cache::reset();
         $callback();
-                    $status = \\TestReporter::passed($name);
-        } catch (\\Throwable $exception) {
-            $status = \\TestReporter::failed($name, $exception);
+                    $status = \TestReporter::passed($name);
+        } catch (\Throwable $exception) {
+            $status = \TestReporter::failed($name, $exception);
         }
 
         if ($status === 'PASS' || $status === 'XFAIL') {
@@ -187,4 +187,4 @@ serviceTest('preserves equals signs inside existing query values', function (): 
 });
 
 \TestReporter::summary('Service', $passed, $failed);
-exit(\\TestReporter::exitCode());
+exit(\TestReporter::exitCode());

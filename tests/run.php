@@ -32,9 +32,9 @@ function test(string $name, callable $callback): void
     try {
 
         $callback();
-                    $status = \\TestReporter::passed($name);
-        } catch (\\Throwable $exception) {
-            $status = \\TestReporter::failed($name, $exception);
+                    $status = \TestReporter::passed($name);
+        } catch (\Throwable $exception) {
+            $status = \TestReporter::failed($name, $exception);
         }
 
         if ($status === 'PASS' || $status === 'XFAIL') {
@@ -902,4 +902,4 @@ test('rejects an empty authorized-party claim even with a single audience', func
 });
 
 \TestReporter::summary('Token/Model/Provider', $passed, $failed);
-exit(\\TestReporter::exitCode());
+exit(\TestReporter::exitCode());
