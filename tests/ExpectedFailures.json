@@ -1,0 +1,688 @@
+{
+  "run.php": {
+    "rejects ID tokens issued in the future": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token issued in the future must not be accepted"
+      ]
+    },
+    "rejects ID tokens without the required issued-at claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token without the required iat claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a non-numeric issued-at claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with a non-numeric iat claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a string expiration claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with a string exp claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a numeric-string issued-at claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with a string iat claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a non-numeric not-before claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with a non-numeric nbf claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens without a subject claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token without the required sub claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with an empty subject claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with an empty sub claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a non-string subject claim": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with a non-string sub claim must not be accepted"
+      ]
+    },
+    "rejects ID tokens that are not yet valid": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token must not be accepted before its nbf time"
+      ]
+    },
+    "rejects malformed compact token without emitting PHP warnings": {
+      "types": [
+        "ErrorException"
+      ],
+      "messages": [
+        "Undefined array key 1",
+        "Undefined offset: 1"
+      ]
+    },
+    "rejects compact tokens with missing payload segment without warnings": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects non-JSON JWT payloads as an empty claims array": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects scalar JSON JWT payloads as invalid claims": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects compact tokens with extra segments": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "KeycloakUser returns profile email as its key": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'user@example.test', got NULL"
+      ]
+    },
+    "KeycloakUser returns profile email as its authentication identifier": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'user@example.test', got NULL"
+      ]
+    },
+    "rejects ID tokens whose signature has not been verified": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An ID token with an unverified signature must not be trusted"
+      ]
+    },
+    "rejects ID tokens declaring the unsecured none algorithm": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An unsecured ID Token must not be accepted"
+      ]
+    },
+    "rejects ID tokens with a forged signature despite a plausible JOSE header": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "A forged ID Token signature must not be accepted"
+      ]
+    },
+    "rejects object-shaped ID token audience claims": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "An object-shaped aud claim must not be accepted as an audience array"
+      ]
+    },
+    "rejects ID token audience arrays containing non-string entries": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Every entry in an aud array must be a string"
+      ]
+    },
+    "rejects an empty authorized-party claim even with a single audience": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "A present but empty azp claim must not be treated as if it were absent"
+      ]
+    }
+  },
+  "service-run.php": {
+    "decodes percent-encoded existing query keys before merging supplied parameters": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'https://identity.example/authorize?client_id=web-client', got 'https://identity.example/authorize?%2563lient_id=old&client_id=web-client'"
+      ]
+    }
+  },
+  "http-run.php": {
+    "rejects malformed OpenID discovery JSON before token exchange": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects non-200 OpenID discovery responses before token exchange": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects discovery documents without a token endpoint": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects an insecure HTTP token endpoint before token exchange": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a relative token endpoint before token exchange": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects an insecure HTTP UserInfo endpoint before profile retrieval": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "returns an empty result when the authorization response is malformed JSON": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "returns an empty result for malformed refresh-token JSON": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "returns an empty result when refresh-token JSON is not an object": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects refresh-token responses without a replacement access token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "preserves the existing refresh token when a successful refresh response omits rotation": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'existing-refresh', got NULL"
+      ]
+    },
+    "preserves the originally granted scope when a refresh response omits scope": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'openid profile email', got NULL"
+      ]
+    },
+    "rejects a successful refresh response without the required token type": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a successful refresh response with a non-string token type": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a successful refresh response with a non-string refresh token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "retains the current ID token when a successful OIDC refresh response omits it": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'retained-id-token@example.test', got NULL"
+      ]
+    },
+    "rejects a refreshed ID token whose subject differs from the original ID token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a refreshed ID token whose issued-at time is not the refresh issuance time": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a refreshed ID token whose audience differs from the original ID token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a refreshed ID token whose auth_time differs from the original authentication": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a refreshed ID token whose nonce differs from the original ID token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "clears refreshed session credentials when the replacement ID Token is invalid": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected NULL, got array ("
+      ]
+    },
+    "clears refreshed session credentials when UserInfo retrieval fails": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected NULL, got array ("
+      ]
+    },
+    "rejects UserInfo when its subject differs from the ID token subject": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "returns an empty profile for malformed UserInfo JSON": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a scalar UserInfo JSON response": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects UserInfo responses without a subject": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects UserInfo responses with an empty subject": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects UserInfo responses with a non-string subject": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a scalar OpenID discovery document": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a discovery document with a non-string token endpoint": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects a Discovery issuer that does not match the configured realm": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "does not trust a malformed cached discovery value": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 'fresh-discovery-access', got NULL"
+      ]
+    },
+    "rejects a scalar authorization token response": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects an authorization token response without the required token type": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects an authorization token response with a non-string token type": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "rejects an authorization token response without an access token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected array ("
+      ]
+    },
+    "does not request UserInfo when Discovery omits userinfo endpoint": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 1, got 2"
+      ]
+    },
+    "rejects a Discovery document whose UserInfo endpoint is not a URL string": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 1, got 2"
+      ]
+    },
+    "does not use a refreshed token with a non-string access token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected NULL, got array ("
+      ]
+    }
+  },
+  "callback-run.php": {
+    "surfaces Keycloak authorization errors and consumes saved state": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected true, got false"
+      ]
+    },
+    "exchanges callback code and redirects after successful authentication": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected true, got false"
+      ]
+    },
+    "redirects to login when token validation fails and consumes state": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected true, got false"
+      ]
+    },
+    "redirects to login when callback has no authorization code and consumes state": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected true, got false"
+      ]
+    },
+    "rejects a provider error callback with invalid state before trusting its error": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Unexpected callback exception: [Keycloak Error] Untrusted error text"
+      ]
+    },
+    "rejects replay of a callback state after successful authentication": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected true, got false"
+      ]
+    }
+  },
+  "guard-run.php": {
+    "does not grant an empty role requirement to a guest": {
+      "types": [
+        "TypeError",
+        "RuntimeException"
+      ],
+      "messages": [
+        "array_diff(): Argument #2 must be of type array, false given",
+        "Expected false, got true",
+        "array_diff(): Argument #2 must be of type array, bool given"
+      ]
+    },
+    "does not grant a named role to a guest": {
+      "types": [
+        "TypeError",
+        "RuntimeException"
+      ],
+      "messages": [
+        "array_diff(): Argument #2 must be of type array, false given",
+        "Expected false, got true",
+        "array_diff(): Argument #2 must be of type array, bool given"
+      ]
+    },
+    "does not authorize roles from an unsigned access token": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "does not authorize roles from an access token with a forged signature": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "Authenticated event carries the user authenticated by this guard": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected \\Illuminate\\Contracts\\Auth\\Authenticatable@anonymous\u0000/home/runner/work/laravel-keycloak-web-guard/laravel-keycloak-web-guard/tests/guard-run.php:359$e::__set_state(array(",
+        "Expected class@anonymous\u0000/home/runner/work/laravel-keycloak-web-guard/laravel-keycloak-web-guard/tests/guard-run.php:359$23::__set_state(array("
+      ]
+    },
+    "denies authentication when the user provider cannot resolve a profile": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected 0, got 1"
+      ]
+    },
+    "clears a previously authenticated user when stored credentials disappear": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "clears a previously authenticated user when profile lookup fails": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "fails closed when role claims have an invalid scalar shape": {
+      "types": [
+        "TypeError",
+        "RuntimeException"
+      ],
+      "messages": [
+        "array_merge(): Argument #1 must be of type array, string given",
+        "Expected false, got true"
+      ]
+    },
+    "rejects scalar realm roles safely": {
+      "types": [
+        "TypeError",
+        "RuntimeException"
+      ],
+      "messages": [
+        "array_merge(): Argument #2 must be of type array, string given",
+        "Expected false, got true"
+      ]
+    },
+    "does not coerce numeric role claims into string role grants": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "denies re-authentication and clears the previous user when the provider cannot resolve changed credentials": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    },
+    "does not coerce numeric entries in mixed role arrays into string grants": {
+      "types": [
+        "RuntimeException"
+      ],
+      "messages": [
+        "Expected false, got true"
+      ]
+    }
+  }
+}

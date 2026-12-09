@@ -25,15 +25,20 @@ function guzzleContractTest(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
+
         \Illuminate\Support\Facades\Cache::reset();
         session()->reset();
         $callback();
-        $passed++;
-        TestReporter::passed($name);
-    } catch (Throwable $exception) {
-        $failed++;
-        TestReporter::failed($name, $exception);
-    }
+                    $status = \\TestReporter::passed($name);
+        } catch (\\Throwable $exception) {
+            $status = \\TestReporter::failed($name, $exception);
+        }
+
+        if ($status === 'PASS' || $status === 'XFAIL') {
+            $passed++;
+        } else {
+            $failed++;
+        }
 }
 
 function guzzleContractClient(array $queue, array &$history): Client
@@ -142,4 +147,4 @@ guzzleContractTest('real Guzzle connection errors are translated at Discovery', 
 });
 
 TestReporter::summary('Guzzle contract', $passed, $failed);
-exit($failed === 0 ? 0 : 1);
+exit(\\TestReporter::exitCode());

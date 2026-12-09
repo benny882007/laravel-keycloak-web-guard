@@ -88,10 +88,13 @@ jobs:
           {
             echo "## Regression results — PHP ${{ matrix.php }}"
             echo ""
-            echo "| Runner | Passed | Failed |"
+            echo "| Runner | Accepted (PASS + XFAIL) | Needs review (XPASS + FAIL) |"
             echo "|---|---:|---:|"
             grep -aE "^(Token/Model/Provider|Service|HTTP|Callback|Guard|Middleware|Provider) result:" "$log" |
               sed -E "s/^([^:]+): ([0-9]+) passed, ([0-9]+) failed$/| \\1 | \\2 | \\3 |/"
+            echo ""
+            echo "Detailed test classifications:"
+            grep -aE "^(Token/Model/Provider|Service|HTTP|Callback|Guard|Middleware|Provider) detail:" "$log" || true
             echo ""
             echo "Lint and coverage status:"
             grep -aE "^(LINT_EXIT|Observed line coverage:|Branch-edge coverage:|Path coverage:|COVERAGE_REPORT_EXIT)" "$log" || true

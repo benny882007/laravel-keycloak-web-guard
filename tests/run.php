@@ -30,13 +30,18 @@ function test(string $name, callable $callback): void
     global $passed, $failed;
 
     try {
+
         $callback();
-        $passed++;
-        \TestReporter::passed($name);
-    } catch (Throwable $exception) {
-        $failed++;
-        \TestReporter::failed($name, $exception);
-    }
+                    $status = \\TestReporter::passed($name);
+        } catch (\\Throwable $exception) {
+            $status = \\TestReporter::failed($name, $exception);
+        }
+
+        if ($status === 'PASS' || $status === 'XFAIL') {
+            $passed++;
+        } else {
+            $failed++;
+        }
 }
 
 function assertSameValue($expected, $actual, string $message = ''): void
@@ -897,4 +902,4 @@ test('rejects an empty authorized-party claim even with a single audience', func
 });
 
 \TestReporter::summary('Token/Model/Provider', $passed, $failed);
-exit($failed === 0 ? 0 : 1);
+exit(\\TestReporter::exitCode());

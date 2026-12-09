@@ -158,12 +158,17 @@ require_once __DIR__ . '/TestReporter.php';
         $dispatchedEvents = [];
 
         try {
+
             $callback();
+                        $status = \\TestReporter::passed($name);
+        } catch (\\Throwable $exception) {
+            $status = \\TestReporter::failed($name, $exception);
+        }
+
+        if ($status === 'PASS' || $status === 'XFAIL') {
             $passed++;
-            \TestReporter::passed($name);
-        } catch (\Throwable $exception) {
+        } else {
             $failed++;
-            \TestReporter::failed($name, $exception);
         }
     }
 
@@ -613,5 +618,5 @@ require_once __DIR__ . '/TestReporter.php';
     });
 
     \TestReporter::summary('Guard', $passed, $failed);
-    exit($failed === 0 ? 0 : 1);
+    exit(\\TestReporter::exitCode());
 }

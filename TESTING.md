@@ -846,3 +846,24 @@ The full Laravel integration suite ran: 15 tests / 63 assertions, 6 passed /
 9 strict regression failures. The three Guzzle 7 matrix jobs also passed
 again; all three dependency-free regression jobs remain red on documented
 strict expectations.
+
+
+## Expected-failure reporting
+
+Known baseline defects are reported as **XFAIL** only when the exact runner and
+test name match the registry and the thrown exception class/message prefix
+matches a fingerprint captured on PHP 7.4, 8.2 and 8.4. XFAIL is accepted in the
+runner exit status but remains visible in logs and summaries.
+
+If a registered test passes, it is reported as **XPASS** and the runner exits
+non-zero. This requires reviewing the implementation and test contract, then
+removing the expected-failure entry so the test returns to ordinary PASS. An
+unregistered failure or a mismatched exception fingerprint remains **FAIL**.
+Syntax/lint errors, setup failures and coverage-reporting errors are never
+classified as XFAIL.
+
+The Laravel 12/Testbench integration suite applies the same policy to its nine
+confirmed baseline assertion failures: only the expected PHPUnit assertion
+message is accepted. Any different exception/assertion remains a real failure;
+a fixed assertion becomes XPASS and fails pending review. Guzzle contract tests
+have no expected failures and remain ordinary PASS/FAIL checks.
