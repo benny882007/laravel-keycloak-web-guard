@@ -6,8 +6,8 @@ and not authorization to change production code.
 ## Scope and evidence
 
 - Branch: `test/unit-baseline`.
-- Baseline commit: `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`.
-- CI: [run 48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
+- Baseline commit: `2f7ecaa68d978c1709e87f1dac777298fbd47cb7`.
+- CI: [run 48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199).
 - 83 XFAIL cases from the seven standalone runners plus 9 XFAIL cases from
   Laravel 12/Testbench integration: **92 known failing expectations**.
 - The standalone runner entries are matched through
@@ -303,8 +303,8 @@ by the current baseline.
 
 ## Latest verification notes
 
-The current baseline is commit `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`,
-CI run [48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
+The current baseline is commit `2f7ecaa68d978c1709e87f1dac777298fbd47cb7`,
+CI run [48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199).
 The 92 XFAIL expectations (83 standalone + 9 Laravel integration) reproduce
 without XPASS or unexpected FAIL.
 

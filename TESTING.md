@@ -28,8 +28,8 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642),
-commit [`2a9c576`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2a9c576649d1256c4febbc48e1e0fdd38b2ddf09),
+CI run [48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199),
+commit [`2f7ecaa`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2f7ecaa68d978c1709e87f1dac777298fbd47cb7),
 completed successfully on PHP 7.4, 8.2 and 8.4.
 
 | Runner | PASS | XFAIL | XPASS | FAIL |
@@ -895,8 +895,8 @@ assertion failures.
 
 ## Verification refresh — 2026-12-09
 
-Latest verified baseline: commit `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`,
-[CI run 48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
+Latest verified baseline: commit `2f7ecaa68d978c1709e87f1dac777298fbd47cb7`,
+[CI run 48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199).
 All seven dependency-free runners, three Guzzle 7 jobs and Laravel 12 integration
 job completed successfully. Standalone totals remain 218 (135 PASS, 83 XFAIL)
 per PHP runtime; Guzzle is 4/4 PASS per runtime; Laravel integration is 6 PASS
