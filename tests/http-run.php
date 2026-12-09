@@ -336,7 +336,9 @@ httpTest('includes the configured client secret in refresh and invalidation requ
 
 httpTest('omits the client secret from refresh-token invalidation when it is not configured', function (): void {
     $client = new FakeKeycloakHttpClient([
-        discoveryResponse(),
+        new FakeKeycloakResponse(200, json_encode([
+            'end_session_endpoint' => 'https://identity.example/logout',
+        ])),
         new FakeKeycloakResponse(204, ''),
     ]);
     $service = httpService($client);
