@@ -1,0 +1,229 @@
+# Known regression defects and triage
+
+This is a test-only triage inventory, not a diagnosis of every production root cause
+and not authorization to change production code.
+
+## Scope and evidence
+
+- Branch: `test/unit-baseline`.
+- Baseline commit: `9832c4d71ec3ec3357d8de24f769e9d443e2e29d`.
+- CI: [run 48220318423](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220318423).
+- 83 XFAIL cases from the seven standalone runners plus 9 XFAIL cases from
+  Laravel 12/Testbench integration: **92 known failing expectations**.
+- The standalone runner entries are matched through
+  [ExpectedFailures.json](ExpectedFailures.json). Integration entries are
+  guarded by exact PHPUnit assertion-message checks in
+  [Integration/KeycloakGuardIntegrationTest.php](Integration/KeycloakGuardIntegrationTest.php).
+- Each XFAIL was observed on the current baseline. A green CI means these
+  registered defects were reproduced as expected; it does not mean they are fixed.
+
+Priority is a triage order based on potential security/identity impact, not a
+claim that every item in a group has the same root cause. Test names are exact
+source identifiers. See [TEST-CATALOG.md](TEST-CATALOG.md) for each check's
+individual purpose and expected behavior.
+
+## Priority summary
+
+| Priority | Area | XFAIL | Reason |
+|---|---|---:|---|
+| P0 | Token authenticity | 5 | Forged or unsigned tokens must never establish identity or roles |
+| P0 | OAuth callback and state | 13 | State validation, replay protection and session cleanup protect the login transaction |
+| P1 | JWT structure and claims | 18 | Strict protocol claim and token-shape validation |
+| P1 | Discovery and endpoint trust | 12 | Metadata must be validated before using remote endpoints |
+| P1 | Token, refresh and UserInfo | 28 | Token continuity, identity binding and safe session updates |
+| P1 | Guard authorization and identity state | 11 | Fail-closed role decisions and stale-user cleanup |
+| P1 | Laravel named-guard events | 2 | Correct guard/user identity in framework events |
+| P2 | User model identifier mapping | 2 | Laravel user-key/authentication identifier contract |
+| P2 | URL query parameter merging | 1 | Correct decoding and merging of query parameters |
+| **Total** | | **92** | |
+
+## Triage details
+
+### P0 — Token authenticity — 5
+
+**Риск:** пакет принимает токен без доказанной подлинности или извлекает роли из неподтверждённого access token. Это может привести к подмене пользователя или повышению привилегий. **Что требуется:** определить точный контракт проверки подписи, формат `KEYCLOAK_REALM_PUBLIC_KEY` и допустимый алгоритм; затем добавить положительный signed fixture и негативные проверки подписи. Текущий документированный статический ключ не даёт оснований автоматически предполагать JWKS/kid rotation.
+
+| Runner | Exact test name |
+|---|---|
+| `run.php` | `rejects ID tokens whose signature has not been verified` |
+| `run.php` | `rejects ID tokens declaring the unsecured none algorithm` |
+| `run.php` | `rejects ID tokens with a forged signature despite a plausible JOSE header` |
+| `guard-run.php` | `does not authorize roles from an unsigned access token` |
+| `guard-run.php` | `does not authorize roles from an access token with a forged signature` |
+
+### P0 — OAuth callback and state — 13
+
+**Риск:** нарушение одноразовости или проверки OAuth state, обработка ошибки провайдера до проверки state либо неочищенное состояние сессии после завершения callback. **Что требуется:** проверить привязку state к инициировавшей сессии, проверку до доверия callback-параметрам и удаление state на каждом терминальном пути. Нужны независимые сценарии успеха, provider error, отсутствующего code, token-exchange failure, authentication failure и replay.
+
+| Runner | Exact test name |
+|---|---|
+| `callback-run.php` | `surfaces Keycloak authorization errors and consumes saved state` |
+| `callback-run.php` | `exchanges callback code and redirects after successful authentication` |
+| `callback-run.php` | `redirects to login when token validation fails and consumes state` |
+| `callback-run.php` | `redirects to login when callback has no authorization code and consumes state` |
+| `callback-run.php` | `rejects a provider error callback with invalid state before trusting its error` |
+| `callback-run.php` | `rejects replay of a callback state after successful authentication` |
+| `Laravel integration` | `test_callback_consumes_state_after_success_and_rejects_replay` |
+| `Laravel integration` | `test_callback_consumes_state_when_provider_returns_an_error` |
+| `Laravel integration` | `test_callback_replay_after_provider_error_is_rejected_as_invalid_state` |
+| `Laravel integration` | `test_callback_consumes_state_when_token_exchange_throws` |
+| `Laravel integration` | `test_callback_consumes_state_when_authentication_fails` |
+| `Laravel integration` | `test_provider_error_is_not_processed_before_state_validation` |
+| `Laravel integration` | `test_callback_consumes_state_when_authorization_code_is_missing` |
+
+### P1 — JWT structure and claims — 18
+
+**Риск:** некорректная структура compact JWT или недопустимые значения `exp`, `iat`, `nbf`, `sub`, `aud` и `azp` могут пройти дальше валидации. **Что требуется:** строгая проверка формы claims и временных границ после криптографической аутентификации токена.
+
+| Runner | Exact test name |
+|---|---|
+| `run.php` | `rejects ID tokens issued in the future` |
+| `run.php` | `rejects ID tokens without the required issued-at claim` |
+| `run.php` | `rejects ID tokens with a non-numeric issued-at claim` |
+| `run.php` | `rejects ID tokens with a string expiration claim` |
+| `run.php` | `rejects ID tokens with a numeric-string issued-at claim` |
+| `run.php` | `rejects ID tokens with a non-numeric not-before claim` |
+| `run.php` | `rejects ID tokens without a subject claim` |
+| `run.php` | `rejects ID tokens with an empty subject claim` |
+| `run.php` | `rejects ID tokens with a non-string subject claim` |
+| `run.php` | `rejects ID tokens that are not yet valid` |
+| `run.php` | `rejects malformed compact token without emitting PHP warnings` |
+| `run.php` | `rejects compact tokens with missing payload segment without warnings` |
+| `run.php` | `rejects non-JSON JWT payloads as an empty claims array` |
+| `run.php` | `rejects scalar JSON JWT payloads as invalid claims` |
+| `run.php` | `rejects compact tokens with extra segments` |
+| `run.php` | `rejects object-shaped ID token audience claims` |
+| `run.php` | `rejects ID token audience arrays containing non-string entries` |
+| `run.php` | `rejects an empty authorized-party claim even with a single audience` |
+
+### P1 — Discovery and endpoint trust — 12
+
+**Риск:** malformed или недоверенный Discovery metadata может направить token/UserInfo запрос на неподходящий endpoint либо продолжить flow при несоответствии issuer. **Что требуется:** валидировать статус, JSON shape, issuer и endpoint URI до последующих HTTP-запросов; не требовать совпадения hostname без отдельного протокольного основания.
+
+| Runner | Exact test name |
+|---|---|
+| `http-run.php` | `rejects malformed OpenID discovery JSON before token exchange` |
+| `http-run.php` | `rejects non-200 OpenID discovery responses before token exchange` |
+| `http-run.php` | `rejects discovery documents without a token endpoint` |
+| `http-run.php` | `rejects an insecure HTTP token endpoint before token exchange` |
+| `http-run.php` | `rejects a relative token endpoint before token exchange` |
+| `http-run.php` | `rejects an insecure HTTP UserInfo endpoint before profile retrieval` |
+| `http-run.php` | `rejects a scalar OpenID discovery document` |
+| `http-run.php` | `rejects a discovery document with a non-string token endpoint` |
+| `http-run.php` | `rejects a Discovery issuer that does not match the configured realm` |
+| `http-run.php` | `does not trust a malformed cached discovery value` |
+| `http-run.php` | `does not request UserInfo when Discovery omits userinfo endpoint` |
+| `http-run.php` | `rejects a Discovery document whose UserInfo endpoint is not a URL string` |
+
+### P1 — Token, refresh and UserInfo contracts — 28
+
+**Риск:** некорректный token response, потеря refresh-token/scope, нарушение непрерывности ID Token, несоответствие UserInfo subject или сохранение частично обновлённых credentials. **Что требуется:** раздельно валидировать authorization-code и refresh responses; обновлять session атомарно и очищать credentials при неуспешной проверке.
+
+| Runner | Exact test name |
+|---|---|
+| `http-run.php` | `returns an empty result when the authorization response is malformed JSON` |
+| `http-run.php` | `returns an empty result for malformed refresh-token JSON` |
+| `http-run.php` | `returns an empty result when refresh-token JSON is not an object` |
+| `http-run.php` | `rejects refresh-token responses without a replacement access token` |
+| `http-run.php` | `preserves the existing refresh token when a successful refresh response omits rotation` |
+| `http-run.php` | `preserves the originally granted scope when a refresh response omits scope` |
+| `http-run.php` | `rejects a successful refresh response without the required token type` |
+| `http-run.php` | `rejects a successful refresh response with a non-string token type` |
+| `http-run.php` | `rejects a successful refresh response with a non-string refresh token` |
+| `http-run.php` | `retains the current ID token when a successful OIDC refresh response omits it` |
+| `http-run.php` | `rejects a refreshed ID token whose subject differs from the original ID token` |
+| `http-run.php` | `rejects a refreshed ID token whose issued-at time is not the refresh issuance time` |
+| `http-run.php` | `rejects a refreshed ID token whose audience differs from the original ID token` |
+| `http-run.php` | `rejects a refreshed ID token whose auth_time differs from the original authentication` |
+| `http-run.php` | `rejects a refreshed ID token whose nonce differs from the original ID token` |
+| `http-run.php` | `clears refreshed session credentials when the replacement ID Token is invalid` |
+| `http-run.php` | `clears refreshed session credentials when UserInfo retrieval fails` |
+| `http-run.php` | `rejects UserInfo when its subject differs from the ID token subject` |
+| `http-run.php` | `returns an empty profile for malformed UserInfo JSON` |
+| `http-run.php` | `rejects a scalar UserInfo JSON response` |
+| `http-run.php` | `rejects UserInfo responses without a subject` |
+| `http-run.php` | `rejects UserInfo responses with an empty subject` |
+| `http-run.php` | `rejects UserInfo responses with a non-string subject` |
+| `http-run.php` | `rejects a scalar authorization token response` |
+| `http-run.php` | `rejects an authorization token response without the required token type` |
+| `http-run.php` | `rejects an authorization token response with a non-string token type` |
+| `http-run.php` | `rejects an authorization token response without an access token` |
+| `http-run.php` | `does not use a refreshed token with a non-string access token` |
+
+### P1 — Guard authorization and identity state — 11
+
+**Риск:** доступ гостю, неверная интерпретация role claims, numeric coercion либо сохранение прежнего пользователя после потери credentials/provider profile. **Что требуется:** fail-closed semantics, строгие типы ролей и сброс устаревшей аутентификации.
+
+| Runner | Exact test name |
+|---|---|
+| `guard-run.php` | `does not grant an empty role requirement to a guest` |
+| `guard-run.php` | `does not grant a named role to a guest` |
+| `guard-run.php` | `Authenticated event carries the user authenticated by this guard` |
+| `guard-run.php` | `denies authentication when the user provider cannot resolve a profile` |
+| `guard-run.php` | `clears a previously authenticated user when stored credentials disappear` |
+| `guard-run.php` | `clears a previously authenticated user when profile lookup fails` |
+| `guard-run.php` | `fails closed when role claims have an invalid scalar shape` |
+| `guard-run.php` | `rejects scalar realm roles safely` |
+| `guard-run.php` | `does not coerce numeric role claims into string role grants` |
+| `guard-run.php` | `denies re-authentication and clears the previous user when the provider cannot resolve changed credentials` |
+| `guard-run.php` | `does not coerce numeric entries in mixed role arrays into string grants` |
+
+### P1 — Laravel named-guard event integration — 2
+
+**Риск:** событие аутентификации может сообщить default guard или неверного пользователя вместо фактического named guard. **Что требуется:** подтвердить event payload через реальный Laravel AuthManager и Testbench.
+
+| Runner | Exact test name |
+|---|---|
+| `Laravel integration` | `test_authenticated_event_uses_the_named_guard` |
+| `Laravel integration` | `test_authenticated_event_contains_the_named_guards_user` |
+
+### P2 — User model identifier mapping — 2
+
+**Риск:** `KeycloakUser` может возвращать неверный authentication identifier/key. **Что требуется:** согласовать контракт с Laravel Authenticatable и закрепить поведение отдельными тестами.
+
+| Runner | Exact test name |
+|---|---|
+| `run.php` | `KeycloakUser returns profile email as its key` |
+| `run.php` | `KeycloakUser returns profile email as its authentication identifier` |
+
+### P2 — URL query parameter merging — 1
+
+**Риск:** percent-encoded ключи существующей query string могут дублироваться или перезаписываться неверно. **Что требуется:** проверить декодирование ключей до объединения параметров и сохранить остальные query values.
+
+| Runner | Exact test name |
+|---|---|
+| `service-run.php` | `decodes percent-encoded existing query keys before merging supplied parameters` |
+
+## Recommended implementation order
+
+1. **Token authenticity contract.** First settle the supported static-key format and
+   algorithm policy. Do not silently add JWKS discovery, `kid` rotation, or remote
+   key URLs; those require a separate feature decision. Add a valid signed fixture
+   only after the accepted key format is unambiguous.
+2. **OAuth state lifecycle.** Validate state before processing provider errors or
+   authorization codes; bind it to the initiating session; consume it on every
+   terminal callback path. Keep replay-only and state-removal assertions separate.
+3. **Discovery and HTTP trust boundaries.** Validate metadata/issuer/endpoint shape
+   and HTTPS policy before token or UserInfo requests. Preserve support for valid
+   HTTPS endpoints on a different host where the OIDC metadata contract allows it.
+4. **Token and session lifecycle.** Validate grant-specific responses, refresh
+   rotation, ID Token continuity and UserInfo subject. Make session credential
+   replacement atomic and clear stale credentials on failure.
+5. **Guard and Laravel integration.** Enforce guest denial, role claim types,
+   provider-miss cleanup and correct named-guard event payloads.
+6. **P2 compatibility details.** Resolve the Laravel user identifier contract and
+   URL query merge behavior.
+
+## Constraints for this branch
+
+- This branch remains test-only. Do not edit `src/`, production manifests, or
+  `master`; do not weaken security assertions.
+- XFAIL is a tracked defect, not an accepted production behavior.
+- When a defect is fixed in a separately authorized implementation, the matching
+  test must become PASS. XPASS deliberately makes CI non-zero until the test's
+  XFAIL marker is reviewed and removed.
+- Add a positive signed-token test before treating signature verification as
+  implemented. Unsigned parser fixtures cannot establish cryptographic coverage.
+- Do not mark PKCE, JWKS/key rotation, token revocation, or external OpenID
+  conformance as covered until those features/contracts are explicitly adopted
+  and tested.

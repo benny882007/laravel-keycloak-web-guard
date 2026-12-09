@@ -109,6 +109,17 @@ Do not require arbitrary unknown extension fields to be persisted. Do not treat 
 - add deterministic tests for timeouts, redirects and cache expiry only after the package defines those policies;
 - consider mutation testing for selected high-risk validators after the current regression baseline is stable. Mutation score is supplementary; it must not replace explicit security assertions.
 
+## Current XFAIL triage
+
+The live baseline has 92 expected failures: 83 standalone-runner cases and
+9 Laravel 12/Testbench cases. Their exact names, priorities and recommended
+remediation order are maintained in [KNOWN-DEFECTS.md](KNOWN-DEFECTS.md).
+The current P0 items are token authenticity and OAuth callback/state integrity.
+The P1 groups cover JWT claims, Discovery/endpoint trust, token/refresh/UserInfo,
+guard authorization and named-guard events. P2 covers user identifier mapping
+and query-string merging. This classification does not claim a root-cause fix
+or expand the production feature contract.
+
 ## Redundancy review — 2026-12-09
 
 The current inventory was compared by test name and behavior, then similar pairs were inspected in source and the latest CI logs. One exact behavioral duplicate was confirmed and removed: the two missing-`sub` ID Token cases in `tests/run.php` called the same validator with the same relevant claims and expected the same exception; only the unrelated `exp` offset differed.

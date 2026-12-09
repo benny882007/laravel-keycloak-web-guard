@@ -8,6 +8,8 @@ network access or PHPUnit installation is required. The exhaustive per-test
 check/purpose/expected-result inventory is in [tests/TEST-CATALOG.md](tests/TEST-CATALOG.md).
 Known failures are classified only when their exact test and exception
 fingerprint match [tests/ExpectedFailures.json](tests/ExpectedFailures.json).
+The severity-based inventory and recommended remediation order are in
+[tests/KNOWN-DEFECTS.md](tests/KNOWN-DEFECTS.md).
 
 A strict HTTP regression covers a refresh response whose optional `refresh_token` is a JSON array rather than a string. It fails on PHP 7.4, 8.2 and 8.4: the implementation accepts the malformed credential and proceeds to UserInfo.
 
