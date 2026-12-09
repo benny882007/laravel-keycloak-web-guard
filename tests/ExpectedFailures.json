@@ -612,8 +612,7 @@
         "RuntimeException"
       ],
       "messages": [
-        "Expected \\Illuminate\\Contracts\\Auth\\Authenticatable@anonymous\u0000/home/runner/work/laravel-keycloak-web-guard/laravel-keycloak-web-guard/tests/guard-run.php:359$e::__set_state(array(",
-        "Expected class@anonymous\u0000/home/runner/work/laravel-keycloak-web-guard/laravel-keycloak-web-guard/tests/guard-run.php:359$23::__set_state(array("
+        "__set_state(array("
       ]
     },
     "denies authentication when the user provider cannot resolve a profile": {

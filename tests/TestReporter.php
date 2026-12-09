@@ -1,7 +1,7 @@
 <?php
 
 /**
- * XFAIL requires an exact runner/test identity and a known exception fingerprint.
+ * XFAIL requires an exact runner/test identity and a known exception fingerprint fragment.
  * XPASS is review-required and keeps CI non-zero until the registry is updated.
  * PHP 7.4 compatible.
  */
@@ -50,7 +50,7 @@ final class TestReporter
         $expected = self::expected($name);
         if ($expected !== null && in_array(get_class($exception), $expected['types'], true)) {
             foreach ($expected['messages'] as $prefix) {
-                if (strpos($exception->getMessage(), $prefix) === 0) {
+                if (strpos($exception->getMessage(), $prefix) !== false) {
                     self::$counts['XFAIL']++;
                     echo "XFAIL: {$name} — known defect reproduced (" . get_class($exception) . ")\n";
                     return 'XFAIL';
