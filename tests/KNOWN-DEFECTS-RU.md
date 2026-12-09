@@ -9,7 +9,7 @@
 - Репозиторий: `benny882007/laravel-keycloak-web-guard`.
 - Рабочая ветка: `test/unit-baseline`.
 - Проверка тестовой логики: commit [2f7ecaa](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2f7ecaa68d978c1709e87f1dac777298fbd47cb7), [CI 48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199).
-- Последний CI документации на текущем HEAD: [48223540896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223540896).
+
 - 83 XFAIL в семи автономных runner и 9 XFAIL в Laravel 12/Testbench: всего **92 ожидаемых отказа**.
 - Автономные XFAIL сопоставляются с [ExpectedFailures.json](ExpectedFailures.json). Интеграционные — с точными ожидаемыми PHPUnit assertion message в [Integration/KeycloakGuardIntegrationTest.php](Integration/KeycloakGuardIntegrationTest.php).
 
