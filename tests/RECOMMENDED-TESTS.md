@@ -47,7 +47,7 @@ When signature verification is introduced or separately authorized, add real sig
 - valid RS256 signature using the configured Realm public key;
 - invalid/forged signature, a different public key, malformed JWS and altered payload;
 - reject `alg=none` and algorithms outside the documented RS256 policy;
-- verify the accepted `KEYCLOAK_REALM_PUBLIC_KEY` encoding before fixing fixture format. README says the setting receives a string copied from Realm Settings; Keycloak's legacy adapter documentation specifies PEM for its distinct `realm-public-key` option, which is not sufficient to infer this package's format.
+- verify the accepted `KEYCLOAK_REALM_PUBLIC_KEY` encoding before fixing fixture format. README says the setting receives a string copied from Realm Settings; Keycloak 23.0.7's legacy adapter guide shows a base64-looking example without PEM markers but describes that separate adapter option as PEM, so it does not establish this package's format.
 - issuer exact match; required `sub`, `aud`, `exp` and `iat`; audience array and `azp` rules;
 - expired token, future `nbf` where applicable, and bounded clock-skew behavior;
 - nonce match/mismatch when nonce is part of the authorization transaction;
