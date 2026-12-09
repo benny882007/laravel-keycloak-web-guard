@@ -6,7 +6,7 @@
 
 ## Текущее состояние проверок
 
-Последняя проверенная версия тестовой логики: commit [2f7ecaa](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2f7ecaa68d978c1709e87f1dac777298fbd47cb7), CI [48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199). Последний CI для текущего набора документации: [48223540896](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223540896) на commit [1d8c70f](https://github.com/benny882007/laravel-keycloak-web-guard/commit/1d8c70f9941472e05bcd34ebfcdd1d111c051454).
+Последняя проверенная версия тестовой логики: commit [2f7ecaa](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2f7ecaa68d978c1709e87f1dac777298fbd47cb7), CI [48223434199](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48223434199).
 
 | Набор | Проверок | PASS | XFAIL | XPASS | Неожиданный FAIL |
 |---|---:|---:|---:|---:|---:|
