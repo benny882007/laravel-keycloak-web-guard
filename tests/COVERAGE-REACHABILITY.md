@@ -63,3 +63,17 @@ The report now prints source line ranges, opcode ranges and outgoing target inde
 - KeycloakService::__construct() has default-null and subclass-preconfigured property tests. The remaining PHP 8.4 edge at line 113 needs Xdebug opcode interpretation; do not add redundant constructor tests unless a concrete missing input is identified.
 
 No production code, annotations or coverage-ignore markers were changed.
+
+## Latest run verification — 2026-12-09
+
+The latest completed matrix is [48209731818](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48209731818), commit `5ea7e56`. It reports:
+
+| PHP | Executable lines | Raw Xdebug edges | Multi-exit edges | Paths |
+|---|---:|---:|---:|---:|
+| 7.4 | 386/386 (100%) | 236/305 (77.38%) | 174/182 (95.60%) | 168/431 (38.98%) |
+| 8.2 | 394/394 (100%) | 236/305 (77.38%) | 174/182 (95.60%) | 168/431 (38.98%) |
+| 8.4 | 394/394 (100%) | 252/337 (74.78%) | 182/198 (91.92%) | 168/531 (31.64%) |
+
+All seven runners execute and the coverage-report step exits successfully. The overall job is red because strict regression assertions fail, not because coverage collection or the runner harness aborts. PHP 8.4 exposes a different opcode graph and denominator; do not compare its raw path percentage directly with PHP 7.4/8.2 as if it represented fewer tested business scenarios.
+
+No new source-level scenario was identified merely from the changed path counts. Preserve the existing rule: add tests for feasible untested source behavior, not to inflate opcode/path percentages.
