@@ -16,8 +16,8 @@
 - **FAIL** — неожиданный сбой теста, тестового кода, окружения или несовпадение
   с ожидаемым fingerprint. CI остаётся красным.
 
-Последняя проверенная база: [CI run 48220110063](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220110063),
-commit `7f4ff523e1d4508bf5eb02d0a444cca12c6c1e96`, PHP 7.4 / 8.2 / 8.4.
+Последняя проверенная база: [CI run 48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642),
+commit `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`, PHP 7.4 / 8.2 / 8.4.
 В нём: 218 dependency-free проверок (135 PASS, 83 XFAIL), 4 Guzzle contract
 проверки (4 PASS), 15 Laravel 12/Testbench проверок (6 PASS, 9 XFAIL).
 
@@ -340,3 +340,22 @@ session middleware, HTTP routes, callback state и изоляция незави
 - Ветка остаётся test-only: запрещено менять `src/`, default branches и
   production behavior. Исправления реализации выполняются только в отдельно
   согласованном workflow.
+
+
+## Интерпретация криптографических проверок
+
+Проверка `accepts ID token with matching issuer and audience` подтверждает
+только проверку claims (issuer/audience/expiration) текущим методом. Тестовый
+JWT не подписан криптографически; PASS этой проверки не подтверждает
+подлинность подписи. Три отрицательных ID-token теста и две отрицательных
+Guard проверки отдельно фиксируют принятие неподписанных/поддельных токенов
+как P0-дефект. Положительный тест валидной RS256-подписи нельзя считать
+содержательным до реализации и определения контракта проверки подписи в
+production-коде.
+
+## Интерпретация предупреждений PHP
+
+В Guard runner предупреждения и notices преобразуются в `ErrorException`.
+На PHP 7.4 некорректные role claims вызывают зарегистрированные warning
+fingerprints; на PHP 8.2/8.4 те же аргументы приводят к `TypeError`.
+Только совпадение теста, типа ошибки и сообщения принимается как XFAIL.

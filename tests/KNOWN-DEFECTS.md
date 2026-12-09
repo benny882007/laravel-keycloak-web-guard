@@ -6,8 +6,8 @@ and not authorization to change production code.
 ## Scope and evidence
 
 - Branch: `test/unit-baseline`.
-- Baseline commit: `9832c4d71ec3ec3357d8de24f769e9d443e2e29d`.
-- CI: [run 48220318423](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220318423).
+- Baseline commit: `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`.
+- CI: [run 48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
 - 83 XFAIL cases from the seven standalone runners plus 9 XFAIL cases from
   Laravel 12/Testbench integration: **92 known failing expectations**.
 - The standalone runner entries are matched through
@@ -299,3 +299,25 @@ by the current baseline.
 - Do not mark PKCE, JWKS/key rotation, token revocation, or external OpenID
   conformance as covered until those features/contracts are explicitly adopted
   and tested.
+
+
+## Latest verification notes
+
+The current baseline is commit `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`,
+CI run [48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
+The 92 XFAIL expectations (83 standalone + 9 Laravel integration) reproduce
+without XPASS or unexpected FAIL.
+
+The positive ID-token test that accepts matching issuer/audience is claim-only:
+its compact JWT fixture is unsigned. It does not establish that the package
+accepts a valid cryptographically signed token. Signature verification remains
+a P0 production defect; a meaningful positive signed fixture is blocked until
+the supported algorithm/key contract is implemented and specified. The
+documented static Realm public key is the existing contract reference; do not
+assume JWKS/kid rotation.
+
+The Guard runner now promotes PHP warning/notice levels to ErrorException.
+This exposes PHP 7.4 malformed-role warnings instead of allowing a later
+assertion to hide them. Only the exact registered warning fingerprints are
+XFAIL; unexpected warning messages remain FAIL. PHP 8.2/8.4 produce TypeError
+for corresponding malformed arguments.

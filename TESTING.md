@@ -28,8 +28,8 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48220110063](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220110063),
-commit [`7f4ff52`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7f4ff523e1d4508bf5eb02d0a444cca12c6c1e96),
+CI run [48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642),
+commit [`2a9c576`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/2a9c576649d1256c4febbc48e1e0fdd38b2ddf09),
 completed successfully on PHP 7.4, 8.2 and 8.4.
 
 | Runner | PASS | XFAIL | XPASS | FAIL |
@@ -891,3 +891,48 @@ The latest verified XFAIL implementation is described in
 [tests/ExpectedFailures.json](tests/ExpectedFailures.json). The integration
 suite applies the same review-required XPASS behavior to its nine known
 assertion failures.
+
+
+## Verification refresh — 2026-12-09
+
+Latest verified baseline: commit `2a9c576649d1256c4febbc48e1e0fdd38b2ddf09`,
+[CI run 48221219642](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48221219642).
+All seven dependency-free runners, three Guzzle 7 jobs and Laravel 12 integration
+job completed successfully. Standalone totals remain 218 (135 PASS, 83 XFAIL)
+per PHP runtime; Guzzle is 4/4 PASS per runtime; Laravel integration is 6 PASS
+and 9 XFAIL (15 tests, 72 assertions).
+
+The 100% line-coverage figure is limited to 13/13 source files observed by
+Xdebug. It does not imply full decision or path coverage: branch edges are
+77.38% on PHP 7.4/8.2 and 74.78% on PHP 8.4; multi-exit edges are 95.60% and
+91.92%; paths are 38.98% and 31.64%, respectively. Five methods annotated
+`@codeCoverageIgnore` are outside the executable-line denominator.
+
+### Warning audit
+
+The PHP 7.4 Guard runner emitted warnings from malformed role claims:
+`array_diff()` received bool/null instead of an array, and `array_merge()`
+received strings instead of arrays. These warnings were not previously
+promoted to test failures and therefore could be hidden behind a later
+assertion result. The Guard test harness now converts PHP warning/notice
+levels into `ErrorException`; only the four registered malformed-role/guest
+regressions may classify the exact warning fingerprint as XFAIL. Any new or
+different warning remains FAIL. PHP 8.2/8.4 raise TypeError for the equivalent
+invalid argument paths and retain their existing fingerprints.
+
+### Positive cryptographic-path limitation
+
+The passing test `accepts ID token with matching issuer and audience` verifies
+claim-level acceptance only. Its fixture is an unsigned compact token. It is
+not evidence that a correctly signed JWT is authenticated. The current
+production validator decodes claims but does not verify the JWT signature or
+use the documented static Realm public key. A meaningful positive signed-token
+test is therefore blocked until the production signature-verification
+contract is implemented and independently specified. Do not count the
+claim-level test as cryptographic success, and do not add a test that passes
+merely because signature verification is absent.
+
+GitHub Actions also reports Node.js 20 deprecation notices for the currently
+pinned action major versions. The runner forces Node.js 24 and the jobs pass;
+this is a maintenance warning, not a PHP test failure. Action upgrades are
+deferred rather than mixed into this test-baseline change.

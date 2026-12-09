@@ -572,23 +572,27 @@
     "does not grant an empty role requirement to a guest": {
       "types": [
         "TypeError",
-        "RuntimeException"
+        "RuntimeException",
+        "ErrorException"
       ],
       "messages": [
         "array_diff(): Argument #2 must be of type array, false given",
         "Expected false, got true",
-        "array_diff(): Argument #2 must be of type array, bool given"
+        "array_diff(): Argument #2 must be of type array, bool given",
+        "array_diff(): Expected parameter 2 to be an array"
       ]
     },
     "does not grant a named role to a guest": {
       "types": [
         "TypeError",
-        "RuntimeException"
+        "RuntimeException",
+        "ErrorException"
       ],
       "messages": [
         "array_diff(): Argument #2 must be of type array, false given",
         "Expected false, got true",
-        "array_diff(): Argument #2 must be of type array, bool given"
+        "array_diff(): Argument #2 must be of type array, bool given",
+        "array_diff(): Expected parameter 2 to be an array"
       ]
     },
     "does not authorize roles from an unsigned access token": {
@@ -642,21 +646,25 @@
     "fails closed when role claims have an invalid scalar shape": {
       "types": [
         "TypeError",
-        "RuntimeException"
+        "RuntimeException",
+        "ErrorException"
       ],
       "messages": [
         "array_merge(): Argument #1 must be of type array, string given",
-        "Expected false, got true"
+        "Expected false, got true",
+        "array_merge(): Expected parameter 1 to be an array"
       ]
     },
     "rejects scalar realm roles safely": {
       "types": [
         "TypeError",
-        "RuntimeException"
+        "RuntimeException",
+        "ErrorException"
       ],
       "messages": [
         "array_merge(): Argument #2 must be of type array, string given",
-        "Expected false, got true"
+        "Expected false, got true",
+        "array_merge(): Expected parameter 2 to be an array"
       ]
     },
     "does not coerce numeric role claims into string role grants": {

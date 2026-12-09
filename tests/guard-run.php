@@ -157,13 +157,27 @@ require_once __DIR__ . '/TestReporter.php';
         \Illuminate\Support\Facades\Config::$debug = false;
         $dispatchedEvents = [];
 
-        try {
+        $caught = null;
+        set_error_handler(function ($severity, $message, $file, $line) {
+            $captured = E_WARNING | E_USER_WARNING | E_NOTICE | E_USER_NOTICE;
+            if (($severity & $captured) === 0 || (error_reporting() & $severity) === 0) {
+                return false;
+            }
 
+            throw new \ErrorException($message, 0, $severity, $file, $line);
+        });
+
+        try {
             $callback();
-                        $status = \TestReporter::passed($name);
         } catch (\Throwable $exception) {
-            $status = \TestReporter::failed($name, $exception);
+            $caught = $exception;
+        } finally {
+            restore_error_handler();
         }
+
+        $status = $caught === null
+            ? \TestReporter::passed($name)
+            : \TestReporter::failed($name, $caught);
 
         if ($status === 'PASS' || $status === 'XFAIL') {
             $passed++;
