@@ -4,10 +4,10 @@ This file records the strict regression failures observed on
 `test/unit-baseline`. It is test documentation only; production source is
 intentionally unchanged.
 
-Latest completed default runner matrix: [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646), on test commit 85fed2279f5417518d7ba7ad9b8e070ac2cffde1.
+Latest completed default runner matrix: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), on test commit `22ee457e542cff4ff00a14be0ddfbc4d761e91a2`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 134 passed / 84 failed (218 cases). Per-runner results
-(passed/failed): token/model/provider 38/24, service 15/1, HTTP/OIDC 36/40,
+seven runners report 135 passed / 84 failed (219 cases). Per-runner results
+(passed/failed): token/model/provider 38/24, service 15/1, HTTP/OIDC 37/40,
 callback 6/6, Guard 20/13, middleware 7/0 and provider 12/0. The Guard suite
 contains 33 named cases. The latest strict regressions include missing ID Token
 `sub`, unsecured and forged ID Token signatures, forged access-token role
@@ -51,7 +51,7 @@ does not establish this package's accepted format. Keep the package's exact enco
 unresolved until its key-loading contract is verified; do not assume a format
 for positive signed fixtures.
 
-### HTTP and OIDC service — 37 failures
+### HTTP and OIDC service — 40 failures
 
 | Finding | Assessment |
 |---|---|
@@ -254,5 +254,5 @@ profile. This verifies the failure is post-refresh rather than a failed token
 exchange. CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646)
 reproduces the expected session-retention failures on PHP 7.4, 8.2 and 8.4;
 lint passes and executable-line coverage remains 100%. The default suite
-is now 218 cases / 134 passed / 84 failed per runtime; Laravel 12 integration
+is now 219 cases / 135 passed / 84 failed per runtime; Laravel 12 integration
 remains 15 tests / 63 assertions / 6 passed / 9 failed.

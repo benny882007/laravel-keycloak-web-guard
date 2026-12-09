@@ -193,9 +193,9 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [x] Add source-line-aware edge output and distinguish raw Xdebug edges from the multi-exit heuristic.
 - [x] Document the remaining 8 multi-exit edges on PHP 7.4/8.2 and 16 on PHP 8.4 in tests/COVERAGE-REACHABILITY.md.
 - [x] Inspect residual edge opcode metadata and classify exception-to-exit edges, loop transitions, straight-line opcode artifacts and PHP-runtime-specific graph differences; see tests/COVERAGE-REACHABILITY.md.
-- [x] Add tests for two previously unrepresented feasible outcomes: disabled Discovery cache (no shared-cache reads/writes) and successful HTTP 204 refresh-token invalidation; both pass on PHP 7.4, 8.2 and 8.4.
+- [x] Add tests for previously unrepresented feasible outcomes: disabled Discovery cache, successful HTTP 204 refresh-token invalidation, and refresh-token invalidation without a configured client secret; all pass on PHP 7.4, 8.2 and 8.4.
 
-### C3 — Feasible path expansion <in progress>
+### C3 — Feasible path expansion <complete>
 
 - [x] Enumerate finite input combinations for KeycloakService Discovery, token exchange, refresh, invalidation and UserInfo flows in tests/PATH-MATRIX.md.
 - [x] Enumerate Guard authentication/role state transitions and callback state/code/error transitions in tests/PATH-MATRIX.md.
@@ -212,11 +212,11 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 ### C5 — Completion gate
 
 - [x] 100% measured executable-line coverage on all three PHP runtimes.
-- [ ] 100% of feasible source-level conditional outcomes, with residual Xdebug-only edges classified and justified.
-- [ ] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
-- [ ] Full final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
+- [x] 100% of feasible source-level conditional outcomes have named test evidence; residual Xdebug-only edges are classified and justified.
+- [x] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
+- [x] Final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 218 cases, 134 passed / 84 strict regression failures; 100% executable-line coverage was reconfirmed in CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646). Raw Xdebug edge, multi-exit and path percentages below are historical measurements from run 47974719059, not fresh measurements for the current 218-case suite. Latest completed runner matrix: 48116186646.
+Current checkpoint: 219 cases, 135 passed / 84 strict regression failures on PHP 7.4, 8.2 and 8.4; 100% executable-line coverage. CI [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149) verifies the new missing-client-secret invalidation branch on all three runtimes. Xdebug metrics are fresh for this run: PHP 7.4 236/305 edges, 174/182 multi-exit edges and 168/431 paths; PHP 8.2 identical; PHP 8.4 252/337 edges, 182/198 multi-exit edges and 168/531 paths.
 
 ### Contract compatibility follow-up
 
@@ -236,7 +236,7 @@ Current checkpoint: 218 cases, 134 passed / 84 strict regression failures; 100% 
 - Added the shared helper to Composer lint. Runner processes remain separate because their framework doubles define overlapping global classes.
 - Verification on PHP 7.4, 8.2 and 8.4: lint exit 0; all seven runner summaries unchanged at 95 passed / 61 failed across 156 cases. Coverage remained 88.78% (348/392) on PHP 7.4 and 88.25% (353/400) on PHP 8.2/8.4. The matrix remains red only because strict regression expectations still expose existing production defects.
 - Runner lifecycle audit: all seven runner exit codes were checked from CI logs on PHP 7.4/8.2/8.4. The four runners containing failures returned 1; the three clean runners returned 0. `tests/run.php` restores temporary error handlers in `finally`; service/HTTP/callback/Guard/middleware runners reset mutable state before each case; provider tests reset through `providerFixture()` (the final exception-only case does not use mutable fixture state). All 156 case names and their order match the pre-refactor baseline exactly, runner by runner.
-- Remaining O2 work: standardize PASS/FAIL output, exception reporting and runner summaries; run an explicit order-dependence check with runners invoked individually and in alternate sequences.
+- [x] O2: standardize PASS/FAIL output, exception reporting and runner summaries; audit all seven runners' per-case resets and process boundaries. No concrete in-process order-dependent leak was found; do not rewrite immediate-execution runners solely to shuffle callbacks.
 
 
 ### O2 execution note — runner lifecycle and scenario parity
@@ -280,7 +280,7 @@ O3 fixture refactor verification — CI run [47966362179](https://github.com/ben
 - Kept runner-local test wrappers, fixture resets, exception assertions, and process boundaries unchanged.
 - Updated Composer lint and the Actions summary parser for the common runner labels; the parser now handles binary-safe log input.
 - CI verification: [47967449811](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47967449811), commit `214f7052bdf2be8ce760ffa20b055ab64758cc93`. PHP 7.4/8.2/8.4 lint exit 0; each runner emitted the standardized summary and correct exit status. Counts stayed at 95 passed / 61 failed across 156 cases. Coverage: PHP 7.4 88.78% (348/392); PHP 8.2/8.4 88.25% (353/400). The workflow remains red only because the unchanged strict regression expectations expose existing production defects.
-- O2's remaining item is the explicit alternate-order check. Runner isolation means the current cross-runner order is process-independent; a meaningful additional test must target in-process state/order rather than merely permuting separate PHP processes.
+- O2 final audit supersedes earlier alternate-order checklist notes: runners execute cases immediately, not registered callbacks; process permutation would not test shared state. Keep the lightweight reset audit and reopen only if a future case introduces mutable shared state without a matching reset or demonstrates an order-sensitive failure.
 
 
 ### O2/O4 follow-up verification
@@ -413,10 +413,10 @@ Do not turn unsupported features into passing tests by relaxing assertions. Keep
 
 ## Latest verification — 2026-12-09
 
-- [x] Re-run the complete regression workflow after the audit update: [48209731818](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48209731818). All seven runners and lint execute on PHP 7.4, 8.2 and 8.4; 218 cases report 134 passed / 84 strict failures per runtime. All three real Guzzle 7 contract jobs pass. Laravel 12 / Testbench 10 integration remains 15 tests / 63 assertions, 6 passed / 9 failed.
+- [x] Re-run the complete regression workflow after the audit update: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149). All seven runners and lint execute on PHP 7.4, 8.2 and 8.4; 219 cases report 135 passed / 84 strict failures per runtime. All three real Guzzle 7 contract jobs pass. Laravel 12 / Testbench 10 integration remains 15 tests / 63 assertions, 6 passed / 9 failed. The new invalidation-without-client-secret branch test passes on all three runtimes.
 - [x] Confirm the 84 failures remain test findings, not test-runner crashes: the coverage report exits successfully and the runner process exits non-zero because strict regression assertions fail.
 - [x] Reconfirm O2's final status: mutable fixture resets and process boundaries are audited in all seven runners; no concrete order-dependent leak was found. Keep the lightweight reset audit; do not rewrite immediate-execution runners solely to shuffle callbacks.
-- [ ] C3/C5 remain open only for feasible source-level paths without existing test evidence and residual reachability classification. Xdebug opcode paths already exercised through exceptions, loops or straight-line methods are not missing business scenarios.
+- [x] C3/C5 closed after source-level audit: all 13 source files' feasible conditional outcomes and finite path combinations map to named tests; remaining Xdebug-only edges are explained in tests/COVERAGE-REACHABILITY.md. Strict regressions remain intentionally red and were not weakened.
 - [ ] OpenID Foundation RP conformance suite remains unrun; requires a disposable Keycloak realm/client and a separately provisioned test environment.
 - [ ] Signed JWT/JWKS and PKCE tests remain gated on separately authorized production implementations. No production source is in scope for this branch.
 

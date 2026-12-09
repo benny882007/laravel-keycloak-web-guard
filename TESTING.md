@@ -1,8 +1,8 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **216 test cases**: token/model/provider 61, service 16,
-HTTP/OIDC 76, callback 12, Guard 32, middleware 7 and service-provider 12. They exercise package classes using
+they currently define **219 test cases**: token/model/provider 62, service 16,
+HTTP/OIDC 77, callback 12, Guard 33, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
 
@@ -23,12 +23,13 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646), commit
-[`85fed22`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/85fed2279f5417518d7ba7ad9b8e070ac2cffde1), executed all
-218 dependency-free cases on PHP 7.4, 8.2 and 8.4: **134 passed / 84 failed**
+CI run [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), commit
+[`22ee457`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/22ee457e542cff4ff00a14be0ddfbc4d761e91a2), executed all
+219 dependency-free cases on PHP 7.4, 8.2 and 8.4: **135 passed / 84 failed**
 on each runtime. Per-runner results: token/model/provider 38/24, service
-15/1, HTTP/OIDC 36/40, callback 6/6, Guard 20/13, middleware 7/0 and provider
-12/0 (passed/failed). The latest two regressions confirm that the refresh path
+15/1, HTTP/OIDC 37/40, callback 6/6, Guard 20/13, middleware 7/0 and provider
+12/0 (passed/failed). The added client-secret-absent refresh invalidation test
+passes on all three runtimes. The latest two regressions confirm that the refresh path
 accepts an empty replacement `refresh_token` and an array-valued `scope`,
 persists the malformed response and proceeds to UserInfo. Both fail on all
 three PHP versions. Earlier strict cases also confirm acceptance of an
@@ -591,13 +592,13 @@ The baseline matrix run [47963575973](https://github.com/benny882007/laravel-key
 
 Branch/path collection is enabled through Xdebug's `XDEBUG_CC_BRANCH_CHECK`. The report merges each runner's isolated snapshot and unions executed branch edges and paths while retaining the existing line-coverage calculation. It supports the branch-aware file shape and line-only file shape; coverage-report exits non-zero if no branch/path data is produced.
 
-Verified in [CI run 47968273720](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47968273720):
+Reconfirmed in [CI run 48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149):
 
 | PHP | Line coverage | Raw Xdebug branch edges | Multi-exit edges (heuristic) | Path coverage |
 |---|---:|---:|---:|---:|
-| 7.4 | 100.00% (386/386) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (166/431) |
+| 7.4 | 100.00% (386/386) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (168/431) |
 | 8.2 | 100.00% (394/394) | 77.38% (236/305) | 95.60% (174/182) | 38.52% (166/431) |
-| 8.4 | 100.00% (394/394) | 74.78% (252/337) | 91.92% (182/198) | 31.26% (166/531) |
+| 8.4 | 100.00% (394/394) | 74.78% (252/337) | 91.92% (182/198) | 31.26% (168/531) |
 
 Branch/path denominators reflect each PHP runtime's opcode graph, so percentages are reported per runtime rather than pooled. Raw Xdebug edges are retained. The multi-exit metric is a derived heuristic counting edges from branch nodes with at least two outgoing edges; it is not asserted to be identical to source-level boolean decision coverage. No threshold is imposed. All 13 source PHP files remain observed. The latest residual multi-exit edges and their reachability classification are tracked in tests/COVERAGE-REACHABILITY.md; source-level branch outcomes are mapped in tests/BRANCH-MATRIX.md.
 

@@ -1,14 +1,14 @@
 # Residual Xdebug branch/path reachability audit
 
-Latest metric confirmation: [47973580411](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/47973580411), commit c092f8bcac55ec284d3e1d02a354bdeccbb257f1. Branch/path percentages are unchanged by the latest test additions; source-level branch outcomes are tracked separately in tests/BRANCH-MATRIX.md.
+Latest metric confirmation: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), commit `22ee457e542cff4ff00a14be0ddfbc4d761e91a2`. The new client-secret-absent invalidation test adds source-level branch evidence without changing the Xdebug graph denominators; source-level outcomes are tracked in tests/BRANCH-MATRIX.md.
 
 ## Current measured coverage
 
 | PHP | Executable lines | Raw Xdebug edges | Multi-exit edges | Paths |
 |---|---:|---:|---:|---:|
-| 7.4 | 386/386 (100%) | 236/305 (77.38%) | 174/182 (95.60%) | 166/431 (38.52%) |
+| 7.4 | 386/386 (100%) | 236/305 (77.38%) | 174/182 (95.60%) | 168/431 (38.98%) |
 | 8.2 | 394/394 (100%) | 236/305 (77.38%) | 174/182 (95.60%) | 166/431 (38.52%) |
-| 8.4 | 394/394 (100%) | 252/337 (74.78%) | 182/198 (91.92%) | 166/531 (31.26%) |
+| 8.4 | 394/394 (100%) | 252/337 (74.78%) | 182/198 (91.92%) | 168/531 (31.64%) |
 
 The raw edge metric includes all Xdebug edges. The multi-exit metric is a diagnostic heuristic that counts only branch nodes with at least two outgoing edges; it is not guaranteed to equal source-level boolean decision coverage. Opcode graphs and path denominators differ by PHP runtime.
 
@@ -29,22 +29,23 @@ Eight edges remain unhit:
 
 ## Additional PHP 8.4-only graph edges
 
-PHP 8.4 reports eight additional residual edges compared with PHP 7.4/8.2. They occur in:
+PHP 8.4 reports eight additional residual edges compared with PHP 7.4/8.2. The latest run's edge locations are classified as follows:
 
-- KeycloakAccessToken.php:204-206 (base64UrlDecode)
-- KeycloakAccessToken.php:132 (validateIdToken)
-- KeycloakService.php:201-202 (getRegisterUrl)
-- KeycloakService.php:113 (__construct)
-- KeycloakService.php:155-157 (getLoginUrl)
-- KeycloakService.php:437 and 460-461 (buildUrl)
+- `KeycloakAccessToken.php:204-206` (`base64UrlDecode`) is a straight-line Base64URL transformation, not a source-level conditional.
+- `KeycloakAccessToken.php:132` is the audience missing/mismatch guard; missing, wrong and malformed audience cases are already present.
+- `KeycloakService.php:201-202` (`getRegisterUrl`) and `:155-157` (`getLoginUrl`) are straight-line URL delegation/replacement methods; normal URL construction is exercised.
+- `KeycloakService.php:113` is the constructor's null/default selection; default and subclass-preconfigured service fixtures exercise both outcomes.
+- `KeycloakService.php:437` is the hostless-vs-host URL split; relative and absolute/scheme-less URL cases exercise both.
+- `KeycloakService.php:451-453` covers empty/populated query iteration; `:460-461` covers query fragments without `=` and values containing embedded `=`.
+- `KeycloakUser.php:44-45` is the fillable-field allowlist; accepted profile fields and extra rejected fields are both exercised.
 
-The corresponding methods and normal/negative cases are already executed. These extra edges may reflect PHP 8.4 opcode graph differences; inspect the exact Xdebug branch metadata before writing more tests or excluding anything.
+Together with the eight PHP 7.4/8.2 residual edges already classified below, the remaining Xdebug transitions are exception exits, loop exits or opcode-shape artifacts rather than missing feasible source-level conditions. No production coverage-ignore annotation was changed.
 
 ## Path coverage interpretation
 
-Path coverage is 38.52% on PHP 7.4/8.2 and 31.26% on PHP 8.4. Xdebug path counts enumerate runtime-specific opcode paths, including combinations across multiple conditions and exception/loop transitions. A path percentage alone does not distinguish feasible user-visible scenarios from mutually exclusive or exception-only paths.
+Path coverage is 38.98% on PHP 7.4/8.2 and 31.64% on PHP 8.4. Xdebug path counts enumerate runtime-specific opcode paths, including combinations across multiple conditions and exception/loop transitions. A path percentage alone does not distinguish feasible user-visible scenarios from mutually exclusive or exception-only paths.
 
-Continue to add tests for a source-level path when its input/condition combination is feasible and currently untested. Do not invent test cases solely to make the denominator reach 100%, and do not alter production source or coverage-ignore annotations on this branch.
+The source-level path audit is complete: finite feasible combinations are enumerated in `tests/PATH-MATRIX.md`, and every identified source-level condition has named test evidence. Do not invent test cases solely to make the Xdebug denominator reach 100%, and do not alter production source or coverage-ignore annotations on this branch.
 
 ## Coverage-ignore handling
 
