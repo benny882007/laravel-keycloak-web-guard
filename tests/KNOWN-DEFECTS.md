@@ -194,6 +194,78 @@ individual purpose and expected behavior.
 |---|---|
 | `service-run.php` | `decodes percent-encoded existing query keys before merging supplied parameters` |
 
+## Source-level root-cause findings (read-only audit)
+
+The following findings were checked against the production source on this branch.
+No production file was modified.
+
+### P0 — Token authenticity
+
+**Confirmed source behavior:**
+
+- `src/Auth/KeycloakAccessToken.php::parseToken()` splits the compact token and
+  Base64URL-decodes only segment 2 (the payload). It does not parse the JOSE
+  header or verify segment 3 (the signature).
+- `validateIdToken()` checks selected payload claims (`exp`, `iss`, `aud`,
+  `azp`) after parsing. It does not call a signature verifier.
+- The configured `realm_public_key` is declared in
+  `config/keycloak-web.php` and documented in README, but the inspected
+  `src/` implementation does not read it.
+- `KeycloakWebGuard::roles()` parses the access-token payload and extracts
+  role arrays without verifying the token signature first.
+
+**Consequence:** a syntactically plausible forged/unsigned JWT can reach ID
+Token claim checks or role extraction. The five P0 authenticity regressions
+therefore expose a real trust-boundary defect, not merely a missing edge case.
+
+**Not yet established:** the precise public-key string encoding accepted by
+Keycloak versions, signature-library choice, clock-skew policy and any future
+JWKS/key-rotation behavior. Do not invent these contracts in the test branch.
+
+### P0 — OAuth callback and state
+
+**Confirmed source behavior:**
+
+- `AuthController::callback()` processes the provider's `error` parameter and
+  throws before it validates the returned `state`. Thus an invalid-state
+  provider-error callback is not rejected before its error text is trusted.
+- On the ordinary path, the controller validates state and proceeds to token
+  exchange/authentication, but does not call `forgetState()` on successful
+  validation or after those later terminal outcomes.
+- `KeycloakService::validateState()` compares the supplied state with the
+  session value; it does not consume it. `forgetState()` is a separate method.
+  In the controller, that removal is called only in the invalid-state branch.
+
+**Consequence:** valid state is not one-time at the controller boundary, and
+provider-error parameters are inspected before CSRF state validation. The
+state replay and cleanup regressions are consistent with this source path.
+
+### P1 — JWT claim validation
+
+`validateIdToken()` currently checks expiration, issuer, audience and a limited
+`azp` condition. It does not enforce required `iat`, `nbf` or `sub`, and casts
+expiration to integer before comparing it. The registered claim regressions
+cover these missing/weak checks. Signature verification must precede trusting
+any of these claims.
+
+### P1 — Guard identity and Laravel event payload
+
+- `KeycloakWebGuard::authenticate()` returns false immediately when stored
+  credentials are empty; that path does not clear an already-set in-memory
+  user. This matches the stale-user regression.
+- The guard dispatches `Authenticated(Auth::getDefaultDriver(), Auth()->user())`
+  rather than using its own guard name and authenticated user. This explains
+  the two named-guard Testbench regressions when a non-default guard is used.
+
+### P0-adjacent gaps not counted among the 92 XFAIL cases
+
+The login URL built by `KeycloakService::getLoginUrl()` includes `state`, but
+the inspected parameter list does not include OIDC `nonce` or PKCE
+`code_challenge`. These are uncovered protocol/security gaps, not current
+XFAIL tests and not implemented features. Add explicit tests only with a
+separately authorized protocol implementation; do not imply they are covered
+by the current baseline.
+
 ## Recommended implementation order
 
 1. **Token authenticity contract.** First settle the supported static-key format and
