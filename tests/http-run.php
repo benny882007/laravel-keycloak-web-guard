@@ -345,7 +345,7 @@ httpTest('omits the client secret from refresh-token invalidation when it is not
     httpAssertSame('POST', $client->requests[1][0]);
     httpAssertSame('https://identity.example/logout', $client->requests[1][1]);
     httpAssertSame([
-        'client_id' => 'client',
+        'client_id' => 'web-client',
         'refresh_token' => 'refresh-value',
     ], $client->requests[1][2]['form_params']);
 });
