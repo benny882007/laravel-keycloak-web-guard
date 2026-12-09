@@ -410,3 +410,14 @@ Do not turn unsupported features into passing tests by relaxing assertions. Keep
 - [x] Verify Composer security policy for the declared Guzzle 6.5 range.
 - [ ] Resolve the declared Guzzle 6.5 support policy with explicit approval: either remove that production compatibility claim or identify a safe maintained alternative. Do not bypass Composer security advisories to keep the old range installable.
 - [ ] Extend the real-client contract suite to any future supported Guzzle major/minor range after dependency review.
+
+## Latest verification — 2026-12-09
+
+- [x] Re-run the complete regression workflow after the audit update: [48209731818](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48209731818). All seven runners and lint execute on PHP 7.4, 8.2 and 8.4; 218 cases report 134 passed / 84 strict failures per runtime. All three real Guzzle 7 contract jobs pass. Laravel 12 / Testbench 10 integration remains 15 tests / 63 assertions, 6 passed / 9 failed.
+- [x] Confirm the 84 failures remain test findings, not test-runner crashes: the coverage report exits successfully and the runner process exits non-zero because strict regression assertions fail.
+- [x] Reconfirm O2's final status: mutable fixture resets and process boundaries are audited in all seven runners; no concrete order-dependent leak was found. Keep the lightweight reset audit; do not rewrite immediate-execution runners solely to shuffle callbacks.
+- [ ] C3/C5 remain open only for feasible source-level paths without existing test evidence and residual reachability classification. Xdebug opcode paths already exercised through exceptions, loops or straight-line methods are not missing business scenarios.
+- [ ] OpenID Foundation RP conformance suite remains unrun; requires a disposable Keycloak realm/client and a separately provisioned test environment.
+- [ ] Signed JWT/JWKS and PKCE tests remain gated on separately authorized production implementations. No production source is in scope for this branch.
+
+This update is test/documentation status only. Production source, default branch, pull requests and merge state are unchanged.
