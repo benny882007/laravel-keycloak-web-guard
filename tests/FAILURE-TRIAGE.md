@@ -45,9 +45,9 @@ key through `KEYCLOAK_REALM_PUBLIC_KEY`, but production code does not read the
 setting or verify with it. The source also has no `jwks_uri` retrieval,
 `kid`-based selection, key cache or rotation. Do not treat JWKS rotation as a
 current package requirement. README says `KEYCLOAK_REALM_PUBLIC_KEY` is a string
-copied from the Realm Settings RS256 Public Key field. Keycloak's legacy adapter
-documentation specifies PEM for its separate `realm-public-key` option; that
-does not prove this package accepts PEM. Keep the package's exact encoding
+copied from the Realm Settings RS256 Public Key field. Keycloak 23.0.7's legacy adapter guide shows a base64-looking example
+without PEM markers but describes that separate adapter option as PEM; that
+does not establish this package's accepted format. Keep the package's exact encoding
 unresolved until its key-loading contract is verified; do not assume a format
 for positive signed fixtures.
 
