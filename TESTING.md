@@ -53,9 +53,9 @@ assertion was changed to obtain a green result.
 
 Composer executes the runners in this order:
 
-1. `tests/run.php` — token, model and provider tests (62 cases).
+1. `tests/run.php` — token, model and provider tests (61 cases).
 2. `tests/service-run.php` — state/session and URL helper tests (16 cases).
-3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (60 cases).
+3. `tests/http-run.php` — OpenID discovery, cache, token exchange, refresh, UserInfo and HTTP failure tests (77 cases).
 4. `tests/callback-run.php` — login/logout/register actions, callback errors, state validation, code exchange and redirect lifecycle (12 cases).
 5. `tests/guard-run.php` — guest/authenticated state, identity, role checks, provider failure, stale-user cleanup, remember-me behavior and credential validation, guest identifiers, missing-token role denial and successful credential validation, changed-identity re-authentication, unresolved-provider re-authentication, mixed numeric/string role arrays, malformed nested role containers, forged access-token signature rejection and debug-mode callback exception handling (33 cases).
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
