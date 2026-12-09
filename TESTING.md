@@ -1,5 +1,7 @@
 # Regression tests
 
+Русская версия: [TESTING-RU.md](TESTING-RU.md). Русский реестр дефектов: [tests/KNOWN-DEFECTS-RU.md](tests/KNOWN-DEFECTS-RU.md).
+
 This branch contains seven dependency-free PHP regression runners. Together
 they currently define **218 test cases**: token/model/provider 61, service 16,
 HTTP/OIDC 77, callback 12, Guard 33, middleware 7 and service-provider 12. They exercise package classes using
@@ -349,24 +351,47 @@ must be an associative object with a non-empty string `sub`; the mismatched
 subject case also exposes that the return value of `validateSub()` is ignored.
 Discovery documents also need validation for endpoint presence, string URL types and absolute HTTPS URLs. New cases cover a missing and a non-string `userinfo_endpoint`, insecure HTTP token/UserInfo endpoints, and a relative token endpoint; these currently remain expected-failure assertions.
 
-## Known gaps
+## Current coverage and remaining gaps
 
-The following areas are not covered yet:
+The suite now includes all seven dependency-free runners, four real-Guzzle
+contract tests, and 15 Laravel 12/Testbench integration tests. The older
+historical notes below this section describe earlier checkpoints and must not
+be read as the current coverage inventory.
 
-- Cryptographic JWT signature verification and algorithm policy remain expected-failure security requirements. Static review found no `jwks_uri` retrieval, `kid` selection, key cache/rotation, or use of the documented `realm_public_key` setting in the validator. JWKS/key-rotation tests are not claimed as supported functionality until the package's intended key-discovery contract is established.
-- ID-token `iat`, `nbf` and required `sub` validation have expected-failure regressions. The current validator ignores `iat` and `nbf`, and does not require `sub`.
-- UserInfo response shape and `sub` validation now have regression cases for scalar JSON, missing, empty and non-string subjects; broader claim validation remains open.
-- Discovery JSON, status and required token-endpoint checks have regression cases; cache miss storage and cache hit reuse are also covered.
-- Refresh-token success persistence, failed-refresh cleanup, malformed/scalar/incomplete responses and transport failures have regression cases.
-- Callback controller branching and state-consumption expectations are now covered with doubles; real Laravel request/session integration, replay and end-to-end CSRF scenarios remain open.
-- Guard role checks and an isolated event-payload regression case are now present; actual multi-guard manager registration, guard-name correctness and Laravel event dispatch remain open.
-- Middleware route-pipeline integration, guard selection and Laravel exception rendering; the current isolated tests cover any/all role decisions and guest denial.
-- Service-provider registration across supported Laravel versions.
+Current integration coverage includes session-backed routes, callback state
+consumption/replay, middleware pipeline behavior and process isolation. It
+does not establish compatibility with every Laravel version listed in the
+package README.
 
-These should be added in focused groups. Framework integration should use a
-Laravel test application and mocked HTTP responses when the supported Laravel
-version matrix is established; do not infer compatibility from the lightweight
-stubs in these runners.
+The following contracts remain incomplete or intentionally unclaimed:
+
+- **JWT authenticity:** production code decodes JWT payloads but does not
+  verify signatures or use the documented static Realm public key. Negative
+  unsigned/forged-token regressions expose this P0 defect. A positive signed
+  RS256 test is blocked until the accepted key format and algorithm policy are
+  specified and implemented.
+- **OAuth callback/state:** regressions cover provider-error ordering,
+  one-time state, replay and state cleanup across terminal callback paths.
+  Several remain XFAIL.
+- **JWT claims:** required `sub`, `iat`, `nbf`, and strict claim types/shapes
+  have regression coverage; some assertions remain XFAIL.
+- **Discovery and HTTP trust boundaries:** metadata shape, issuer, required
+  endpoints, HTTPS URLs and cache handling are tested. This is not a claim of
+  complete network/TLS security coverage.
+- **Refresh and UserInfo:** response types, refresh rotation, ID Token
+  continuity, subject binding and session cleanup have regression coverage;
+  some remain XFAIL.
+- **Guard and Laravel integration:** guest denial, role claim types, stale-user
+  cleanup and named-guard event payloads are tested; some remain XFAIL.
+- **Not implemented/claimed:** PKCE, JWKS discovery/key rotation, token
+  revocation and external OpenID conformance are not counted as covered
+  features. Add tests only after the relevant contract is explicitly adopted.
+
+See [tests/TEST-CATALOG.md](tests/TEST-CATALOG.md) for the exact per-test
+inventory and [tests/KNOWN-DEFECTS.md](tests/KNOWN-DEFECTS.md) for severity
+and remediation details. The Russian equivalents are
+[TESTING-RU.md](TESTING-RU.md) and
+[tests/KNOWN-DEFECTS-RU.md](tests/KNOWN-DEFECTS-RU.md).
 
 ## Execution status
 
