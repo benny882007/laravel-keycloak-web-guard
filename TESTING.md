@@ -171,8 +171,8 @@ algorithm policy before the test can pass.
 
 The 2026-12-08 subject-claim audit added an explicit missing-`sub` ID Token
 regression. It fails on PHP 7.4, 8.2 and 8.4 because the current
-`validateIdToken()` implementation does not require the claim. The dependency-free
-baseline is now 217 cases: 134 passed and 83 failed on each runtime.
+`validateIdToken()` implementation does not require the claim. After the redundancy review, the current dependency-free
+suite contains 218 cases: 135 passed and 83 failed on each runtime.
 
 ### 2. Service state and URL helpers — `tests/service-run.php`
 
