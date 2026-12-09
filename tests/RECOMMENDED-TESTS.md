@@ -109,6 +109,20 @@ Do not require arbitrary unknown extension fields to be persisted. Do not treat 
 - add deterministic tests for timeouts, redirects and cache expiry only after the package defines those policies;
 - consider mutation testing for selected high-risk validators after the current regression baseline is stable. Mutation score is supplementary; it must not replace explicit security assertions.
 
+## Redundancy review — 2026-12-09
+
+The current inventory was compared by test name and behavior, then similar pairs were inspected in source and the latest CI logs. One exact behavioral duplicate was confirmed and removed: the two missing-`sub` ID Token cases in `tests/run.php` called the same validator with the same relevant claims and expected the same exception; only the unrelated `exp` offset differed.
+
+The following similar-looking pairs are intentionally retained:
+- callback replay-only vs state-consumption-plus-replay integration checks: one passes while the other exposes that session state is not actually removed, so they diagnose different outcomes;
+- authorization-code vs refresh-token response tests: separate grant contracts;
+- individual refreshed ID Token claim checks: separate OIDC continuity requirements;
+- resource/realm/client role container tests: separate nested claim shapes;
+- guard and middleware checks: direct guard semantics vs middleware policy;
+- provider boot tests vs Testbench integration: isolated registration vs real framework wiring.
+
+No other deletion was justified by the evidence. Do not remove tests based only on similar names or consolidate independent failure modes into one opaque assertion.
+
 ## Optimization rules for the current harness
 
 1. Share only fixture construction that is semantically identical; keep each protocol/security scenario independently named.

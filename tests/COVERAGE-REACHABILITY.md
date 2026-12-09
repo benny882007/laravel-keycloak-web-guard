@@ -1,6 +1,6 @@
 # Residual Xdebug branch/path reachability audit
 
-Latest metric confirmation: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), commit `22ee457e542cff4ff00a14be0ddfbc4d761e91a2`. The new client-secret-absent invalidation test adds source-level branch evidence without changing the Xdebug graph denominators; source-level outcomes are tracked in tests/BRANCH-MATRIX.md.
+Latest metric confirmation: [48212039513](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48212039513), commit `366f4e97b1495ef8e7972ff043ad2584e7d3b848`. The new client-secret-absent invalidation test adds source-level branch evidence without changing the Xdebug graph denominators; source-level outcomes are tracked in tests/BRANCH-MATRIX.md.
 
 ## Current measured coverage
 

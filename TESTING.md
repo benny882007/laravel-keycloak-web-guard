@@ -1,7 +1,7 @@
 # Regression tests
 
 This branch contains seven dependency-free PHP regression runners. Together
-they currently define **219 test cases**: token/model/provider 62, service 16,
+they currently define **218 test cases**: token/model/provider 61, service 16,
 HTTP/OIDC 77, callback 12, Guard 33, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
 network access or PHPUnit installation is required.
@@ -23,13 +23,22 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), commit
-[`22ee457`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/22ee457e542cff4ff00a14be0ddfbc4d761e91a2), executed all
-219 dependency-free cases on PHP 7.4, 8.2 and 8.4: **135 passed / 84 failed**
-on each runtime. Per-runner results: token/model/provider 38/24, service
+CI run [48212039513](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48212039513), commit
+[`366f4e9`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/366f4e97b1495ef8e7972ff043ad2584e7d3b848), executed all
+218 dependency-free cases on PHP 7.4, 8.2 and 8.4: **135 passed / 83 failed**
+on each runtime. Per-runner results: token/model/provider 38/23, service
 15/1, HTTP/OIDC 37/40, callback 6/6, Guard 20/13, middleware 7/0 and provider
 12/0 (passed/failed). The added client-secret-absent refresh invalidation test
-passes on all three runtimes. The latest two regressions confirm that the refresh path
+passes on all three runtimes.
+
+## Redundancy review — 2026-12-09
+
+- Removed one duplicate missing-`sub` ID Token test from `tests/run.php`. It called the same `validateIdToken()` path with the same issuer/audience and expected exception as the retained test; only the irrelevant future `exp` offset differed.
+- The retained test still covers the missing-subject rejection. The change removes one redundant failure without weakening the assertion or changing production code.
+- Kept similarly named tests where the protocol path or contract differs: authorization-code vs refresh responses, each distinct ID Token continuity claim, resource vs realm role containers, and the two callback replay/state-consumption integration checks.
+- No other pair was proven to be behaviorally redundant. The remaining overlap is deliberate cross-layer coverage or independent public-method/claim contracts.
+- The seven dependency-free runners now contain 218 cases. The separate real-Guzzle contract runner has 4 cases; Laravel/Testbench integration has 15 tests.
+ The latest two regressions confirm that the refresh path
 accepts an empty replacement `refresh_token` and an array-valued `scope`,
 persists the malformed response and proceeds to UserInfo. Both fail on all
 three PHP versions. Earlier strict cases also confirm acceptance of an

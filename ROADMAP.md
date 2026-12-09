@@ -216,7 +216,7 @@ The test-only branch has reached 100% executable-line coverage. Completion now m
 - [x] All finite feasible path combinations identified by C3 have explicit test evidence; residual Xdebug paths are documented with reachability rationale.
 - [x] Final diff review confirms tests/config/docs only, no src changes, no master changes, no PR and no merge.
 
-Current checkpoint: 219 cases, 135 passed / 84 strict regression failures on PHP 7.4, 8.2 and 8.4; 100% executable-line coverage. CI [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149) verifies the new missing-client-secret invalidation branch on all three runtimes. Xdebug metrics are fresh for this run: PHP 7.4 236/305 edges, 174/182 multi-exit edges and 168/431 paths; PHP 8.2 identical; PHP 8.4 252/337 edges, 182/198 multi-exit edges and 168/531 paths.
+Current checkpoint: 218 cases, 135 passed / 83 strict regression failures on PHP 7.4, 8.2 and 8.4; 100% executable-line coverage. CI [48212039513](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48212039513) verifies the de-duplicated suite and the missing-client-secret invalidation branch on all three runtimes. Xdebug metrics are unchanged: PHP 7.4 236/305 edges, 174/182 multi-exit edges and 168/431 paths; PHP 8.2 identical; PHP 8.4 252/337 edges, 182/198 multi-exit edges and 168/531 paths.
 
 ### Contract compatibility follow-up
 
@@ -413,7 +413,7 @@ Do not turn unsupported features into passing tests by relaxing assertions. Keep
 
 ## Latest verification — 2026-12-09
 
-- [x] Re-run the complete regression workflow after the audit update: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149). All seven runners and lint execute on PHP 7.4, 8.2 and 8.4; 219 cases report 135 passed / 84 strict failures per runtime. All three real Guzzle 7 contract jobs pass. Laravel 12 / Testbench 10 integration remains 15 tests / 63 assertions, 6 passed / 9 failed. The new invalidation-without-client-secret branch test passes on all three runtimes.
+- [x] Re-run the complete regression workflow after the audit update: [48212039513](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48212039513). All seven runners and lint execute on PHP 7.4, 8.2 and 8.4; 218 cases report 135 passed / 83 strict failures per runtime. All three real Guzzle 7 contract jobs pass. Laravel 12 / Testbench 10 integration remains 15 tests / 63 assertions, 6 passed / 9 failed. The invalidation-without-client-secret branch test passes on all three runtimes; one duplicate missing-subject test was removed without reducing source-level coverage.
 - [x] Confirm the 84 failures remain test findings, not test-runner crashes: the coverage report exits successfully and the runner process exits non-zero because strict regression assertions fail.
 - [x] Reconfirm O2's final status: mutable fixture resets and process boundaries are audited in all seven runners; no concrete order-dependent leak was found. Keep the lightweight reset audit; do not rewrite immediate-execution runners solely to shuffle callbacks.
 - [x] C3/C5 closed after source-level audit: all 13 source files' feasible conditional outcomes and finite path combinations map to named tests; remaining Xdebug-only edges are explained in tests/COVERAGE-REACHABILITY.md. Strict regressions remain intentionally red and were not weakened.

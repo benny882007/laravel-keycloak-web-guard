@@ -6,8 +6,8 @@ intentionally unchanged.
 
 Latest completed default runner matrix: [48211140149](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48211140149), on test commit `22ee457e542cff4ff00a14be0ddfbc4d761e91a2`.
 PHP 7.4, 8.2 and 8.4 produce the same runner totals: lint succeeds and the
-seven runners report 135 passed / 84 failed (219 cases). Per-runner results
-(passed/failed): token/model/provider 38/24, service 15/1, HTTP/OIDC 37/40,
+seven runners report 135 passed / 83 failed (218 cases). Per-runner results
+(passed/failed): token/model/provider 38/23, service 15/1, HTTP/OIDC 37/40,
 callback 6/6, Guard 20/13, middleware 7/0 and provider 12/0. The Guard suite
 contains 33 named cases. The latest strict regressions include missing ID Token
 `sub`, unsecured and forged ID Token signatures, forged access-token role
@@ -16,7 +16,7 @@ refresh-response field handling; no production code or security assertion was ch
 
 ## Classification
 
-### JWT and KeycloakUser — 24 failures
+### JWT and KeycloakUser — 23 failures
 
 | Finding | Assessment |
 |---|---|
@@ -254,5 +254,5 @@ profile. This verifies the failure is post-refresh rather than a failed token
 exchange. CI run [48116186646](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48116186646)
 reproduces the expected session-retention failures on PHP 7.4, 8.2 and 8.4;
 lint passes and executable-line coverage remains 100%. The default suite
-is now 219 cases / 135 passed / 84 failed per runtime; Laravel 12 integration
+is now 218 cases / 135 passed / 83 failed per runtime; Laravel 12 integration
 remains 15 tests / 63 assertions / 6 passed / 9 failed.
