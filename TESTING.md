@@ -4,7 +4,10 @@ This branch contains seven dependency-free PHP regression runners. Together
 they currently define **218 test cases**: token/model/provider 61, service 16,
 HTTP/OIDC 77, callback 12, Guard 33, middleware 7 and service-provider 12. They exercise package classes using
 small Laravel/Guzzle test doubles; no Laravel application, Keycloak server,
-network access or PHPUnit installation is required.
+network access or PHPUnit installation is required. The exhaustive per-test
+check/purpose/expected-result inventory is in [tests/TEST-CATALOG.md](tests/TEST-CATALOG.md).
+Known failures are classified only when their exact test and exception
+fingerprint match [tests/ExpectedFailures.json](tests/ExpectedFailures.json).
 
 A strict HTTP regression covers a refresh response whose optional `refresh_token` is a JSON array rather than a string. It fails on PHP 7.4, 8.2 and 8.4: the implementation accepts the malformed credential and proceeds to UserInfo.
 
@@ -23,13 +26,29 @@ and consistently across supported PHP runtimes.
 
 ## Latest verified matrix
 
-CI run [48212039513](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48212039513), commit
-[`366f4e9`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/366f4e97b1495ef8e7972ff043ad2584e7d3b848), executed all
-218 dependency-free cases on PHP 7.4, 8.2 and 8.4: **135 passed / 83 failed**
-on each runtime. Per-runner results: token/model/provider 38/23, service
-15/1, HTTP/OIDC 37/40, callback 6/6, Guard 20/13, middleware 7/0 and provider
-12/0 (passed/failed). The added client-secret-absent refresh invalidation test
-passes on all three runtimes.
+CI run [48220110063](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220110063),
+commit [`7f4ff52`](https://github.com/benny882007/laravel-keycloak-web-guard/commit/7f4ff523e1d4508bf5eb02d0a444cca12c6c1e96),
+completed successfully on PHP 7.4, 8.2 and 8.4.
+
+| Runner | PASS | XFAIL | XPASS | FAIL |
+|---|---:|---:|---:|---:|
+| Token / Model / Provider | 38 | 23 | 0 | 0 |
+| Service | 15 | 1 | 0 | 0 |
+| HTTP / OIDC | 37 | 40 | 0 | 0 |
+| Callback | 6 | 6 | 0 | 0 |
+| Guard | 20 | 13 | 0 | 0 |
+| Middleware | 7 | 0 | 0 | 0 |
+| Service Provider | 12 | 0 | 0 | 0 |
+| **Total per PHP runtime** | **135** | **83** | **0** | **0** |
+
+The separate real-Guzzle contract suite passes all 4 tests on PHP 7.4, 8.2 and
+8.4. Laravel 12/Testbench integration completes with 15 tests / 72 assertions:
+6 ordinary PASS and 9 expected XFAIL. All seven dependency-free runners,
+all three Guzzle jobs, and the Laravel integration job are green.
+
+Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
+394/394, PHP 8.4 394/394. Branch/path metrics remain informational and do not
+weaken assertions.
 
 ## Redundancy review — 2026-12-09
 
@@ -38,18 +57,14 @@ passes on all three runtimes.
 - Kept similarly named tests where the protocol path or contract differs: authorization-code vs refresh responses, each distinct ID Token continuity claim, resource vs realm role containers, and the two callback replay/state-consumption integration checks.
 - No other pair was proven to be behaviorally redundant. The remaining overlap is deliberate cross-layer coverage or independent public-method/claim contracts.
 - The seven dependency-free runners now contain 218 cases. The separate real-Guzzle contract runner has 4 cases; Laravel/Testbench integration has 15 tests.
- The latest two regressions confirm that the refresh path
-accepts an empty replacement `refresh_token` and an array-valued `scope`,
-persists the malformed response and proceeds to UserInfo. Both fail on all
-three PHP versions. Earlier strict cases also confirm acceptance of an
-array-valued `refresh_token` and `token_type`, plus five OIDC Core §12.2
-refresh ID Token continuity failures. Lint succeeds on all runtimes.
 
-Observed executable-line coverage remains 100%: PHP 7.4 386/386, PHP 8.2
-394/394, PHP 8.4 394/394. The Laravel 12 integration job completed with 15 tests / 63 assertions:
-6 passed and 9 failed. CI is intentionally red because strict regression expectations
-expose current implementation defects; no production code or security
-assertion was changed to obtain a green result.
+The strict HTTP regressions continue to document malformed refresh credentials,
+lost refresh-session values, OIDC ID Token continuity and UserInfo subject
+validation. Their assertions remain unchanged; the known current failures are
+classified as XFAIL rather than weakening the contract. The 2026-12-09 matrix
+contains 135 PASS and 83 XFAIL per PHP runtime, with zero XPASS and zero
+unexpected FAIL. No production source was changed.
+
 
 Composer executes the runners in this order:
 
@@ -61,10 +76,10 @@ Composer executes the runners in this order:
 6. `tests/middleware-run.php` — role middleware any/all behavior and guest denial (7 cases).
 7. `tests/provider-run.php` — isolated service-provider registration, middleware aliases/group, routes, config publishing, Gate/Auth callbacks, facade accessor and exception type behavior (12 cases).
 
-Each runner prints one PASS/FAIL line per case and exits non-zero if any case
-fails. Some cases intentionally describe expected secure behavior that the
-current upstream implementation does not yet satisfy. A failing regression
-case is a recorded defect, not a reason to weaken the assertion.
+Each runner prints PASS, XFAIL, XPASS or FAIL for every case. A matching
+registered XFAIL is accepted; XPASS and unexpected FAIL keep the runner
+non-zero. A failing regression case is a recorded defect, not a reason to
+weaken the assertion.
 
 
 
@@ -867,3 +882,10 @@ confirmed baseline assertion failures: only the expected PHPUnit assertion
 message is accepted. Any different exception/assertion remains a real failure;
 a fixed assertion becomes XPASS and fails pending review. Guzzle contract tests
 have no expected failures and remain ordinary PASS/FAIL checks.
+
+
+The latest verified XFAIL implementation is described in
+[tests/TEST-CATALOG.md](tests/TEST-CATALOG.md), with fingerprints in
+[tests/ExpectedFailures.json](tests/ExpectedFailures.json). The integration
+suite applies the same review-required XPASS behavior to its nine known
+assertion failures.

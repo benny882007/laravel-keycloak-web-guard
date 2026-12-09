@@ -16,8 +16,8 @@
 - **FAIL** — неожиданный сбой теста, тестового кода, окружения или несовпадение
   с ожидаемым fingerprint. CI остаётся красным.
 
-Базовый снимок: [CI run 48214968870](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48214968870),
-commit `69f76710d0a18c1275aef1f2feada1ea18c23c47`, PHP 7.4 / 8.2 / 8.4.
+Последняя проверенная база: [CI run 48220110063](https://github.com/benny882007/laravel-keycloak-web-guard/actions/runs/48220110063),
+commit `7f4ff523e1d4508bf5eb02d0a444cca12c6c1e96`, PHP 7.4 / 8.2 / 8.4.
 В нём: 218 dependency-free проверок (135 PASS, 83 XFAIL), 4 Guzzle contract
 проверки (4 PASS), 15 Laravel 12/Testbench проверок (6 PASS, 9 XFAIL).
 
